@@ -1,0 +1,333 @@
+BAATO strategic audit
+
+My initial assessment: BAATO has a promising brand and a useful starting product, but the repository currently describes a business more than it operates one. It has the foundations of a Nepal-wide parts catalogue and branded garage network. The biggest opportunity is to turn that into a verified fitment, inventory, delivery and workshop system—not simply a bigger website.
+
+There is also a strong market rationale for starting with two-wheelers. A report dated October 27, 2026, citing government registration data, puts Nepal’s registered vehicle fleet at about 6.25 million, with motorcycles and scooters accounting for approximately 81%. Fiscal Nepal
+
+1. What the repository actually contains
+
+I reviewed the current main branch, including the catalogue, product pages, garage pages, forms, data models, metadata, structured data and sitemap.
+
+Good foundations
+
+* A clear positioning idea: correct fitment, dependable parts and a consistent workshop experience.
+* 15 product listings, 5 vehicle pages and 4 product categories.
+* Dedicated pages for products, vehicles, categories, garages and delivery locations.
+* Individual page titles, descriptions and canonical URLs.
+* Product and breadcrumb structured data, plus some FAQ and store structured data.
+* A delivery-region model covering 16 towns.
+
+Useful files: catalogue⁠￼, garage and vendor data⁠￼, delivery locations⁠￼.
+
+Major operational gaps
+
+The biggest problem is that the site currently behaves like a prototype rather than a functioning commercial platform.
+
+Feature	What the code currently does
+Product catalogue	Uses hardcoded product data
+Vendor inventory	Uses browser-local Zustand storage
+Vendor portal (/sell)	Changes local data, not shared inventory
+Shopping cart	Stores the cart on the visitor’s device
+Order submission	Does not create an actual order
+Garage bookings	Saves bookings locally, not to a shared booking system
+Contact form	Changes the displayed state but does not send the message
+Franchise application	Changes the displayed state but does not submit a lead
+
+One particularly important detail: the garage booking interface says a bay is held, but there is no shared booking system to prevent two customers from reserving the same slot. The cart also displays a “List received” message while explaining that a live desk would still need to assign the rider.
+
+Relevant files: cart⁠￼, bookings⁠￼, contact⁠￼, franchise application⁠￼.
+
+These are not minor finishing touches. They need to be fixed before BAATO accepts real orders, advertises live inventory or promises confirmed garage appointments.
+
+My readiness assessment
+
+Area	Assessment
+Brand and website concept	Promising
+Catalogue depth	Very early
+Inventory and order operations	Prototype
+Garage operations	Prototype
+Franchise readiness	Not yet ready
+Technical SEO foundation	Reasonable
+Content and local SEO authority	Weak
+
+There are also some specific SEO issues:
+
+* The 15 product pages are included in the sitemap, but only 7 of the 16 delivery-location pages are listed.
+* The individual garage pages and /parts catalogue page are missing from the sitemap.
+* The /sell vendor interface is listed in the sitemap. Once it becomes a real vendor portal, it should be access-controlled and excluded from search.
+* Product images reuse only a few generic photographs. Product-specific photographs would make a substantial difference to buyer confidence.
+* Product structured data currently assigns BAATO as the brand for every product. Where products are manufactured by other companies, their actual brands should be represented instead.
+* Garage pages need proper business information and LocalBusiness structured data, not just a name, city and general description.
+
+The good news is that the SEO foundations do not need to be thrown away. They need to be connected to accurate commercial data.
+
+2. The competitive reality in Nepal
+
+BAATO needs to compete on more than website design.
+
+Golchha Group — distribution and supply-chain competition
+
+Golchha publicly reports 22,000 spare-parts SKUs, approximately 1,500 local mechanic garage relationships, 75 retailer counters and a large dealership and distribution network. These are its own published figures, but they demonstrate the scale of established competitors. Golchha Group
+
+Golchha automotive business⁠￼
+
+Chhingu Spare Parts — online retail competition
+
+Its online store advertises wholesale and retail sales, product filtering, multiple motorcycle brands and delivery across Nepal. Its catalogue page currently reports 36 products. chhinguauto.com +1
+
+Chhingu Auto⁠￼
+
+Bike Repairs Nepal / Smart Garage — franchise competition
+
+Its public website promotes a multi-brand two-wheeler workshop concept, franchise opportunities, online booking, pick-up and drop-off and service monitoring. This is particularly relevant to BAATO’s garage ambition. bikerepairsnepal.com.np +1
+
+Bike Repairs Nepal⁠￼
+
+PartsPurja — specialist motorcycle retail
+
+It promotes genuine importer stock, a seven-day return guarantee and technical support. These are positioning claims, but they show the types of trust and service promises BAATO will need to match or improve. Genuine Motorcycle Part in Nepal
+
+PartsPurja⁠￼
+
+My conclusion: BAATO should not initially attempt to beat established distributors by having the most products or the most garages. That would require substantial capital and infrastructure.
+
+Its opportunity is to combine three things more effectively:
+
+* A reliable parts marketplace with accurate vehicle fitment.
+* A network of independently operated but consistently managed garages.
+* A shared digital system connecting parts, workshops, customers and service history.
+
+I would position BAATO as:
+
+Nepal’s fitment-verified vehicle parts and workshop network.
+
+That is more defensible than simply claiming to be Nepal’s cheapest or largest spare-parts shop.
+
+3. What I would build to make BAATO a serious national business
+
+A. Build the fitment system first
+
+This should become BAATO’s central competitive advantage.
+
+The current product model has a list of compatible vehicle names, but it does not properly represent the differences between vehicle years, generations, engine variants and component specifications.
+
+The improved catalogue should support:
+
+Data	Example of what BAATO must store
+Manufacturer	Actual parts manufacturer
+Vehicle brand	Bajaj, Honda, Suzuki, etc.
+Model	Exact model
+Year and generation	Verified production/model year
+Variant	Engine, brake and other relevant configuration
+Part number	SKU, manufacturer number and cross-reference
+Specifications	Dimensions and relevant technical characteristics
+Quality	Genuine, OEM-equivalent or aftermarket, accurately labelled
+Compatibility evidence	Source and verification status
+Warranty	Actual supplier-backed terms
+Availability	Real vendor and warehouse stock
+
+The customer journey should become:
+
+BAATO Fitment Journey
+
+Select vehicle brand
+
+Select model, year and variant
+
+Find compatible parts
+
+See verified stock, prices and warranty
+
+Order online or book installation at a BAATO partner garage
+
+Fitment data must be validated against manufacturer information and qualified workshop experience. A claim of exact compatibility should mean something operational, not just marketing language.
+
+B. Turn the prototype into a real marketplace
+
+The repository already contains a database abstraction and a substantial foundation for the website. The next step is building the actual business operations on top of it.
+
+I would implement these connected systems:
+
+System	What it should do
+Central catalogue	Maintain authoritative product and fitment records
+Vendor management	Manage verified suppliers and vendor accounts
+Inventory	Show real stock by vendor and location
+Orders	Store orders, payments/COD status and fulfilment
+Logistics	Assign dispatch, delivery and tracking
+Returns and warranty	Manage claims, exchanges and refunds
+Garage management	Manage appointments, work orders and service records
+Franchise management	Manage applications, standards, territories and audits
+
+The most important architectural decision: one central database must be the source of truth.
+
+The browser’s local storage is suitable for a shopping cart or personal preferences. It is not suitable for shared inventory, confirmed appointments or customer orders.
+
+I would retain the existing server-capable Vercel/Nitro architecture for the actual business platform. GitHub Pages is not appropriate as the primary host for the operational marketplace because its static hosting cannot run these backend functions.
+
+C. Create BAATO Garage as an operating system, not just a signboard
+
+I would separate the network into two stages.
+
+Stage 1: BAATO Partner Garage
+
+Independent workshops join the BAATO network, adopt the service standards and access shared parts sourcing and digital tools.
+
+Stage 2: BAATO Franchise Garage
+
+Only proven partners become full branded franchise locations.
+
+The franchise package must include:
+
+* Workshop layout, signage and equipment standards.
+* Labour pricing and service menu.
+* Mechanic training and technical assessment.
+* Digital job cards and customer service history.
+* Centralised parts procurement.
+* Warranty and complaint handling.
+* Monthly performance audits.
+* Franchise territory and commercial terms.
+* Initial investment, expected costs and realistic break-even model.
+
+The current franchise page⁠￼ is a useful introduction, but it is not yet a franchise recruitment proposition. A serious potential franchisee needs to understand the investment, support, earnings model, standards and obligations.
+
+I would pilot one flagship garage in Kathmandu and a small group of partner garages before selling franchises. Then expand into Pokhara and Butwal after the operating model works.
+
+4. The SEO strategy: how BAATO can become a national search leader
+
+The SEO objective should not be one generic keyword. It should be to dominate a collection of high-intent searches across products, models, categories and local garage services.
+
+A. Build search pages around actual buying intent
+
+These are the search clusters I would prioritise.
+
+Search category	Example target searches
+General parts	Motorcycle spare parts Nepal
+City-specific retail	Bike spare parts Kathmandu
+Brand-specific	Bajaj spare parts Nepal
+Model-specific	Pulsar 150 spare parts Nepal
+Product-specific	Pulsar 150 chain kit price Nepal
+Vehicle maintenance	Honda Shine service Kathmandu
+Garage discovery	Multibrand bike service centre Kathmandu
+Workshop franchise	Motorcycle garage franchise Nepal
+
+BAATO already has the beginnings of the correct structure with /vehicles/, /category/, /parts/ and /garages/.
+
+The priority is to enrich those pages with genuinely useful information, rather than generating hundreds of repetitive pages.
+
+B. Make product pages much more valuable
+
+Every important product page should contain:
+
+* Real product photographs.
+* Exact manufacturer and part number.
+* Verified vehicle compatibility.
+* Price and actual availability.
+* Genuine/OEM/aftermarket distinction.
+* Warranty and return information.
+* Delivery information by location.
+* Relevant workshop installation options.
+* Related products and compatible vehicle pages.
+* Real customer feedback, when available.
+
+Google recommends product structured data and direct product-data feeds to improve eligibility across its ecommerce search surfaces. developers.google.com +1
+
+BAATO should therefore implement a Google Merchant Center product feed, with product data kept consistent between the feed and the actual store. Google also provides free product listings across multiple surfaces, although inclusion is not guaranteed. Google Merchant Center Help +1
+
+C. Become authoritative in automotive knowledge
+
+Create a proper BAATO knowledge centre.
+
+Not generic AI-generated articles. Useful material created or reviewed by people who understand the products and the Nepali vehicle market.
+
+Examples:
+
+* How to identify the correct spare part for a particular vehicle generation.
+* Genuine versus aftermarket parts: how to understand the difference.
+* How to interpret a motorcycle part number.
+* What to check when selecting replacement brake components.
+* Common maintenance requirements for popular Nepali commuter vehicles.
+* Mechanic-written explanations of common maintenance and replacement questions.
+
+Each article should link to the relevant vehicle pages, products and garages.
+
+Google’s guidance emphasises original, helpful content with demonstrable experience and accuracy, rather than content created primarily to manipulate search rankings. developers.google.com +2
+
+D. Win local SEO city by city
+
+This is essential for the garage franchise.
+
+Every genuine BAATO location should eventually have:
+
+* A properly maintained Google Business Profile.
+* Consistent business name, address and telephone information.
+* Verified opening hours and service categories.
+* Real workshop photographs.
+* A list of actual services.
+* Appointment and contact information.
+* Genuine customer reviews.
+* A dedicated location page on BAATO’s website.
+
+The current garage data contains cities and areas, but not the complete physical addresses or location details needed for this strategy.
+
+Google specifically recommends LocalBusiness structured data for physical locations and their business details. developers.google.com +1
+
+Do not create false garage locations just to rank in more cities. Every location page must represent a genuine service or delivery capability.
+
+E. Fix technical SEO and indexing
+
+My priority list for the website:
+
+* Generate the sitemap automatically from published products, vehicles, categories and real garage locations.
+* Add the missing town pages and garage pages when they provide genuine value.
+* Remove private vendor and customer interface pages from the index.
+* Correct product brand and availability structured data.
+* Add complete LocalBusiness information for actual branches.
+* Add product shipping and return-policy information.
+* Optimise product images and the homepage hero image.
+* Validate mobile usability and Core Web Vitals.
+* Connect Google Search Console and Analytics.
+* Track indexed pages, queries, clicks and conversions every month.
+
+Google recognises Core Web Vitals as part of its page-experience assessment, but a perfect technical score alone does not guarantee high rankings. developers.google.com +1
+
+5. A realistic 12-month execution sequence
+
+I would not spend money trying to look like a national chain before the supply and workshop operations are proven.
+
+* Months 1–3: Make BAATO operational
+    Fix orders, bookings, vendor inventory and contact submissions. Verify all products, prices, contacts and delivery promises. Build the fitment system and establish a Kathmandu pilot.
+* Months 4–6: Establish the network
+    Build relationships with a small group of reliable suppliers and partner garages. Start collecting genuine sales, service, delivery and customer-review data. Expand the high-rotation catalogue.
+* Months 7–9: Build regional capability
+    Test Pokhara and Butwal distribution and partner-garage operations. Introduce the formal BAATO Garage operating manual and franchise economics.
+* Months 10–12: Expand only what works
+    Develop additional regional partners, improve procurement, expand search-content coverage and assess whether the first franchise locations meet the required financial and service standards.
+
+The numbers I would measure
+
+Business performance	SEO and customer performance
+Inventory accuracy	Organic clicks and impressions
+Order fill rate	Ranking by target keyword cluster
+On-time delivery	Indexed product and location pages
+Product fitment return rate	Google Maps visibility
+Garage jobs per week	Genuine customer reviews
+Repeat purchase rate	Website-to-order conversion
+Garage profitability	Organic revenue by landing page
+
+I would set numerical targets only after measuring the first pilot. Otherwise, we risk building a dashboard around imaginary performance.
+
+6. My final recommendation
+
+There are three things I would prioritise above everything else:
+
+First: make the business real. The current repository has a strong visual and architectural foundation, but the inventory, order and booking mechanisms need to become operational.
+
+Second: establish a fitment and supplier advantage. This is where BAATO can distinguish itself from ordinary parts shops and large distribution networks.
+
+Third: use the garage network to create trust and distribution. A customer who finds a part through Google should be able to buy it, have it installed by a recognised partner, and return to BAATO for the next service.
+
+I would not attempt to become the biggest spare-parts retailer immediately. I would aim to become the most dependable integrated parts-and-workshop network in one city, prove the model and then replicate it.
+
+One important limitation of this audit: I reviewed the source code and public competitor information, but did not have BAATO’s Search Console, Analytics, Google Business Profile or live operational data. I also could not retrieve baato.parts in my live browser check. So I can assess the code and strategy, but cannot claim to have measured the site’s actual rankings, traffic or Core Web Vitals.
+
+My suggested next ongoing activity is a weekly review of BAATO’s public search visibility, competitor changes and new SEO opportunities.
