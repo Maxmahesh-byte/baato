@@ -3,12 +3,17 @@ import { ArrowRight, Clock3, ShieldCheck, Wrench } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { categories, parts, vehicles } from "@/lib/catalog";
+import { categories, vehicles } from "@/lib/catalog";
+import { listCatalogue } from "@/lib/catalogue";
 import { garages } from "@/lib/market";
 import { towns } from "@/lib/nepal";
 import { abs, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    const all = await listCatalogue();
+    return { featured: all.slice(0, 4) };
+  },
   head: () => ({
     meta: [
       { title: "BAATO — motorcycle & car parts in Nepal" },
@@ -42,7 +47,7 @@ const faqs = [
 function Home() {
   const navigate = useNavigate();
   const [vehicle, setVehicle] = useState(vehicles[0].slug);
-  const featured = parts.slice(0, 4);
+  const featured = Route.useLoaderData().featured;
 
   return (
     <main>

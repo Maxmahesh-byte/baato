@@ -413,6 +413,8 @@ export const parts: Part[] = [
   },
 ];
 
+export const seedParts = parts;
+
 export function categoryBySlug(slug: string) {
   return categories.find((c) => c.slug === slug);
 }

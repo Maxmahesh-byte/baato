@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { parts } from "@/lib/catalog";
+import { seedParts as parts } from "@/lib/catalog";
 
 export type Vendor = {
   id: string;

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DeskRouteImport } from './routes/desk'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as SellRouteImport } from './routes/sell'
 import { Route as CategorySlugRouteImport } from './routes/category/$slug'
@@ -43,6 +44,11 @@ const CartRoute = CartRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeskRoute = DeskRouteImport.update({
+  id: '/desk',
+  path: '/desk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
+  '/desk': typeof DeskRoute
   '/faq': typeof FaqRoute
   '/sell': typeof SellRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
+  '/desk': typeof DeskRoute
   '/faq': typeof FaqRoute
   '/sell': typeof SellRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/cart': typeof CartRoute
   '/contact': typeof ContactRoute
+  '/desk': typeof DeskRoute
   '/faq': typeof FaqRoute
   '/sell': typeof SellRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/contact'
+    | '/desk'
     | '/faq'
     | '/sell'
     | '/category/$slug'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/contact'
+    | '/desk'
     | '/faq'
     | '/sell'
     | '/category/$slug'
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/cart'
     | '/contact'
+    | '/desk'
     | '/faq'
     | '/sell'
     | '/category/$slug'
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CartRoute: typeof CartRoute
   ContactRoute: typeof ContactRoute
+  DeskRoute: typeof DeskRoute
   FaqRoute: typeof FaqRoute
   SellRoute: typeof SellRoute
   CategorySlugRoute: typeof CategorySlugRoute
@@ -253,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desk': {
+      id: '/desk'
+      path: '/desk'
+      fullPath: '/desk'
+      preLoaderRoute: typeof DeskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -340,6 +360,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CartRoute: CartRoute,
   ContactRoute: ContactRoute,
+  DeskRoute: DeskRoute,
   FaqRoute: FaqRoute,
   SellRoute: SellRoute,
   CategorySlugRoute: CategorySlugRoute,

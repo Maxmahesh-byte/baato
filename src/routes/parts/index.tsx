@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { categories, parts, vehicleName, vehicles } from "@/lib/catalog";
+import { categories, vehicleName, vehicles } from "@/lib/catalog";
+import { listCatalogue } from "@/lib/catalogue";
 import { abs } from "@/lib/site";
 
 type PartSearch = { q?: string; vehicle?: string; cat?: string };
@@ -23,10 +24,12 @@ export const Route = createFileRoute("/parts/")({
     ],
     links: [{ rel: "canonical", href: abs("/parts") }],
   }),
+  loader: () => listCatalogue(),
   component: Catalog,
 });
 
 function Catalog() {
+  const parts = Route.useLoaderData();
   const { q, vehicle, cat } = Route.useSearch();
   const query = (q ?? "").toLowerCase();
   const list = parts.filter((p) => {

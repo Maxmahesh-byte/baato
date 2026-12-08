@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { partBySlug, parts, vehicleName } from "@/lib/catalog";
+import { vehicleName } from "@/lib/catalog";
+import { listCatalogue } from "@/lib/catalogue";
 import { useCart } from "@/lib/cart";
 import { liveOffers, useMarket, vendorById } from "@/lib/market";
 import { townBySlug, usePlace } from "@/lib/nepal";
@@ -11,10 +12,12 @@ import { npr } from "@/lib/utils";
 import { useState } from "react";
 
 export const Route = createFileRoute("/parts/$slug")({
-  loader: ({ params }) => {
-    const part = partBySlug(params.slug);
+  loader: async ({ params }) => {
+    const all = await listCatalogue();
+    const part = all.find((p) => p.slug === params.slug);
     if (!part) throw notFound();
-    return { part };
+    const related = all.filter((p) => p.slug !== part.slug && p.category === part.category).slice(0, 3);
+    return { part, related };
   },
   head: ({ loaderData }) => {
     const part = loaderData?.part;
@@ -40,13 +43,12 @@ export const Route = createFileRoute("/parts/$slug")({
 });
 
 function Product() {
-  const { part } = Route.useLoaderData();
+  const { part, related } = Route.useLoaderData();
   const add = useCart((s) => s.add);
   const [added, setAdded] = useState(false);
   const offers = useMarket((s) => s.offers);
   const listed = liveOffers(offers, part.slug);
   const place = townBySlug(usePlace((s) => s.slug)) ?? townBySlug("kathmandu");
-  const related = parts.filter((p) => p.slug !== part.slug && p.category === part.category).slice(0, 3);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">

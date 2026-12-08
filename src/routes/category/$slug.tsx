@@ -1,14 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { categoryBySlug, partsInCategory } from "@/lib/catalog";
+import { categoryBySlug } from "@/lib/catalog";
+import { listCatalogue } from "@/lib/catalogue";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/category/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const category = categoryBySlug(params.slug);
     if (!category) throw notFound();
-    return { category, items: partsInCategory(params.slug) };
+    const all = await listCatalogue();
+    return { category, items: all.filter((p) => p.category === params.slug) };
   },
   head: ({ loaderData }) => {
     const c = loaderData?.category;

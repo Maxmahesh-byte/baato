@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { parts } from "@/lib/catalog";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { listCatalogue } from "@/lib/catalogue";
 import { useMarket, vendors } from "@/lib/market";
 import { abs } from "@/lib/site";
 import { npr } from "@/lib/utils";
@@ -15,10 +15,12 @@ export const Route = createFileRoute("/sell")({
     ],
     links: [{ rel: "canonical", href: abs("/sell") }],
   }),
+  loader: () => listCatalogue(),
   component: Sell,
 });
 
 function Sell() {
+  const parts = Route.useLoaderData();
   const offers = useMarket((s) => s.offers);
   const acting = useMarket((s) => s.actingVendorId);
   const setActing = useMarket((s) => s.setActingVendor);
@@ -31,7 +33,10 @@ function Sell() {
       <p className="text-xs uppercase tracking-[0.18em] text-copper">Vendor</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">Check what you hold.</h1>
       <p className="mt-3 text-sm text-muted">
-        A checked line is live for customers, with your price, WhatsApp, and phone. Uncheck it and it leaves the shelf.
+        A checked line is live for customers, with your price, WhatsApp, and phone. Uncheck it and it leaves the shelf.{" "}
+        <Link to="/desk" className="text-copper">
+          Replace the whole catalogue from a supplier CSV.
+        </Link>
       </p>
       <label className="mt-6 block text-sm">
         Acting as
