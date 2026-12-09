@@ -132,20 +132,20 @@ export function SiteFooter() {
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">{SITE.tagline}</p>
         </div>
         <div className="text-sm">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted">Desk</p>
+          <p className="text-xs uppercase tracking-[0.18em] text-muted">Shop</p>
           <p className="mt-3">{SITE.city}, Nepal</p>
           <p className="mt-1">{SITE.phone}</p>
           <p className="mt-1">{SITE.email}</p>
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <Link to="/about" className="hover:text-copper">
-            Why {SITE.name}
+            About
           </Link>
           <Link to="/faq" className="hover:text-copper">
-            Fitment & delivery FAQ
+            Questions
           </Link>
           <Link to="/contact" className="hover:text-copper">
-            Talk to the desk
+            Contact
           </Link>
           <Link to="/orders/lookup" search={{ result: undefined }} className="hover:text-copper">
             Find an order
@@ -157,12 +157,12 @@ export function SiteFooter() {
             Garages
           </Link>
           <Link to="/nepal" className="hover:text-copper">
-            Delivery lanes
+            Delivery by town
           </Link>
         </div>
       </div>
       <p className="border-t border-line px-4 py-4 text-center text-xs text-muted">
-        © {new Date().getFullYear()} {SITE.legal}. Prices in NPR. Fitment is model-specific — read the SKU notes.
+        © {new Date().getFullYear()} {SITE.legal}. Prices in NPR. Check the model on the part page before you order.
       </p>
     </footer>
   );

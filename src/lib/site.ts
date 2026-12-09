@@ -31,9 +31,9 @@ export const SITE = {
   get url(): string {
     return siteOrigin();
   },
-  tagline: "Correct part. Same day. Back on the road.",
+  tagline: "Motorcycle and car parts, delivered across Nepal.",
   description:
-    "Nepal Auto World is Nepal’s vehicle-parts desk for motorcycles and cars. Exact fitment for Pulsar, Apache, FZ, Classic 350, Scorpio, Swift, Creta, and Hilux, with same-day delivery across Kathmandu Valley.",
+    "Nepal Auto World sells motorcycle and car parts in Nepal. Find parts by vehicle, pay cash on delivery, and book a partner garage in Kathmandu, Pokhara, or Butwal.",
   phone: "+977-1-5900000",
   email: "desk@nepalautoworld.com",
   city: "Kathmandu",

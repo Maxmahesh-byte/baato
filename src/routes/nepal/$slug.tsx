@@ -63,22 +63,24 @@ function TownPage() {
       <p className="mt-3 text-muted">{town.promise}</p>
       <dl className="mt-8 divide-y divide-line border-y border-line">
         <div className="flex justify-between gap-4 py-3 text-sm">
-          <dt className="text-muted">Promise</dt>
+          <dt className="text-muted">Delivery</dt>
           <dd>{town.eta}</dd>
         </div>
         <div className="flex justify-between gap-4 py-3 text-sm">
-          <dt className="text-muted">Lane</dt>
+          <dt className="text-muted">Via</dt>
           <dd>{town.hub}</dd>
         </div>
       </dl>
       <ol className="mt-8 grid gap-3">
         {[
-          "Valley cage picks the SKU",
-          `${town.hub} receives the box`,
-          `${town.name} gets ${town.eta.toLowerCase()}`,
+          "The part is picked in Kathmandu",
+          town.hub === "Kathmandu"
+            ? "The order leaves from Kathmandu"
+            : `It goes via ${town.hub}`,
+          `${town.name}: ${town.eta.toLowerCase()}`,
         ].map((step, index) => (
           <li key={step} className="rounded-2xl border border-line bg-surface p-4">
-            <span className="text-xs uppercase tracking-[0.16em] text-muted">Hop {index + 1}</span>
+            <span className="text-xs uppercase tracking-[0.16em] text-muted">Step {index + 1}</span>
             <span className="mt-1 block font-display text-2xl tracking-wide">{step}</span>
           </li>
         ))}

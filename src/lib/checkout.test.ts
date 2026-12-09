@@ -62,7 +62,7 @@ describe("quoteLines", () => {
 
   it("refuses a quantity above the cage", () => {
     const quote = quoteLines([{ slug: "pads", qty: 5 }], () => pad, "valley");
-    assert.deepEqual(quote, { ok: false, error: "Only 4 of Front pads are in the Valley cage." });
+    assert.deepEqual(quote, { ok: false, error: "Only 4 of Front pads are in stock." });
   });
 
   it("drops the Valley fee at NPR 5,000 and the outside fee at NPR 15,000", () => {

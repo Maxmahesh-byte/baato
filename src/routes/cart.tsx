@@ -13,10 +13,10 @@ export const Route = createFileRoute("/cart")({
   loader: async () => ({ config: await getShopConfig(), stock: await getPublicStock() }),
   head: () => ({
     meta: [
-      { title: "Dispatch list — Nepal Auto World" },
+      { title: "Your order — Nepal Auto World" },
       {
         name: "description",
-        content: "Review parts, delivery zone, and payment before dispatch across Nepal.",
+        content: "Review the parts, the delivery area, and payment before you place the order.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -51,16 +51,16 @@ function CartPage() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-display text-5xl tracking-wide">Dispatch list</h1>
+      <h1 className="font-display text-5xl tracking-wide">Your order</h1>
       <p className="mt-2 text-sm text-muted">
-        Cash on delivery is ready now. eSewa, Khalti, and Fonepay show up when their keys are set.
-        The desk prices the order — the browser total is only a preview.
+        Cash on delivery is available. eSewa, Khalti, and Fonepay appear here when they are switched
+        on. The price is set when you place the order.
       </p>
       {rows.length === 0 ? (
         <p className="mt-8 text-muted">
-          Empty.{" "}
+          Nothing here yet.{" "}
           <Link to="/parts" search={{}} className="text-copper">
-            Open the catalog
+            Browse parts
           </Link>
         </p>
       ) : (
@@ -81,7 +81,7 @@ function CartPage() {
                     {part.name}
                   </Link>
                   <p className="text-sm text-muted">{formatNprFromPaisa(part.price * 100)}</p>
-                  <p className="text-xs text-muted">{part.stock} in the Valley cage</p>
+                  <p className="text-xs text-muted">{part.stock} in stock</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     <button
                       type="button"

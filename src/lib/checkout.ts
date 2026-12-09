@@ -92,7 +92,7 @@ export function quoteLines(
     }
     if (part.stock <= 0) return { ok: false, error: `${part.name} is out of stock.` };
     if (asked > part.stock) {
-      return { ok: false, error: `Only ${part.stock} of ${part.name} are in the Valley cage.` };
+      return { ok: false, error: `Only ${part.stock} of ${part.name} are in stock.` };
     }
     lines.push({
       slug: part.slug,
@@ -250,7 +250,7 @@ export function whatsappHref(e164: string, text: string): string {
 }
 
 export function fitmentMessage(partName: string, sku: string): string {
-  return `Namaste, I need a fitment check before I order.\nPart: ${partName}\nSKU: ${sku}\nMy vehicle (make, model, year): `;
+  return `Namaste, please check this part before I order.\nPart: ${partName}\nPart number: ${sku}\nMy vehicle (make, model, year): `;
 }
 
 export function orderMessage(code: string): string {

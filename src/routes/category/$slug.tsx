@@ -70,7 +70,7 @@ function CategoryPage() {
         <span className="px-2">/</span>
         <span className="text-fg">{category.name}</span>
       </nav>
-      <p className="mt-6 text-xs uppercase tracking-[0.18em] text-copper">System</p>
+      <p className="mt-6 text-xs uppercase tracking-[0.18em] text-copper">Parts</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">{category.name}</h1>
       <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">{category.copy}</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

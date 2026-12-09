@@ -8,11 +8,11 @@ import { abs, SITE } from "@/lib/site";
 export const Route = createFileRoute("/garages/join")({
   head: () => ({
     meta: [
-      { title: `Turn a workshop into a ${SITE.garage}` },
+      { title: `Apply to become a ${SITE.garage}` },
       {
         name: "description",
         content:
-          "The path from an independent Nepali workshop to a Nepal Auto World Garage: labour card, named parts, job card, hours, one number, the sign, one trained tech.",
+          "Workshops can apply to use the Nepal Auto World Garage name: listed labour prices, named parts, a written job, posted hours, one phone number, and the sign.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -39,10 +39,10 @@ function Join() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.18em] text-copper">From workshop to brand</p>
-      <h1 className="mt-2 font-display text-5xl tracking-wide">Same bay. A name people can trust.</h1>
+      <p className="text-xs uppercase tracking-[0.18em] text-copper">Workshops</p>
+      <h1 className="mt-2 font-display text-5xl tracking-wide">Apply to join as a garage.</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted">
-        An independent garage already has the tools. What it does not have is one price, one parts source, and a job card the customer can read. {SITE.garage} is that layer. Tick the standard. When every line is true, the shop can carry the sign.
+        If you already run a workshop, you can apply to use the {SITE.garage} name. Labour prices stay as listed, parts come from this shop, and the customer leaves with a written job. Tick each point when it is true, then send your details. We will call you.
       </p>
       <ol className="mt-8 grid gap-3">
         {brandSteps.map((step, index) => {
@@ -96,7 +96,7 @@ function Join() {
                 return;
               }
               setMessage(
-                `${result.id} is with the desk for ${result.shopName}. We will call ${phone.trim()} after a look at the bay.`,
+                `We have application ${result.id} for ${result.shopName}. We will call ${phone.trim()}.`,
               );
             });
           }}
@@ -157,7 +157,7 @@ function Join() {
             disabled={!ready || busy}
             className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-40"
           >
-            {busy ? "Sending…" : ready ? `Request the ${SITE.garage} sign` : "Finish the standard first"}
+            {busy ? "Sending…" : ready ? "Send the application" : "Tick every point first"}
           </button>
         </form>
       )}

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/parts/")({
       {
         name: "description",
         content:
-          "Browse in-stock motorcycle and car parts for Nepal: chains, brakes, filters, and batteries with exact model fitment and NPR prices.",
+          "Motorcycle and car parts in Nepal: chains, brakes, filters, and batteries, listed by model, with prices in NPR.",
       },
       { name: "robots", content: "index,follow" },
     ],

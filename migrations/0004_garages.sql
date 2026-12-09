@@ -90,8 +90,8 @@ values
     '9779802001100',
     '9779802001100',
     '08:00-19:00',
-    'Branded bay for bikes and small cars. Labour is listed. Parts come from the Nepal Auto World cage, not a drawer of unmarked boxes.',
-    '[{"id":"service","name":"Periodic service","price":1500,"detail":"Oil, filter, chain lube, and a written checklist."},{"id":"brake","name":"Brake job","price":800,"detail":"Pads or shoes plus bed-in. Parts billed separate."},{"id":"chain","name":"Chain and sprocket","price":600,"detail":"Fit a matched kit. Old sprocket is not reused."},{"id":"battery","name":"Battery and charging test","price":400,"detail":"Install and a regulator check before you leave."},{"id":"inspect","name":"Pre-buy inspection","price":1200,"detail":"A one-page report on a used bike or small car."}]'::jsonb,
+    'Workshop for bikes and small cars in Koteshwor. Labour prices are listed on this page. Parts are billed separately.',
+    '[{"id":"service","name":"Periodic service","price":1500,"detail":"Oil and filter change, chain oil, and a written list of the work."},{"id":"brake","name":"Brake job","price":800,"detail":"Fit pads or shoes. Parts are billed separately."},{"id":"chain","name":"Chain and sprocket","price":600,"detail":"Fit a matched chain and sprocket set. The old sprocket is not reused."},{"id":"battery","name":"Battery and charging test","price":400,"detail":"Fit the battery and check the charging before you leave."},{"id":"inspect","name":"Pre-buy inspection","price":1200,"detail":"A short written report on a used bike or small car."}]'::jsonb,
     true,
     true
   ),
@@ -103,8 +103,8 @@ values
     '9779802002200',
     '9779802002200',
     '08:00-18:30',
-    'Same service menu and the same labour card as Kathmandu. The bay, not a random workshop, owns the job.',
-    '[{"id":"service","name":"Periodic service","price":1500,"detail":"Oil, filter, chain lube, and a written checklist."},{"id":"brake","name":"Brake job","price":800,"detail":"Pads or shoes plus bed-in. Parts billed separate."},{"id":"chain","name":"Chain and sprocket","price":600,"detail":"Fit a matched kit. Old sprocket is not reused."},{"id":"battery","name":"Battery and charging test","price":400,"detail":"Install and a regulator check before you leave."},{"id":"inspect","name":"Pre-buy inspection","price":1200,"detail":"A one-page report on a used bike or small car."}]'::jsonb,
+    'Same labour prices as the Kathmandu garage. Book a time, or ask for a call.',
+    '[{"id":"service","name":"Periodic service","price":1500,"detail":"Oil and filter change, chain oil, and a written list of the work."},{"id":"brake","name":"Brake job","price":800,"detail":"Fit pads or shoes. Parts are billed separately."},{"id":"chain","name":"Chain and sprocket","price":600,"detail":"Fit a matched chain and sprocket set. The old sprocket is not reused."},{"id":"battery","name":"Battery and charging test","price":400,"detail":"Fit the battery and check the charging before you leave."},{"id":"inspect","name":"Pre-buy inspection","price":1200,"detail":"A short written report on a used bike or small car."}]'::jsonb,
     true,
     true
   ),
@@ -116,8 +116,8 @@ values
     '9779802003300',
     '9779802003300',
     '08:00-18:30',
-    'Corridor garage for highway bikes and small-car traffic. Book a slot, or ask the bay to call.',
-    '[{"id":"service","name":"Periodic service","price":1500,"detail":"Oil, filter, chain lube, and a written checklist."},{"id":"brake","name":"Brake job","price":800,"detail":"Pads or shoes plus bed-in. Parts billed separate."},{"id":"chain","name":"Chain and sprocket","price":600,"detail":"Fit a matched kit. Old sprocket is not reused."},{"id":"battery","name":"Battery and charging test","price":400,"detail":"Install and a regulator check before you leave."},{"id":"inspect","name":"Pre-buy inspection","price":1200,"detail":"A one-page report on a used bike or small car."}]'::jsonb,
+    'Workshop for highway bikes and small cars. Book a time, or leave your number for a call.',
+    '[{"id":"service","name":"Periodic service","price":1500,"detail":"Oil and filter change, chain oil, and a written list of the work."},{"id":"brake","name":"Brake job","price":800,"detail":"Fit pads or shoes. Parts are billed separately."},{"id":"chain","name":"Chain and sprocket","price":600,"detail":"Fit a matched chain and sprocket set. The old sprocket is not reused."},{"id":"battery","name":"Battery and charging test","price":400,"detail":"Fit the battery and check the charging before you leave."},{"id":"inspect","name":"Pre-buy inspection","price":1200,"detail":"A short written report on a used bike or small car."}]'::jsonb,
     true,
     true
   )

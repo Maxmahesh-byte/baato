@@ -29,69 +29,69 @@ export const defaultServices: LabourService[] = [
     id: "service",
     name: "Periodic service",
     price: 1500,
-    detail: "Oil, filter, chain lube, and a written checklist.",
+    detail: "Oil and filter change, chain oil, and a written list of the work.",
   },
   {
     id: "brake",
     name: "Brake job",
     price: 800,
-    detail: "Pads or shoes plus bed-in. Parts billed separate.",
+    detail: "Fit pads or shoes. Parts are billed separately.",
   },
   {
     id: "chain",
     name: "Chain and sprocket",
     price: 600,
-    detail: "Fit a matched kit. Old sprocket is not reused.",
+    detail: "Fit a matched chain and sprocket set. The old sprocket is not reused.",
   },
   {
     id: "battery",
     name: "Battery and charging test",
     price: 400,
-    detail: "Install and a regulator check before you leave.",
+    detail: "Fit the battery and check the charging before you leave.",
   },
   {
     id: "inspect",
     name: "Pre-buy inspection",
     price: 1200,
-    detail: "A one-page report on a used bike or small car.",
+    detail: "A short written report on a used bike or small car.",
   },
 ];
 
 export const brandSteps = [
   {
     id: "card",
-    title: "Labour card",
-    detail: "Publish the Nepal Auto World prices. No verbal discounts at the bay.",
+    title: "Listed labour prices",
+    detail: "Show the Nepal Auto World labour prices. Do not change them at the counter.",
   },
   {
     id: "parts",
     title: "Named parts",
-    detail: "Buy wear items from the Nepal Auto World cage. No unmarked boxes on the job.",
+    detail: "Use parts from Nepal Auto World, with the name and size on the box.",
   },
   {
     id: "card-out",
-    title: "Written job card",
-    detail: "The customer leaves with the checklist, not a shrug.",
+    title: "A written job",
+    detail: "Give the customer a written list of the work that was done.",
   },
   {
     id: "hours",
-    title: "Posted hours",
-    detail: "The door hours match the page. Late work is a booked slot, not a surprise.",
+    title: "The same hours",
+    detail: "The hours on the door match the hours on the page.",
   },
   {
     id: "phone",
-    title: "One desk number",
-    detail: "WhatsApp and calls hit the bay, not a personal SIM that changes.",
+    title: "One phone number",
+    detail: "Calls and WhatsApp go to the workshop number on the page.",
   },
   {
     id: "sign",
     title: "The sign",
-    detail: "Nepal Auto World Garage on the shutter. The old shop name can stay smaller underneath.",
+    detail: "Nepal Auto World Garage is on the shutter. The old shop name can stay smaller underneath.",
   },
   {
     id: "tech",
-    title: "One trained tech",
-    detail: "Someone on the floor can run the checklist without the owner present.",
+    title: "Someone trained",
+    detail: "A person at the workshop can follow the checklist when the owner is away.",
   },
 ] as const;
 

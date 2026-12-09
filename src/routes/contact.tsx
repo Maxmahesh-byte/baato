@@ -7,11 +7,11 @@ import { abs, SITE } from "@/lib/site";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact the parts desk — Nepal Auto World Kathmandu" },
+      { title: "Contact Nepal Auto World" },
       {
         name: "description",
         content:
-          "Reach the Nepal Auto World parts desk in Kathmandu for fitment questions, workshop reorders, and delivery across Nepal.",
+          "Call or write Nepal Auto World in Kathmandu about a part, a delivery, or a garage booking.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/contact") }],
@@ -25,14 +25,14 @@ function Contact() {
   const [busy, setBusy] = useState(false);
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
-      <p className="text-xs uppercase tracking-[0.18em] text-copper">Desk</p>
-      <h1 className="mt-2 font-display text-5xl tracking-wide">Ask before you order the wrong pitch.</h1>
+      <p className="text-xs uppercase tracking-[0.18em] text-copper">Contact</p>
+      <h1 className="mt-2 font-display text-5xl tracking-wide">Ask before you order the wrong part.</h1>
       <p className="mt-3 text-muted">
-        {SITE.phone} · {SITE.email} · {SITE.city}. For a fitment question, send the model year and a photo of the old part.
+        {SITE.phone} · {SITE.email} · {SITE.city}. For a size question, include the model year and a photo of the old part.
       </p>
       {sent ? (
         <p className="mt-8 rounded-2xl border border-line bg-surface p-6">
-          The desk has the note. If the bike is already apart, call as well.
+          We have your note. If the bike or car is already apart, call as well.
         </p>
       ) : (
         <form
@@ -74,7 +74,7 @@ function Contact() {
           </label>
           {error ? <p className="text-sm text-copper">{error}</p> : null}
           <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
-            {busy ? "Sending…" : "Send to the desk"}
+            {busy ? "Sending…" : "Send"}
           </button>
         </form>
       )}

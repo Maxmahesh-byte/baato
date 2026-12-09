@@ -9,7 +9,7 @@ export const Route = createFileRoute("/nepal/")({
       {
         name: "description",
         content:
-          "Nepal Auto World moves parts from one Valley cage through spokes in Pokhara, Butwal, Birgunj, and Biratnagar. Same day in the Valley. Next day on the highways. Quoted in the high hills.",
+          "Delivery times for Nepal Auto World parts. Same day in Kathmandu Valley. Next day to Pokhara, Butwal, and Biratnagar. Other towns take longer.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -24,9 +24,9 @@ function NepalIndex() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-12">
       <p className="text-xs uppercase tracking-[0.18em] text-copper">All Nepal</p>
-      <h1 className="mt-2 max-w-3xl font-display text-5xl tracking-wide">One cage. Spokes. No fake same-day.</h1>
+      <h1 className="mt-2 max-w-3xl font-display text-5xl tracking-wide">Delivery across Nepal.</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted">
-        Stock sits in Kathmandu. Highway towns are served by a spoke, not by pretending every shop is a warehouse. Pick where the vehicle actually is.
+        Orders leave from Kathmandu. The time depends on the town. Same day in the Valley for in-stock orders placed before 2pm. Next day to the main highway towns. Farther places take longer, and each town page says how long.
       </p>
       {provinces.map((province) => (
         <section key={province} className="mt-10">

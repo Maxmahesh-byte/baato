@@ -26,7 +26,7 @@ export const Route = createFileRoute("/garages/$slug")({
     if (!garage) return { meta: [{ title: `Garage — ${SITE.name}` }] };
     return {
       meta: [
-        { title: `${garage.name} — book a bay` },
+        { title: `${garage.name} — book a time` },
         { name: "description", content: garage.blurb },
         { name: "robots", content: "index,follow" },
       ],
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/garages/$slug")({
   },
   notFoundComponent: () => (
     <main className="mx-auto max-w-3xl px-4 py-16">
-      <h1 className="font-display text-4xl">That bay is not open</h1>
+      <h1 className="font-display text-4xl">That garage is not listed</h1>
       <Link to="/garages" className="mt-4 inline-block text-copper">
         All garages
       </Link>
@@ -125,7 +125,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
       return;
     }
     setMessage(
-      `${result.id} is with ${result.garageName}. ${result.whenLabel}. The bay will confirm on ${phone.trim()}.`,
+      `${result.id} is with ${result.garageName}. ${result.whenLabel}. The garage will confirm on ${phone.trim()}.`,
     );
   }
 
@@ -136,7 +136,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
   return (
     <>
       <fieldset className="mt-8">
-        <legend className="font-display text-2xl tracking-wide">Labour card</legend>
+        <legend className="font-display text-2xl tracking-wide">Labour prices</legend>
         <div className="mt-3 grid gap-2">
           {garage.services.map((item) => (
             <label key={item.id} className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4">
@@ -190,7 +190,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
           }}
         >
           <Honeypot />
-          <p className="text-sm text-muted">A bay is held for that window. Two jobs do not share it.</p>
+          <p className="text-sm text-muted">This time is kept for your job. Two jobs are not booked in the same slot.</p>
           <div className="flex flex-wrap gap-2">
             {days.map((item) => (
               <button
@@ -218,7 +218,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
           </div>
           <ContactFields name={name} phone={phone} setName={setName} setPhone={setPhone} />
           <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
-            {busy ? "Holding…" : "Hold this bay"}
+            {busy ? "Booking…" : "Book this time"}
           </button>
         </form>
       ) : null}
@@ -233,7 +233,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
         >
           <Honeypot />
           <p className="text-sm text-muted">
-            The bay collects the vehicle inside the city and returns it after the job. Labour is the card. Pickup outside the area is quoted on the call.
+            The garage collects the vehicle in town and brings it back after the job. Labour is the price above. Parts are extra. Pickup outside the area is quoted when they call.
           </p>
           <label className="grid gap-1 text-sm">
             Pickup address
@@ -274,7 +274,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
           }}
         >
           <Honeypot />
-          <p className="text-sm text-muted">Leave a number. The bay calls back to lock the job.</p>
+          <p className="text-sm text-muted">Leave your number. The garage will call to agree the job.</p>
           <ContactFields name={name} phone={phone} setName={setName} setPhone={setPhone} />
           <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
             {busy ? "Sending…" : "Ask for a callback"}
@@ -298,7 +298,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
       {method === "call" ? (
         <p className="mt-4">
           <a href={telHref(garage.phone)} className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-bg">
-            Call the bay
+            Call the garage
           </a>
         </p>
       ) : null}

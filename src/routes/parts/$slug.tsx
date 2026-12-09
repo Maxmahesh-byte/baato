@@ -126,7 +126,7 @@ function Product() {
           <p className="mt-3 text-muted">{part.lead}</p>
           <p className="mt-4 font-display text-4xl">{npr(part.price)}</p>
           <p className="mt-1 text-sm text-muted">
-            SKU {part.sku} · {part.stock} in the Valley cage · {part.eta}
+            Part number {part.sku} · {part.stock} in stock · {part.eta}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button
@@ -151,7 +151,7 @@ function Product() {
                 href={whatsappHref(config.whatsappE164, fitmentMessage(part.name, part.sku))}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
               >
-                Ask about fitment on WhatsApp
+                Ask on WhatsApp
               </a>
             ) : null}
           </div>
