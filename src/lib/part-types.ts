@@ -94,7 +94,7 @@ export const partTypes: PartType[] = [
       },
       {
         q: "Can I clean a paper air filter?",
-        a: "Light dust can be tapped out, but a clogged paper filter should be replaced.",
+        a: "Light dust can be tapped out, but a clogged paper filter needs a new one.",
       },
       {
         q: "Do EVs need air filters?",

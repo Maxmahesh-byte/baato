@@ -37,7 +37,7 @@ export const nepalVehicles: Vehicle[] = [
     notes: [
       "Oil-cooled 200 4V only. The RTR 160 chain, pads, and filter are different parts.",
       "Front pads are for the 200’s caliper. Bring the old pad if the bike has been crashed.",
-      "Same-day in the Valley when the SKU shows stock.",
+      "Ask us to confirm delivery when you order.",
     ],
   },
   {
@@ -243,7 +243,7 @@ export const nepalParts: Part[] = [
       { label: "Seal", value: "O-ring" },
       { label: "Does not fit", value: "Pulsar 150, NS200" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "pulsar-220f-front-pads",
@@ -263,7 +263,7 @@ export const nepalParts: Part[] = [
       { label: "In the box", value: "2 pads" },
       { label: "Does not fit", value: "Pulsar 150, NS200" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "apache-rtr-160-chain-kit",
@@ -283,7 +283,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "RTR 160 2V" },
       { label: "Does not fit", value: "RTR 200 4V" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "apache-rtr-160-front-pads",
@@ -302,7 +302,7 @@ export const nepalParts: Part[] = [
       { label: "Compound", value: "Sintered" },
       { label: "Model", value: "RTR 160 2V" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "apache-rtr-160-oil-filter",
@@ -321,7 +321,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "RTR 160 2V" },
       { label: "Does not fit", value: "RTR 200 4V" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "apache-rtr-200-chain-kit",
@@ -341,7 +341,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "200 4V oil-cooled" },
       { label: "Does not fit", value: "RTR 160" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "apache-rtr-200-oil-filter",
@@ -360,7 +360,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "RTR 200 4V" },
       { label: "Does not fit", value: "RTR 160 2V" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "ntorq-125-cvt-belt",
@@ -379,7 +379,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "NTorq 125" },
       { label: "Does not fit", value: "Dio, RayZR, Activa" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "ntorq-125-air-filter",
@@ -398,7 +398,7 @@ export const nepalParts: Part[] = [
       { label: "Box", value: "Stock only" },
       { label: "Model", value: "NTorq 125" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "ntorq-125-rear-shoes",
@@ -417,7 +417,7 @@ export const nepalParts: Part[] = [
       { label: "Set", value: "Pair" },
       { label: "Model", value: "NTorq 125" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "yamaha-fz-chain-kit",
@@ -437,7 +437,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "149 cc air-cooled" },
       { label: "Does not fit", value: "FZ25, R15" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "yamaha-fz-front-pads",
@@ -456,7 +456,7 @@ export const nepalParts: Part[] = [
       { label: "Compound", value: "Sintered" },
       { label: "Does not fit", value: "FZ25, Pulsar 150" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "rayzr-cvt-belt",
@@ -475,7 +475,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "RayZR 125" },
       { label: "Does not fit", value: "NTorq, Dio, Fascino" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "rayzr-air-filter",
@@ -494,7 +494,7 @@ export const nepalParts: Part[] = [
       { label: "Box", value: "Stock only" },
       { label: "Model", value: "RayZR 125" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "dio-cvt-belt",
@@ -513,7 +513,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "Dio 110" },
       { label: "Does not fit", value: "Activa, NTorq, RayZR" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "dio-air-filter",
@@ -532,7 +532,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "Dio 110" },
       { label: "Box", value: "Stock only" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "dio-rear-shoes",
@@ -551,7 +551,7 @@ export const nepalParts: Part[] = [
       { label: "Set", value: "Pair" },
       { label: "Model", value: "Dio 110" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "xr150l-chain-kit",
@@ -571,7 +571,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "XR150L" },
       { label: "Does not fit", value: "XR190, X-Blade" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "xr150l-oil-filter",
@@ -590,7 +590,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "XR150L 150 cc" },
       { label: "Does not fit", value: "Honda Shine" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "splendor-chain-kit",
@@ -609,7 +609,7 @@ export const nepalParts: Part[] = [
       { label: "Front / rear", value: "14T / 42T" },
       { label: "Models", value: "Splendor, Plus, iSmart" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "splendor-brake-shoes",
@@ -628,7 +628,7 @@ export const nepalParts: Part[] = [
       { label: "Fits", value: "Splendor Plus drum" },
       { label: "Does not fit", value: "i3s front disc" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "splendor-air-filter",
@@ -647,7 +647,7 @@ export const nepalParts: Part[] = [
       { label: "Model", value: "Splendor / Plus" },
       { label: "Does not fit", value: "Honda Shine" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "classic-350-chain-kit",
@@ -667,7 +667,7 @@ export const nepalParts: Part[] = [
       { label: "Engines", value: "UCE and J-series 350" },
       { label: "Does not fit", value: "Himalayan, Interceptor 650" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "classic-350-front-pads",
@@ -686,7 +686,7 @@ export const nepalParts: Part[] = [
       { label: "Caliper", value: "J-series" },
       { label: "Does not fit", value: "UCE twin-piston caliper" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "classic-350-oil-filter",
@@ -705,7 +705,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "350 single, UCE and J-series" },
       { label: "Does not fit", value: "Interceptor, Continental GT" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "scorpio-oil-filter",
@@ -724,7 +724,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Spin-on" },
       { label: "Does not fit", value: "m2DICR, Bolero m2DI" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "scorpio-front-pads",
@@ -743,7 +743,7 @@ export const nepalParts: Part[] = [
       { label: "Caliper", value: "Common sliding caliper" },
       { label: "Confirm", value: "Not Getaway / early CRDe" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "scorpio-air-filter",
@@ -762,7 +762,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "mHawk" },
       { label: "Box", value: "Stock only" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "bolero-oil-filter",
@@ -781,7 +781,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Spin-on" },
       { label: "Does not fit", value: "Bolero Neo, Scorpio mHawk" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "bolero-front-pads",
@@ -800,7 +800,7 @@ export const nepalParts: Part[] = [
       { label: "Models", value: "Bolero pickup and hardtop" },
       { label: "Does not fit", value: "Scorpio" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "bolero-fuel-filter",
@@ -819,7 +819,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "m2DI" },
       { label: "Does not fit", value: "Scorpio mHawk housing" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "swift-front-pads",
@@ -839,7 +839,7 @@ export const nepalParts: Part[] = [
       { label: "Also fits", value: "Dzire K12" },
       { label: "Does not fit", value: "Alto K10" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "swift-oil-filter",
@@ -858,7 +858,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Spin-on" },
       { label: "Does not fit", value: "Alto K10, Alto 800" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "swift-air-filter",
@@ -877,7 +877,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "K12" },
       { label: "Box", value: "Stock only" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "i20-front-pads",
@@ -896,7 +896,7 @@ export const nepalParts: Part[] = [
       { label: "Axle", value: "Front, both wheels" },
       { label: "Does not fit", value: "i10, i20 diesel, 1.0 turbo" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "i20-oil-filter",
@@ -915,7 +915,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Spin-on" },
       { label: "Does not fit", value: "i20 diesel" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "i20-air-filter",
@@ -934,7 +934,7 @@ export const nepalParts: Part[] = [
       { label: "Engine", value: "Kappa 1.2" },
       { label: "Does not fit", value: "i10 airbox" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "creta-front-pads",
@@ -954,7 +954,7 @@ export const nepalParts: Part[] = [
       { label: "Axle", value: "Front, both wheels" },
       { label: "Does not fit", value: "Creta II, diesel" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "creta-oil-filter",
@@ -973,7 +973,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Spin-on" },
       { label: "Generation", value: "First-gen Creta" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "creta-cabin-filter",
@@ -992,7 +992,7 @@ export const nepalParts: Part[] = [
       { label: "Generation", value: "First-gen Creta" },
       { label: "Not", value: "Engine air filter" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "hilux-oil-filter",
@@ -1011,7 +1011,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Spin-on" },
       { label: "Does not fit", value: "1GD-FTV, 2GD-FTV cartridge" },
     ],
-    eta: "Same day, Valley — heavy item",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "hilux-front-pads",
@@ -1030,7 +1030,7 @@ export const nepalParts: Part[] = [
       { label: "Chassis", value: "Vigo and early Revo" },
       { label: "Confirm", value: "Later Revo calipers" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "hilux-air-filter",
@@ -1049,7 +1049,7 @@ export const nepalParts: Part[] = [
       { label: "Type", value: "Panel" },
       { label: "Does not fit", value: "GD-series airbox" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "landcruiser-oil-filter",
@@ -1068,7 +1068,7 @@ export const nepalParts: Part[] = [
       { label: "Chassis", value: "Prado 150" },
       { label: "Does not fit", value: "70-series 1HZ, 100-series 2UZ" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "landcruiser-air-filter",
@@ -1087,7 +1087,7 @@ export const nepalParts: Part[] = [
       { label: "Chassis", value: "Prado 150" },
       { label: "Type", value: "Panel, stock box" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "landcruiser-front-pads",
@@ -1106,6 +1106,6 @@ export const nepalParts: Part[] = [
       { label: "Chassis", value: "Prado 150" },
       { label: "Does not fit", value: "Hilux, 70-series" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
 ];
