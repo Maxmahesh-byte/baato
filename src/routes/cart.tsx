@@ -13,7 +13,7 @@ export const Route = createFileRoute("/cart")({
   loader: async () => ({ config: await getShopConfig(), stock: await getPublicStock() }),
   head: () => ({
     meta: [
-      { title: "Dispatch list — BAATO" },
+      { title: "Dispatch list — Nepal Auto World" },
       {
         name: "description",
         content: "Review parts, delivery zone, and payment before dispatch across Nepal.",

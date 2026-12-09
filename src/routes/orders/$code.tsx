@@ -15,7 +15,7 @@ export const Route = createFileRoute("/orders/$code")({
   }),
   head: ({ params }) => ({
     meta: [
-      { title: `Order ${params.code} — BAATO` },
+      { title: `Order ${params.code} — Nepal Auto World` },
       { name: "robots", content: "noindex" },
     ],
     links: [{ rel: "canonical", href: abs(`/orders/${params.code}`) }],

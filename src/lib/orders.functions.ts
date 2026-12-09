@@ -41,7 +41,8 @@ export const submitInquiry = createServerFn({ method: "POST" })
   .validator((data: unknown) => data)
   .handler(async ({ data }) => {
     const { saveInquiry } = await import("./orders.server");
-    return saveInquiry(data);
+    const { clientAddress } = await import("./client-address.server");
+    return saveInquiry(data, clientAddress());
   });
 
 export const loadOrderPageFn = createServerFn({ method: "POST" })

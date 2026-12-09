@@ -29,10 +29,10 @@ export const Route = createFileRoute("/vehicles/$slug")({
   },
   head: ({ loaderData }) => {
     const v = loaderData?.vehicle;
-    if (!v) return { meta: [{ title: "Vehicle — BAATO" }] };
+    if (!v) return { meta: [{ title: "Vehicle — Nepal Auto World" }] };
     return {
       meta: [
-        { title: `${v.name} spare parts in Nepal — BAATO` },
+        { title: `${v.name} spare parts in Nepal — Nepal Auto World` },
         { name: "description", content: v.intro },
         // Fitment-only pages (fewer than 2 SKUs) stay out of the index until stock arrives.
         {

@@ -4,11 +4,11 @@ import { abs, SITE } from "@/lib/site";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About BAATO — Nepal vehicle parts" },
+      { title: "About Nepal Auto World — Nepal vehicle parts" },
       {
         name: "description",
         content:
-          "BAATO exists to cut vehicle downtime in Nepal. A narrow catalog, named fitment, and a Valley fulfillment desk — not a endless marketplace.",
+          "Nepal Auto World exists to cut vehicle downtime in Nepal. A narrow catalog, named fitment, and a Valley fulfillment desk — not a endless marketplace.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/about") }],

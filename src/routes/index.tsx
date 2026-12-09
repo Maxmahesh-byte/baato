@@ -10,11 +10,11 @@ import { abs } from "@/lib/site";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "BAATO — motorcycle & car parts in Nepal" },
+      { title: "Nepal Auto World — motorcycle & car parts in Nepal" },
       {
         name: "description",
         content:
-          "Order exact-fit motorcycle and car parts in Nepal. Pulsar, Apache, FZ, Dio, Classic 350, Scorpio, Swift, Creta, Hilux. Same-day delivery in Kathmandu Valley from BAATO.",
+          "Order exact-fit motorcycle and car parts in Nepal. Pulsar, Apache, FZ, Dio, Classic 350, Scorpio, Swift, Creta, Hilux. Same-day delivery in Kathmandu Valley from Nepal Auto World.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -61,7 +61,7 @@ function Home() {
             The part that gets the vehicle moving today.
           </h1>
           <p className="mt-4 max-w-lg text-base text-fg/90">
-            BAATO lists only high-failure motorcycle and car parts, matched to the models that
+            Nepal Auto World lists only high-failure motorcycle and car parts, matched to the models that
             actually fill Nepali roads. Downtime is the cost. Speed and fitment are the product.
           </p>
           <form
@@ -181,6 +181,23 @@ function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-4 sm:grid-cols-2">
+        <Link to="/garages" className="rounded-2xl border border-line bg-surface p-6 hover:border-copper">
+          <p className="text-xs uppercase tracking-[0.18em] text-copper">Garages</p>
+          <h2 className="mt-2 font-display text-3xl tracking-wide">Nepal Auto World Garage</h2>
+          <p className="mt-2 text-sm text-muted">
+            Named bays in Kathmandu, Pokhara, and Butwal. Book a slot, a pickup, or a callback.
+          </p>
+        </Link>
+        <Link to="/nepal" className="rounded-2xl border border-line bg-surface p-6 hover:border-copper">
+          <p className="text-xs uppercase tracking-[0.18em] text-copper">Lanes</p>
+          <h2 className="mt-2 font-display text-3xl tracking-wide">Sixteen towns, honest ETAs</h2>
+          <p className="mt-2 text-sm text-muted">
+            Same day in the Valley. Next day on the highways. Quoted once the hills start.
+          </p>
+        </Link>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-8">

@@ -1,4 +1,4 @@
-# BAATO
+# Nepal Auto World
 
 Nepal vehicle-parts desk. The catalog is a typed price list. Checkout writes orders to Postgres, prices them on the server, and issues a Nepal-style PDF bill in memory.
 
@@ -11,14 +11,16 @@ npm install
 npm run dev
 ```
 
-The dev server listens on port 8080. Without `DATABASE_URL`, orders are stored in embedded Postgres for that process and reset when the process stops. Set `DATABASE_URL` to a Neon (or any Postgres) URL to keep them. `npm run build` applies `migrations/*.sql` when that URL is present.
+The dev server listens on port 8080. Without `DATABASE_URL`, orders, garages, bookings, and contact notes are stored in embedded PGLite for that process and reset when the process stops. Set `DATABASE_URL` to a Neon (or any Postgres) URL to keep them. `npm run build` applies `migrations/*.sql` when that URL is present.
+
+PGLite's `pglite.data`, `pglite.wasm`, and `initdb.wasm` are traced into the Vercel function and copied beside the module that opens them, so a normal build can boot the fallback. That fallback is still per-instance memory. Persistence needs `DATABASE_URL`.
 
 ## Before going live
 
 Set these in the host environment. Names and purpose are listed in `.env.example`.
 
 - `DATABASE_URL` — Postgres connection string
-- `APP_ORIGIN` — public `https` origin, no trailing slash (payment return URLs)
+- `APP_ORIGIN` — public `https` origin, no trailing slash (canonical URLs, sitemap, payment returns). Unset, the site uses `https://nepalautoworld.com`
 - `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_PAN`, `SELLER_PHONE` — printed on every bill. PAN is 9 digits
 - `WHATSAPP_E164` — Nepal mobile for the fitment and order buttons
 - `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_ENV` (`uat` or `prod`)
@@ -31,7 +33,9 @@ None of these use a `VITE_` prefix, so they are not shipped to the browser.
 
 ## Admin desk
 
-`/admin` lists orders and the parts cage.
+`/admin` lists orders, the parts cage, garages, bay bookings, franchise applications, contact notes, and a CSV stock import. Every one of those reads and writes checks the admin session on the server. There is no public desk.
+
+The CSV import updates stock for SKUs that already exist in the catalog. It does not change prices. Checkout ignores any price sent by the browser and prices the line from the catalog (and the cage quantity from `inventory`).
 
 1. Set `ADMIN_SECRET` to a long random string in the server environment. `ADMIN_PASSWORD` is accepted if `ADMIN_SECRET` is empty.
 2. Restart the server.
@@ -42,6 +46,10 @@ Without the secret, `/admin` explains how to set it and does not show orders or 
 Order filters are pending, confirmed, paid, dispatched, delivered, and cancelled. Search matches an order code (`BT-1001`) or the mobile number from checkout. Cash-on-delivery orders can be marked paid from the desk, which issues the tax invoice. Wallet orders become paid only after the payment check.
 
 Stock saved on the desk is what checkout will sell. Turning a part off keeps the quantity and blocks new orders. Placing an order decrements that quantity.
+
+Garages (name, town, address, phone, WhatsApp, hours, labour prices, active) are rows in `garages`. The three seeded bays — Koteshwor, Pokhara, Butwal — ship with placeholder mobiles and `placeholder = true`, which the desk shows until you edit them. Bay requests and the seven-step franchise form are stored in the database, with a honeypot and a per-network rate limit. Contact notes land in `inquiries` and show on the desk.
+
+`/garages`, `/garages/join`, and `/nepal` (sixteen towns) are public. The old vendor price desk is not: it let the browser set a price, which checkout will not honor.
 
 ## Checkout
 

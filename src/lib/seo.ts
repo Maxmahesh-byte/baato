@@ -1,6 +1,8 @@
 import { categories, indexableVehicles, parts, type Part } from "./catalog.ts";
-import { abs, SITE } from "./site.ts";
+import { seededGarageSlugs } from "./garages.ts";
+import { towns } from "./nepal.ts";
 import { indexablePartTypes, type PartType } from "./part-types.ts";
+import { abs, siteOrigin, SITE } from "./site.ts";
 
 export type Crumb = { name: string; path: string };
 
@@ -137,6 +139,11 @@ export function indexablePaths(): string[] {
     "/faq",
     "/about",
     "/contact",
+    "/garages",
+    "/garages/join",
+    ...seededGarageSlugs.map((slug) => `/garages/${slug}`),
+    "/nepal",
+    ...towns.map((town) => `/nepal/${town.slug}`),
     "/orders/lookup",
     ...categories.map((category) => `/category/${category.slug}`),
     ...indexableVehicles().map((vehicle) => `/vehicles/${vehicle.slug}`),
@@ -149,18 +156,24 @@ function xmlEscape(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export function sitemapXml(paths: string[] = indexablePaths()): string {
-  const urls = paths.map((path) => `  <url><loc>${xmlEscape(abs(path))}</loc></url>`).join("\n");
+export function sitemapXml(paths: string[] = indexablePaths(), origin = siteOrigin()): string {
+  const root = origin.replace(/\/+$/, "");
+  const urls = paths
+    .map((path) => `  <url><loc>${xmlEscape(`${root}${path === "/" ? "/" : path}`)}</loc></url>`)
+    .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
-export const ROBOTS_TXT = `User-agent: *
+export function robotsTxt(origin = siteOrigin()): string {
+  const root = origin.replace(/\/+$/, "");
+  return `User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
 
-Sitemap: ${SITE.url}/sitemap.xml
+Sitemap: ${root}/sitemap.xml
 `;
+}
 
 export function jsonLdScript(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

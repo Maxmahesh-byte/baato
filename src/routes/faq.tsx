@@ -40,11 +40,11 @@ const faqs = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Fitment, delivery, and quality FAQ — BAATO" },
+      { title: "Fitment, delivery, and quality FAQ — Nepal Auto World" },
       {
         name: "description",
         content:
-          "How BAATO delivers vehicle parts in Nepal: same-day Kathmandu, model-specific fitment, Road Spec vs Workshop Spec, and returns.",
+          "How Nepal Auto World delivers vehicle parts in Nepal: same-day Kathmandu, model-specific fitment, Road Spec vs Workshop Spec, and returns.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/faq") }],

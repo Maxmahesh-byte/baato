@@ -19,10 +19,10 @@ export const Route = createFileRoute("/category/$slug")({
   },
   head: ({ loaderData }) => {
     const c = loaderData?.category;
-    if (!c) return { meta: [{ title: "Category — BAATO" }] };
+    if (!c) return { meta: [{ title: "Category — Nepal Auto World" }] };
     return {
       meta: [
-        { title: `${c.name} in Nepal — BAATO` },
+        { title: `${c.name} in Nepal — Nepal Auto World` },
         { name: "description", content: c.blurb + " " + c.copy.slice(0, 140) },
         { name: "robots", content: "index,follow" },
       ],

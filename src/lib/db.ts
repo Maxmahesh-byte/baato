@@ -278,7 +278,9 @@ export function ensureDbReady(): Promise<void> {
 const globalBoot = globalThis as typeof globalThis & {
   __pgBootstrapPromise__?: Promise<void>;
 };
-if (typeof window === "undefined" && dbSource === "pglite") {
+// `import.meta.glob` exists only in the Vite bundle. A plain Node test import
+// has no glob, so kicking PGLite here would reject and fail the test runner.
+if (typeof window === "undefined" && dbSource === "pglite" && typeof import.meta.glob === "function") {
   globalBoot.__pgBootstrapPromise__ ??= ensureDbReady().catch((err) => {
     globalBoot.__pgBootstrapPromise__ = undefined;
     console.error("[db] PGLite bootstrap failed:", err);

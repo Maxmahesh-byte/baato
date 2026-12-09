@@ -34,7 +34,7 @@ export const Route = createFileRoute("/parts/$slug")({
   head: ({ loaderData }) => {
     if (loaderData?.view === "type") {
       const type = partTypeBySlug(loaderData.typeSlug);
-      if (!type) return { meta: [{ title: "BAATO" }] };
+      if (!type) return { meta: [{ title: "Nepal Auto World" }] };
       const range = priceRange(loaderData.items);
       const priceText = range
         ? range.low === range.high
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/parts/$slug")({
         : "";
       return {
         meta: [
-          { title: `${type.name} price in Nepal${priceText} | BAATO` },
+          { title: `${type.name} price in Nepal${priceText} | Nepal Auto World` },
           { name: "description", content: type.intro },
           // Guide-only pages (no SKUs yet) stay out of the index until stock exists.
           { name: "robots", content: loaderData.items.length ? "index,follow" : "noindex,follow" },
@@ -52,10 +52,10 @@ export const Route = createFileRoute("/parts/$slug")({
       };
     }
     const part = loaderData?.part;
-    if (!part) return { meta: [{ title: "Part not found — BAATO" }] };
+    if (!part) return { meta: [{ title: "Part not found — Nepal Auto World" }] };
     return {
       meta: [
-        { title: `${part.name} — ${npr(part.price)} | BAATO` },
+        { title: `${part.name} — ${npr(part.price)} | Nepal Auto World` },
         { name: "description", content: part.lead },
         { name: "robots", content: "index,follow" },
       ],

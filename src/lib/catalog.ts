@@ -44,7 +44,7 @@ export const categories: Category[] = [
     name: "Chains & drive",
     image: "/media/chain.jpg",
     blurb: "Kits sized for Nepal’s daily two-wheelers.",
-    copy: "Drive kits fail early on dust, rain, and hill starts. BAATO stocks sealed O-ring and standard chains matched to the sprocket counts that actually ship on Pulsar, Discover, Shine, and FZ fleets — not generic “universal” lengths that stretch by the first monsoon.",
+    copy: "Drive kits fail early on dust, rain, and hill starts. Nepal Auto World stocks sealed O-ring and standard chains matched to the sprocket counts that actually ship on Pulsar, Discover, Shine, and FZ fleets — not generic “universal” lengths that stretch by the first monsoon.",
   },
   {
     slug: "brakes",

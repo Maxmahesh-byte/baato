@@ -157,6 +157,13 @@ export default defineConfig(({ command, isPreview }) => ({
     strictPort: true,
   },
   resolve: { tsconfigPaths: true },
+  // Keep PGLite's import.meta.url pointed at the real package so
+  // ./pglite.data, ./pglite.wasm, and ./initdb.wasm resolve. Nitro then traces
+  // the whole package into the Vercel function. scripts/copy-pglite-assets.mjs
+  // copies those files next to any chunk that still references them.
+  ssr: {
+    external: ["@electric-sql/pglite"],
+  },
   plugins: [
     pgliteBootstrapPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
@@ -175,6 +182,10 @@ export default defineConfig(({ command, isPreview }) => ({
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
             serverDir: "./server",
+            // `pkg*` traces the whole package, including wasm and pglite.data.
+            // Bundling PGLite instead leaves `new URL("./pglite.data")` looking
+            // in `/var/task/_libs`, where those files are not emitted.
+            traceDeps: ["@electric-sql/pglite*"],
           }),
         ]
       : []),

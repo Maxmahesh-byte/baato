@@ -20,7 +20,7 @@ export const Route = createFileRoute("/parts/")({
   loader: async () => ({ stock: await getPublicStock() }),
   head: () => ({
     meta: [
-      { title: "Vehicle parts catalog — BAATO Nepal" },
+      { title: "Vehicle parts catalog — Nepal Auto World" },
       {
         name: "description",
         content:

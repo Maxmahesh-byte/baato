@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Honeypot } from "@/components/honeypot";
 import { submitInquiry } from "@/lib/orders.functions";
 import { abs, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact the parts desk — BAATO Kathmandu" },
+      { title: "Contact the parts desk — Nepal Auto World Kathmandu" },
       {
         name: "description",
         content:
-          "Reach the BAATO parts desk in Kathmandu for fitment questions, workshop reorders, and delivery across Nepal.",
+          "Reach the Nepal Auto World parts desk in Kathmandu for fitment questions, workshop reorders, and delivery across Nepal.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/contact") }],
@@ -35,7 +36,7 @@ function Contact() {
         </p>
       ) : (
         <form
-          className="mt-8 grid gap-4"
+          className="relative mt-8 grid gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             const form = new FormData(e.currentTarget);
@@ -46,6 +47,7 @@ function Contact() {
                 name: String(form.get("name") ?? ""),
                 phone: String(form.get("phone") ?? ""),
                 note: String(form.get("note") ?? ""),
+                website: String(form.get("website") ?? ""),
               },
             }).then((result) => {
               setBusy(false);
@@ -57,6 +59,7 @@ function Contact() {
             });
           }}
         >
+          <Honeypot />
           <label className="grid gap-1 text-sm">
             Name
             <input required name="name" className="h-12 rounded-xl border border-line bg-surface px-3" />

@@ -9,8 +9,8 @@ export const Route = createFileRoute("/orders/lookup")({
   }),
   head: () => ({
     meta: [
-      { title: "Find an order — BAATO" },
-      { name: "description", content: "Look up a BAATO dispatch with the order code and the mobile number used at checkout." },
+      { title: "Find an order — Nepal Auto World" },
+      { name: "description", content: "Look up a Nepal Auto World dispatch with the order code and the mobile number used at checkout." },
       { name: "robots", content: "noindex" },
     ],
     links: [{ rel: "canonical", href: abs("/orders/lookup") }],
