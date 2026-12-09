@@ -6,6 +6,7 @@ export type Town = {
   name: string;
   province: string;
   hub: string;
+  /** Kept for internal reference. Not shown: the site does not promise a delivery time. */
   eta: string;
   promise: string;
   /** Seeded bay slug, when this town has a Nepal Auto World Garage. */

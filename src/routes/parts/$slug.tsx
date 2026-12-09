@@ -126,7 +126,7 @@ function Product() {
           <p className="mt-3 text-muted">{part.lead}</p>
           <p className="mt-4 font-display text-4xl">{npr(part.price)}</p>
           <p className="mt-1 text-sm text-muted">
-            Part number {part.sku} · {part.stock} in stock · {part.eta}
+            Part number {part.sku} · {part.stock} in stock
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <button

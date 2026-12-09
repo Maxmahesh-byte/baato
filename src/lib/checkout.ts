@@ -30,9 +30,9 @@ export function shippingPaisa(zone: DeliveryZone, subtotalPaisa: number): number
 
 export function shippingBlurb(zone: DeliveryZone): string {
   if (zone === "valley") {
-    return "Kathmandu Valley — NPR 150, free from NPR 5,000. In-stock lines placed before 14:00 leave the same day.";
+    return "Kathmandu Valley — NPR 150, free from NPR 5,000. We confirm the delivery time by phone when you order.";
   }
-  return "Outside the Valley — NPR 350, free from NPR 15,000. Pokhara, Butwal, and Biratnagar are typically next day. The rest of Nepal is 48–72 hours.";
+  return "Outside the Valley — NPR 350, free from NPR 15,000. We confirm the delivery time by phone when you order.";
 }
 
 /** Never let a cart line exceed the cage, and never accept a zero or junk qty. */

@@ -25,12 +25,12 @@ export const Route = createFileRoute("/")({
 
 const faqs = [
   {
-    q: "Do you deliver the same day?",
-    a: "In-stock parts dispatch the same day inside Kathmandu Valley before 14:00. Pokhara, Butwal, and Biratnagar are typically next day. The rest of Nepal is 48–72 hours.",
+    q: "When will the part arrive?",
+    a: "We confirm the delivery time by phone when you order.",
   },
   {
     q: "How do I know the part fits?",
-    a: "Each part page names the model and the size that matters, such as chain pitch, thread, or filter height. If two versions of a model need different parts, they are listed separately.",
+    a: "Each part page names the model and the size that matters, such as chain pitch, thread, or filter height. If two versions of a model need different parts, they are listed separately. If you are not sure, ask before you order.",
   },
   {
     q: "Are these genuine parts?",
@@ -62,9 +62,9 @@ function Home() {
           </h1>
           <p className="mt-4 max-w-lg text-base text-fg/90">
             Nepal Auto World sells quality aftermarket parts for motorcycles and cars common in Nepal.
-            Choose your vehicle, check the size on the page, and pay cash on delivery. In-stock orders
-            in Kathmandu Valley placed before 2pm go out the same day. Garages in Kathmandu, Pokhara,
-            and Butwal can fit the part.
+            Choose your vehicle, check the size on the page, and pay cash on delivery. We confirm the
+            delivery time by phone when you order. Garages in Kathmandu, Pokhara, and Butwal can fit
+            the part.
           </p>
           <form
             className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row"
@@ -195,10 +195,9 @@ function Home() {
         </Link>
         <Link to="/nepal" className="rounded-2xl border border-line bg-surface p-6 hover:border-copper">
           <p className="text-xs uppercase tracking-[0.18em] text-copper">Delivery</p>
-          <h2 className="mt-2 font-display text-3xl tracking-wide">Delivery times by town</h2>
+          <h2 className="mt-2 font-display text-3xl tracking-wide">Delivery across Nepal</h2>
           <p className="mt-2 text-sm text-muted">
-            Same day in Kathmandu Valley. Next day to Pokhara, Butwal, and Biratnagar. Other towns
-            take longer, and the town page says how long.
+            We deliver to towns across Nepal. We confirm the delivery time by phone when you order.
           </p>
         </Link>
       </section>

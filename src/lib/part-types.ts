@@ -43,7 +43,7 @@ export const partTypes: PartType[] = [
       },
       {
         q: "Do you deliver brake pads outside Kathmandu?",
-        a: "Delivery time is shown on each part page. Ask on WhatsApp for delivery outside the Valley.",
+        a: "We confirm the delivery time by phone when you order.",
       },
     ],
   },

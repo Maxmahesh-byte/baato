@@ -9,7 +9,7 @@ export const Route = createFileRoute("/nepal/")({
       {
         name: "description",
         content:
-          "Delivery times for Nepal Auto World parts. Same day in Kathmandu Valley. Next day to Pokhara, Butwal, and Biratnagar. Other towns take longer.",
+          "Nepal Auto World delivers parts to towns across Nepal. We confirm the delivery time by phone when you order.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -26,7 +26,7 @@ function NepalIndex() {
       <p className="text-xs uppercase tracking-[0.18em] text-copper">All Nepal</p>
       <h1 className="mt-2 max-w-3xl font-display text-5xl tracking-wide">Delivery across Nepal.</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted">
-        Orders leave from Kathmandu. The time depends on the town. Same day in the Valley for in-stock orders placed before 2pm. Next day to the main highway towns. Farther places take longer, and each town page says how long.
+        Orders leave from Kathmandu. We confirm the delivery time by phone when you order.
       </p>
       {provinces.map((province) => (
         <section key={province} className="mt-10">
@@ -43,9 +43,7 @@ function NepalIndex() {
                     className="block rounded-2xl border border-line bg-surface p-4 hover:border-copper"
                   >
                     <span className="font-display text-2xl tracking-wide">{town.name}</span>
-                    <span className="mt-1 block text-sm text-muted">
-                      {town.eta} · {town.hub}
-                    </span>
+                    <span className="mt-1 block text-sm text-muted">Via {town.hub}</span>
                   </Link>
                 </li>
               ))}

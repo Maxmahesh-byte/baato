@@ -18,10 +18,10 @@ export const Route = createFileRoute("/nepal/$slug")({
     if (!town) return { meta: [{ title: `Town — ${SITE.name}` }] };
     return {
       meta: [
-        { title: `Vehicle parts in ${town.name} — ${town.eta} | ${SITE.name}` },
+        { title: `Vehicle parts in ${town.name} | ${SITE.name}` },
         {
           name: "description",
-          content: `${town.name}, ${town.province}: ${town.promise} Parts move ${town.hub}.`,
+          content: `Parts for ${town.name}. We confirm the delivery time by phone when you order.`,
         },
         { name: "robots", content: "index,follow" },
       ],
@@ -55,17 +55,15 @@ function TownPage() {
           name: `Vehicle parts delivery in ${town.name}`,
           areaServed: { "@type": "City", name: town.name },
           provider: { "@type": "Organization", name: SITE.name },
-          description: town.promise,
+          description: `Parts for ${town.name}. We confirm the delivery time by phone when you order.`,
         }}
       />
       <p className="text-xs uppercase tracking-[0.18em] text-copper">{town.province}</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">Parts in {town.name}</h1>
-      <p className="mt-3 text-muted">{town.promise}</p>
+      <p className="mt-3 text-muted">
+        We confirm the delivery time by phone when you order. If you are not sure a part fits, ask before you order.
+      </p>
       <dl className="mt-8 divide-y divide-line border-y border-line">
-        <div className="flex justify-between gap-4 py-3 text-sm">
-          <dt className="text-muted">Delivery</dt>
-          <dd>{town.eta}</dd>
-        </div>
         <div className="flex justify-between gap-4 py-3 text-sm">
           <dt className="text-muted">Via</dt>
           <dd>{town.hub}</dd>
@@ -74,10 +72,8 @@ function TownPage() {
       <ol className="mt-8 grid gap-3">
         {[
           "The part is picked in Kathmandu",
-          town.hub === "Kathmandu"
-            ? "The order leaves from Kathmandu"
-            : `It goes via ${town.hub}`,
-          `${town.name}: ${town.eta.toLowerCase()}`,
+          town.hub === "Kathmandu" ? "The order leaves from Kathmandu" : `It goes via ${town.hub}`,
+          "We confirm the delivery time by phone when you order",
         ].map((step, index) => (
           <li key={step} className="rounded-2xl border border-line bg-surface p-4">
             <span className="text-xs uppercase tracking-[0.16em] text-muted">Step {index + 1}</span>

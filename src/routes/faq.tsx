@@ -8,16 +8,16 @@ const faqs = [
     a: "Bajaj Pulsar 150 and NS200, Honda Shine, Suzuki Alto K10, and Hyundai i10 are stocked first, because those are the parts we can supply from Kathmandu. Other models are added when we can name the correct size, not only because a supplier sent a photo.",
   },
   {
-    q: "What does same-day mean?",
-    a: "An in-stock order placed before 2pm Nepal time is delivered inside Kathmandu Valley the same day. After 2pm it leaves the next morning. Pokhara, Butwal, and Biratnagar are usually the next day. Other districts are two to three days. The part page and the town page say which one applies.",
+    q: "When will my order arrive?",
+    a: "We confirm the delivery time by phone when you order.",
   },
   {
     q: "Road Spec versus Workshop Spec?",
     a: "Road Spec is a standard aftermarket part in the correct size for the model. Workshop Spec is the harder-wearing line that workshops reorder. Neither is sold as a genuine manufacturer part.",
   },
   {
-    q: "What if the part does not fit?",
-    a: "If the page named your model and the part does not fit, we replace it. If you ordered a different engine after the page warned you — Alto K10 versus Alto 800, or NS200 versus Pulsar 150 — we do not take that return. Read the size on the page before you order.",
+    q: "What if I am not sure the part fits?",
+    a: "Ask before you order. The page names the model and the size. Send the model year and a photo of the old part if you want us to check.",
   },
   {
     q: "Do you take cash on delivery?",
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/faq")({
       {
         name: "description",
         content:
-          "Delivery times, cash on delivery, Road Spec and Workshop Spec, and what we replace if a part does not fit.",
+          "Cash on delivery, Road Spec and Workshop Spec, and how to ask about fit before you order. Delivery time is confirmed by phone.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/faq") }],
