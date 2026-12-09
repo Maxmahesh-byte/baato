@@ -43,7 +43,7 @@ describe("orders migration", () => {
           id, order_id, invoice_number, fiscal_year, kind, seller_name, seller_address, seller_pan,
           buyer_name, buyer_phone, buyer_address, taxable_paisa, vat_paisa, shipping_paisa, total_paisa,
           payment_method, payment_status
-        ) values ($1,$2,$3,'83/84','tax','BAATO Parts','Kathmandu','123456789',$4,$5,$6,$7,$8,$9,$10,'esewa','paid')`,
+        ) values ($1,$2,$3,'83/84','tax','Nepal Auto World','Kathmandu','123456789',$4,$5,$6,$7,$8,$9,$10,'esewa','paid')`,
         ["inv-1", "ord-1", number, "Sita", "9779801234567", "Kalimati chowk", split.taxablePaisa, split.vatPaisa, 15000, total],
       );
     });

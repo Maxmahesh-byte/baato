@@ -15,7 +15,7 @@ import { submitEsewa } from "./order-panel";
 
 const METHODS: { id: PaymentMethod; label: string; detail: string }[] = [
   { id: "cod", label: "Cash on delivery", detail: "Default in Kathmandu Valley. A proforma bill is ready immediately." },
-  { id: "esewa", label: "eSewa", detail: "You return here after paying. The desk checks eSewa before the bill is issued." },
+  { id: "esewa", label: "eSewa", detail: "You return here after paying. We check the payment with eSewa before the bill is issued." },
   { id: "khalti", label: "Khalti", detail: "Wallet checkout. The order is paid only after Khalti lookup says Completed." },
   { id: "fonepay", label: "Fonepay QR", detail: "A dynamic QR for this exact amount. Scan it from any Fonepay app." },
 ];

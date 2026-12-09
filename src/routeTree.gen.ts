@@ -16,6 +16,11 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as CategorySlugRouteImport } from './routes/category/$slug'
+import { Route as GaragesIndexRouteImport } from './routes/garages/index'
+import { Route as GaragesSlugRouteImport } from './routes/garages/$slug'
+import { Route as GaragesJoinRouteImport } from './routes/garages/join'
+import { Route as NepalIndexRouteImport } from './routes/nepal/index'
+import { Route as NepalSlugRouteImport } from './routes/nepal/$slug'
 import { Route as OrdersCodeRouteImport } from './routes/orders/$code'
 import { Route as OrdersLookupRouteImport } from './routes/orders/lookup'
 import { Route as PartsIndexRouteImport } from './routes/parts/index'
@@ -58,6 +63,31 @@ const FaqRoute = FaqRouteImport.update({
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GaragesIndexRoute = GaragesIndexRouteImport.update({
+  id: '/garages/',
+  path: '/garages/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GaragesSlugRoute = GaragesSlugRouteImport.update({
+  id: '/garages/$slug',
+  path: '/garages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GaragesJoinRoute = GaragesJoinRouteImport.update({
+  id: '/garages/join',
+  path: '/garages/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NepalIndexRoute = NepalIndexRouteImport.update({
+  id: '/nepal/',
+  path: '/nepal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NepalSlugRoute = NepalSlugRouteImport.update({
+  id: '/nepal/$slug',
+  path: '/nepal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersCodeRoute = OrdersCodeRouteImport.update({
@@ -109,10 +139,15 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/garages/$slug': typeof GaragesSlugRoute
+  '/garages/join': typeof GaragesJoinRoute
+  '/nepal/$slug': typeof NepalSlugRoute
   '/orders/$code': typeof OrdersCodeRoute
   '/orders/lookup': typeof OrdersLookupRoute
   '/parts/$slug': typeof PartsSlugRoute
   '/vehicles/$slug': typeof VehiclesSlugRoute
+  '/garages/': typeof GaragesIndexRoute
+  '/nepal/': typeof NepalIndexRoute
   '/parts/': typeof PartsIndexRoute
   '/api/payments/esewa': typeof ApiPaymentsEsewaRoute
   '/api/payments/fonepay': typeof ApiPaymentsFonepayRoute
@@ -126,10 +161,15 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/garages/$slug': typeof GaragesSlugRoute
+  '/garages/join': typeof GaragesJoinRoute
+  '/nepal/$slug': typeof NepalSlugRoute
   '/orders/$code': typeof OrdersCodeRoute
   '/orders/lookup': typeof OrdersLookupRoute
   '/parts/$slug': typeof PartsSlugRoute
   '/vehicles/$slug': typeof VehiclesSlugRoute
+  '/garages': typeof GaragesIndexRoute
+  '/nepal': typeof NepalIndexRoute
   '/parts': typeof PartsIndexRoute
   '/api/payments/esewa': typeof ApiPaymentsEsewaRoute
   '/api/payments/fonepay': typeof ApiPaymentsFonepayRoute
@@ -144,10 +184,15 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/faq': typeof FaqRoute
   '/category/$slug': typeof CategorySlugRoute
+  '/garages/$slug': typeof GaragesSlugRoute
+  '/garages/join': typeof GaragesJoinRoute
+  '/nepal/$slug': typeof NepalSlugRoute
   '/orders/$code': typeof OrdersCodeRoute
   '/orders/lookup': typeof OrdersLookupRoute
   '/parts/$slug': typeof PartsSlugRoute
   '/vehicles/$slug': typeof VehiclesSlugRoute
+  '/garages/': typeof GaragesIndexRoute
+  '/nepal/': typeof NepalIndexRoute
   '/parts/': typeof PartsIndexRoute
   '/api/payments/esewa': typeof ApiPaymentsEsewaRoute
   '/api/payments/fonepay': typeof ApiPaymentsFonepayRoute
@@ -163,10 +208,15 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/category/$slug'
+    | '/garages/$slug'
+    | '/garages/join'
+    | '/nepal/$slug'
     | '/orders/$code'
     | '/orders/lookup'
     | '/parts/$slug'
     | '/vehicles/$slug'
+    | '/garages/'
+    | '/nepal/'
     | '/parts/'
     | '/api/payments/esewa'
     | '/api/payments/fonepay'
@@ -180,10 +230,15 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/category/$slug'
+    | '/garages/$slug'
+    | '/garages/join'
+    | '/nepal/$slug'
     | '/orders/$code'
     | '/orders/lookup'
     | '/parts/$slug'
     | '/vehicles/$slug'
+    | '/garages'
+    | '/nepal'
     | '/parts'
     | '/api/payments/esewa'
     | '/api/payments/fonepay'
@@ -197,10 +252,15 @@ export interface FileRouteTypes {
     | '/contact'
     | '/faq'
     | '/category/$slug'
+    | '/garages/$slug'
+    | '/garages/join'
+    | '/nepal/$slug'
     | '/orders/$code'
     | '/orders/lookup'
     | '/parts/$slug'
     | '/vehicles/$slug'
+    | '/garages/'
+    | '/nepal/'
     | '/parts/'
     | '/api/payments/esewa'
     | '/api/payments/fonepay'
@@ -215,10 +275,15 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   FaqRoute: typeof FaqRoute
   CategorySlugRoute: typeof CategorySlugRoute
+  GaragesSlugRoute: typeof GaragesSlugRoute
+  GaragesJoinRoute: typeof GaragesJoinRoute
+  NepalSlugRoute: typeof NepalSlugRoute
   OrdersCodeRoute: typeof OrdersCodeRoute
   OrdersLookupRoute: typeof OrdersLookupRoute
   PartsSlugRoute: typeof PartsSlugRoute
   VehiclesSlugRoute: typeof VehiclesSlugRoute
+  GaragesIndexRoute: typeof GaragesIndexRoute
+  NepalIndexRoute: typeof NepalIndexRoute
   PartsIndexRoute: typeof PartsIndexRoute
   ApiPaymentsEsewaRoute: typeof ApiPaymentsEsewaRoute
   ApiPaymentsFonepayRoute: typeof ApiPaymentsFonepayRoute
@@ -274,6 +339,41 @@ declare module '@tanstack/react-router' {
       path: '/category/$slug'
       fullPath: '/category/$slug'
       preLoaderRoute: typeof CategorySlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garages/': {
+      id: '/garages/'
+      path: '/garages'
+      fullPath: '/garages/'
+      preLoaderRoute: typeof GaragesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garages/$slug': {
+      id: '/garages/$slug'
+      path: '/garages/$slug'
+      fullPath: '/garages/$slug'
+      preLoaderRoute: typeof GaragesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/garages/join': {
+      id: '/garages/join'
+      path: '/garages/join'
+      fullPath: '/garages/join'
+      preLoaderRoute: typeof GaragesJoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nepal/': {
+      id: '/nepal/'
+      path: '/nepal'
+      fullPath: '/nepal/'
+      preLoaderRoute: typeof NepalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nepal/$slug': {
+      id: '/nepal/$slug'
+      path: '/nepal/$slug'
+      fullPath: '/nepal/$slug'
+      preLoaderRoute: typeof NepalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders/$code': {
@@ -343,10 +443,15 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   FaqRoute: FaqRoute,
   CategorySlugRoute: CategorySlugRoute,
+  GaragesSlugRoute: GaragesSlugRoute,
+  GaragesJoinRoute: GaragesJoinRoute,
+  NepalSlugRoute: NepalSlugRoute,
   OrdersCodeRoute: OrdersCodeRoute,
   OrdersLookupRoute: OrdersLookupRoute,
   PartsSlugRoute: PartsSlugRoute,
   VehiclesSlugRoute: VehiclesSlugRoute,
+  GaragesIndexRoute: GaragesIndexRoute,
+  NepalIndexRoute: NepalIndexRoute,
   PartsIndexRoute: PartsIndexRoute,
   ApiPaymentsEsewaRoute: ApiPaymentsEsewaRoute,
   ApiPaymentsFonepayRoute: ApiPaymentsFonepayRoute,

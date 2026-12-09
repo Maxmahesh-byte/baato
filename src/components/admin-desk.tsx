@@ -18,6 +18,15 @@ import {
 import type { InventoryLine } from "@/lib/inventory";
 import { formatNprFromPaisa } from "@/lib/money";
 import { vehicleName } from "@/lib/catalog";
+import type { ApplicationRecord, BookingRecord, GarageRecord } from "@/lib/garages";
+import type { InquiryRecord } from "@/lib/checkout";
+import {
+  ApplicationList,
+  BookingList,
+  CatalogueImport,
+  GarageEditor,
+  InquiryList,
+} from "@/components/admin-panels";
 
 function savePdf(filename: string, base64: string) {
   const binary = atob(base64);
@@ -106,14 +115,35 @@ export function AdminLogin() {
   );
 }
 
+const DESK_TABS = [
+  ["orders", "Orders"],
+  ["stock", "Cage"],
+  ["garages", "Garages"],
+  ["bookings", "Bookings"],
+  ["applications", "Applications"],
+  ["messages", "Messages"],
+  ["import", "CSV import"],
+] as const;
+
+type DeskTab = (typeof DESK_TABS)[number][0];
+
 export function AdminDesk({
   orders,
   inventory,
+  garages,
+  bookings,
+  applications,
+  inquiries,
 }: {
   orders: AdminOrder[];
   inventory: InventoryLine[];
+  garages: GarageRecord[];
+  bookings: BookingRecord[];
+  applications: ApplicationRecord[];
+  inquiries: InquiryRecord[];
 }) {
   const router = useRouter();
+  const [tab, setTab] = useState<DeskTab>("orders");
   const [status, setStatus] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(orders[0]?.code ?? null);
@@ -159,7 +189,7 @@ export function AdminDesk({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-copper">Desk</p>
-          <h1 className="mt-2 font-display text-5xl tracking-wide">Orders and stock</h1>
+          <h1 className="mt-2 font-display text-5xl tracking-wide">Desk</h1>
         </div>
         <button
           type="button"
@@ -172,7 +202,20 @@ export function AdminDesk({
       {error ? (
         <p className="mt-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">{error}</p>
       ) : null}
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
+        {DESK_TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`shrink-0 rounded-full border px-3 py-2 text-sm ${tab === id ? "border-copper text-copper" : "border-line text-muted"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
+      {tab === "orders" ? (
       <section className="mt-8">
         <h2 className="font-display text-3xl tracking-wide">Orders</h2>
         <form className="mt-4" onSubmit={(event) => event.preventDefault()}>
@@ -276,8 +319,10 @@ export function AdminDesk({
           ))}
         </div>
       </section>
+      ) : null}
 
-      <section className="mt-14">
+      {tab === "stock" ? (
+      <section className="mt-8">
         <h2 className="font-display text-3xl tracking-wide">Cage</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
           Stock here is what checkout will sell. Turning a part off keeps the quantity and blocks
@@ -289,6 +334,46 @@ export function AdminDesk({
           ))}
         </div>
       </section>
+      ) : null}
+
+      {tab === "garages" ? (
+        <section className="mt-8">
+          <h2 className="font-display text-3xl tracking-wide">Garages</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted">
+            Seeded bays start with placeholder mobiles. Edit the number, then clear the placeholder
+            flag. Inactive bays stay here and leave the public site.
+          </p>
+          <GarageEditor garages={garages} />
+        </section>
+      ) : null}
+
+      {tab === "bookings" ? (
+        <section className="mt-8">
+          <h2 className="font-display text-3xl tracking-wide">Bay requests</h2>
+          <BookingList bookings={bookings} />
+        </section>
+      ) : null}
+
+      {tab === "applications" ? (
+        <section className="mt-8">
+          <h2 className="font-display text-3xl tracking-wide">Franchise applications</h2>
+          <ApplicationList applications={applications} />
+        </section>
+      ) : null}
+
+      {tab === "messages" ? (
+        <section className="mt-8">
+          <h2 className="font-display text-3xl tracking-wide">Contact notes</h2>
+          <InquiryList inquiries={inquiries} />
+        </section>
+      ) : null}
+
+      {tab === "import" ? (
+        <section className="mt-8">
+          <h2 className="font-display text-3xl tracking-wide">Catalogue import</h2>
+          <CatalogueImport />
+        </section>
+      ) : null}
     </main>
   );
 }

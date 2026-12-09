@@ -6,6 +6,7 @@ import {
   findPart,
   normalizeNepalPhone,
   normalizePan,
+  parseCheckoutInput,
   partHaystack,
   quoteLines,
   shippingPaisa,
@@ -33,6 +34,21 @@ describe("capQty", () => {
 });
 
 describe("quoteLines", () => {
+  it("keeps only slug and qty when the browser also sends a price", () => {
+    const parsed = parseCheckoutInput({
+      name: "Sita Rai",
+      phone: "9801234567",
+      address: "Kalimati chowk, Kathmandu",
+      zone: "valley",
+      pan: "",
+      method: "cod",
+      lines: [{ slug: "pads", qty: 2, price: 1, unitPaisa: 1 }],
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.deepEqual(parsed.value.lines, [{ slug: "pads", qty: 2 }]);
+  });
+
   it("prices from the catalog snapshot and ignores any client price", () => {
     const quote = quoteLines([{ slug: "pads", qty: 2 }], () => pad, "valley");
     assert.equal(quote.ok, true);
@@ -46,7 +62,7 @@ describe("quoteLines", () => {
 
   it("refuses a quantity above the cage", () => {
     const quote = quoteLines([{ slug: "pads", qty: 5 }], () => pad, "valley");
-    assert.deepEqual(quote, { ok: false, error: "Only 4 of Front pads are in the Valley cage." });
+    assert.deepEqual(quote, { ok: false, error: "Only 4 of Front pads are in stock." });
   });
 
   it("drops the Valley fee at NPR 5,000 and the outside fee at NPR 15,000", () => {

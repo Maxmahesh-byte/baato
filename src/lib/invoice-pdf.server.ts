@@ -30,7 +30,7 @@ export async function renderInvoicePdf(view: InvoiceView): Promise<Uint8Array> {
     y -= size + 5;
   };
 
-  line("BAATO", 20, bold);
+  line("Nepal Auto World", 20, bold);
   line(view.title, 14, bold);
   line(view.banner, 9, font, muted);
   y -= 6;
@@ -73,6 +73,6 @@ export async function renderInvoicePdf(view: InvoiceView): Promise<Uint8Array> {
   line("Prices are VAT-inclusive NPR. The split above is 13/113 of the total.", 8, font, muted);
 
   doc.setTitle(`${view.title} ${view.invoiceNumber}`);
-  doc.setAuthor(pdfSafe(view.sellerName) || "BAATO");
+  doc.setAuthor(pdfSafe(view.sellerName) || "Nepal Auto World");
   return doc.save();
 }

@@ -30,9 +30,9 @@ export function shippingPaisa(zone: DeliveryZone, subtotalPaisa: number): number
 
 export function shippingBlurb(zone: DeliveryZone): string {
   if (zone === "valley") {
-    return "Kathmandu Valley — NPR 150, free from NPR 5,000. In-stock lines placed before 14:00 leave the same day.";
+    return "Kathmandu Valley — NPR 150, free from NPR 5,000. We confirm the delivery time by phone when you order.";
   }
-  return "Outside the Valley — NPR 350, free from NPR 15,000. Pokhara, Butwal, and Biratnagar are typically next day. The rest of Nepal is 48–72 hours.";
+  return "Outside the Valley — NPR 350, free from NPR 15,000. We confirm the delivery time by phone when you order.";
 }
 
 /** Never let a cart line exceed the cage, and never accept a zero or junk qty. */
@@ -92,7 +92,7 @@ export function quoteLines(
     }
     if (part.stock <= 0) return { ok: false, error: `${part.name} is out of stock.` };
     if (asked > part.stock) {
-      return { ok: false, error: `Only ${part.stock} of ${part.name} are in the Valley cage.` };
+      return { ok: false, error: `Only ${part.stock} of ${part.name} are in stock.` };
     }
     lines.push({
       slug: part.slug,
@@ -212,9 +212,27 @@ export function parseCheckoutInput(input: unknown): { ok: true; value: CheckoutI
   };
 }
 
+export const INQUIRY_STATUSES = ["new", "read", "closed"] as const;
+export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
+
+export type InquiryRecord = {
+  id: string;
+  name: string;
+  phone: string;
+  note: string;
+  status: InquiryStatus;
+  createdAt: string;
+};
+
+export function isInquiryStatus(value: string): value is InquiryStatus {
+  return (INQUIRY_STATUSES as readonly string[]).includes(value);
+}
+
 export function parseInquiry(input: unknown): { ok: true; value: { name: string; phone: string; note: string } } | { ok: false; error: string } {
   if (!input || typeof input !== "object") return { ok: false, error: "The note is missing." };
   const body = input as Record<string, unknown>;
+  const website = typeof body.website === "string" ? body.website.trim() : "";
+  if (website) return { ok: false, error: "Could not send that." };
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (name.length < 2 || name.length > 80) return { ok: false, error: "Enter your name." };
   const phone = typeof body.phone === "string" ? normalizeNepalPhone(body.phone) : null;
@@ -232,11 +250,11 @@ export function whatsappHref(e164: string, text: string): string {
 }
 
 export function fitmentMessage(partName: string, sku: string): string {
-  return `Namaste, I need a fitment check before I order.\nPart: ${partName}\nSKU: ${sku}\nMy vehicle (make, model, year): `;
+  return `Namaste, please check this part before I order.\nPart: ${partName}\nPart number: ${sku}\nMy vehicle (make, model, year): `;
 }
 
 export function orderMessage(code: string): string {
-  return `Namaste, this is BAATO order ${code}. I want to confirm dispatch.`;
+  return `Namaste, this is Nepal Auto World order ${code}. I want to confirm dispatch.`;
 }
 
 /** Used by tests and the catalog page. */

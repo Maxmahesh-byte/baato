@@ -43,29 +43,29 @@ export const categories: Category[] = [
     slug: "chains",
     name: "Chains & drive",
     image: "/media/chain.jpg",
-    blurb: "Kits sized for Nepal’s daily two-wheelers.",
-    copy: "Drive kits fail early on dust, rain, and hill starts. BAATO stocks sealed O-ring and standard chains matched to the sprocket counts that actually ship on Pulsar, Discover, Shine, and FZ fleets — not generic “universal” lengths that stretch by the first monsoon.",
+    blurb: "Chain and sprocket kits listed by bike.",
+    copy: "A chain kit includes the chain and both sprockets for that model. A Pulsar 150 uses a different pitch from an NS200, so they are separate parts. The page shows the pitch and the link count. Check those against the old chain before you order.",
   },
   {
     slug: "brakes",
     name: "Brakes",
     image: "/media/brake.jpg",
-    blurb: "Pads, shoes, and discs that stop in wet traffic.",
-    copy: "Kathmandu traffic and Terai highways punish soft compounds. We list brake parts by exact model year so a mechanic is not guessing pad thickness or disc diameter at the counter.",
+    blurb: "Brake pads and shoes listed by model.",
+    copy: "Pads and shoes are listed by model and, where the shape changed, by year. The page gives the size so you can match it to the part you are taking off. If a garage fits them, labour is charged separately.",
   },
   {
     slug: "filters",
     name: "Filters",
     image: "/media/filter.jpg",
-    blurb: "Air, oil, and fuel filters for dusty seasons.",
-    copy: "Nepal’s dust load clogs cheap paper early. Filter pages name the engine family, thread, and height so a workshop can reorder without opening the old canister first.",
+    blurb: "Air, oil, and fuel filters by engine.",
+    copy: "Each filter page names the engine, the thread, and the height. An Alto K10 oil filter is not the same as an Alto 800 filter. Order the listing that matches the engine, not only the model name.",
   },
   {
     slug: "electrical",
     name: "Electrical",
     image: "/media/filter.jpg",
     blurb: "Batteries, bulbs, and charging parts.",
-    copy: "Cold starts in the hills and short city trips kill weak batteries. Electrical SKUs carry CCA, voltage, and terminal layout — the three facts that decide whether a bike starts tomorrow.",
+    copy: "Battery pages list the voltage, the case size, and which way the terminals face. If you are not sure, measure the old battery or send a photo on WhatsApp before you order.",
   },
 ];
 
@@ -80,7 +80,7 @@ export const vehicles: Vehicle[] = [
     notes: [
       "Most units in service are carbureted or early FI — confirm before ordering jets or sensors.",
       "Front disc diameter is commonly 240 mm on later discs; we label each pad set.",
-      "Same-day in Kathmandu Valley when the SKU shows in stock.",
+      "Ask us to confirm delivery when you order.",
     ],
   },
   {
@@ -147,14 +147,14 @@ export const parts: Part[] = [
     quality: "Workshop Spec",
     image: "/media/chain.jpg",
     lead: "428 pitch kit with front and rear sprockets for the air-cooled Pulsar 150.",
-    body: "A sealed chain lasts longer in monsoon slurry than an open chain, if the sprockets are replaced with it. This kit matches the tooth counts used on the majority of Pulsar 150s registered in Nepal. Stretch is the failure mode we design against: a worn rear sprocket will eat a new chain in a week, so the kit ships as a set. Workshops in Kalimati and Koteshwor reorder this SKU more than any body part we list.",
+    body: "A sealed chain lasts longer in monsoon slurry than an open chain, if the sprockets are changed at the same time. This kit matches the tooth counts used on the majority of Pulsar 150s registered in Nepal. Stretch is the failure mode we design against: a worn rear sprocket will eat a new chain in a week, so the kit ships as a set. Workshops in Kalimati and Koteshwor reorder this SKU more than any body part we list.",
     specs: [
       { label: "Pitch", value: "428" },
       { label: "Links", value: "128" },
       { label: "Front / rear", value: "14T / 42T" },
       { label: "Seal", value: "O-ring" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "ns200-chain-kit",
@@ -173,7 +173,7 @@ export const parts: Part[] = [
       { label: "Front / rear", value: "13T / 43T" },
       { label: "Fitment", value: "NS200 liquid-cooled" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "pulsar-150-front-pads",
@@ -192,7 +192,7 @@ export const parts: Part[] = [
       { label: "Compound", value: "Sintered" },
       { label: "In the box", value: "2 pads" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "ns200-front-pads",
@@ -211,7 +211,7 @@ export const parts: Part[] = [
       { label: "Caliper", value: "NS radial" },
       { label: "Compound", value: "Sintered" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "shine-brake-shoes",
@@ -224,13 +224,13 @@ export const parts: Part[] = [
     quality: "Road Spec",
     image: "/media/brake.jpg",
     lead: "Matched rear drum shoes for Honda Shine 125.",
-    body: "Drum shoes sold as loose singles often differ in arc and leave a soft pedal. This pair is ground as a set. If the drum is scored, shoes alone will not restore bite — measure the drum before you promise the customer a same-day fix. Hardware springs are included.",
+    body: "Drum shoes sold as loose singles often differ in arc and leave a soft pedal. This pair is ground as a set. If the drum is scored, shoes alone will not restore bite — measure the drum before you tell the customer the brake is finished. Hardware springs are included.",
     specs: [
       { label: "Position", value: "Rear drum" },
       { label: "Set", value: "Pair" },
       { label: "Model", value: "Shine 125" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "alto-front-pads",
@@ -249,7 +249,7 @@ export const parts: Part[] = [
       { label: "Axle", value: "Front, both wheels" },
       { label: "Sensor", value: "Molded" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "i10-front-pads",
@@ -267,7 +267,7 @@ export const parts: Part[] = [
       { label: "Generations", value: "PA / IA common caliper" },
       { label: "Axle", value: "Front" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "pulsar-150-oil-filter",
@@ -286,7 +286,7 @@ export const parts: Part[] = [
       { label: "Thread", value: "20×1.5" },
       { label: "Height", value: "65 mm" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "shine-air-filter",
@@ -304,7 +304,7 @@ export const parts: Part[] = [
       { label: "Type", value: "Panel, stock box" },
       { label: "Media", value: "Paper with foam wrap" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "alto-oil-filter",
@@ -323,7 +323,7 @@ export const parts: Part[] = [
       { label: "Height", value: "75 mm" },
       { label: "Thread", value: "3/4-16 UNF" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "i10-air-filter",
@@ -336,12 +336,12 @@ export const parts: Part[] = [
     quality: "Road Spec",
     image: "/media/filter.jpg",
     lead: "Panel filter for the i10 airbox on Kappa and late Epsilon cars we list.",
-    body: "The i10 panel is a rectangle with a specific seal bead. Universal panels that “almost fit” leak dust around the bead and sand the throttle body. This one matches the box lid used on the cars we see in Valley workshops. If your lid has been replaced with a cone kit, this part will not fit — the listing is for the stock box only.",
+    body: "The i10 panel is a rectangle with a specific seal bead. Universal panels that “almost fit” leak dust around the bead and sand the throttle body. This one matches the box lid used on the cars we see in Valley workshops. If the lid is a cone kit, this part will not fit — the listing is for the stock box only.",
     specs: [
       { label: "Shape", value: "Panel" },
       { label: "Box", value: "Stock only" },
     ],
-    eta: "Next morning, Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "pulsar-150-battery",
@@ -360,7 +360,7 @@ export const parts: Part[] = [
       { label: "Capacity", value: "5 Ah" },
       { label: "Type", value: "MF, upright" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "shine-battery",
@@ -378,7 +378,7 @@ export const parts: Part[] = [
       { label: "Voltage", value: "12 V" },
       { label: "Capacity", value: "4 Ah" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "h4-led-pair",
@@ -406,7 +406,7 @@ export const parts: Part[] = [
       { label: "Cooling", value: "Passive" },
       { label: "Pair", value: "Yes" },
     ],
-    eta: "Same day in Kathmandu Valley",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   {
     slug: "alto-battery",
@@ -425,7 +425,7 @@ export const parts: Part[] = [
       { label: "Layout", value: "DIN, right positive" },
       { label: "Warranty", value: "6 months manufacturing" },
     ],
-    eta: "Same day, Valley — heavy item, rider dispatch",
+    eta: "We confirm the delivery time by phone when you order.",
   },
   ...nepalParts,
 ];

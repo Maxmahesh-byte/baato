@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Clock3, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowRight, Search, ShieldCheck, Wrench } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
@@ -10,11 +10,11 @@ import { abs } from "@/lib/site";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "BAATO — motorcycle & car parts in Nepal" },
+      { title: "Nepal Auto World — motorcycle and car parts" },
       {
         name: "description",
         content:
-          "Order exact-fit motorcycle and car parts in Nepal. Pulsar, Apache, FZ, Dio, Classic 350, Scorpio, Swift, Creta, Hilux. Same-day delivery in Kathmandu Valley from BAATO.",
+          "Find motorcycle and car parts by vehicle. Quality aftermarket parts, cash on delivery, and partner garages in Kathmandu, Pokhara, and Butwal.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -25,16 +25,16 @@ export const Route = createFileRoute("/")({
 
 const faqs = [
   {
-    q: "Do you deliver the same day?",
-    a: "In-stock parts dispatch the same day inside Kathmandu Valley before 14:00. Pokhara, Butwal, and Biratnagar are typically next day. The rest of Nepal is 48–72 hours.",
+    q: "When will the part arrive?",
+    a: "We confirm the delivery time by phone when you order.",
   },
   {
     q: "How do I know the part fits?",
-    a: "Every SKU names the model and the spec that actually differs — pitch, thread, pad backing, engine family. If two generations do not share a part, they are different pages.",
+    a: "Each part page names the model and the size that matters, such as chain pitch, thread, or filter height. If two versions of a model need different parts, they are listed separately. If you are not sure, ask before you order.",
   },
   {
-    q: "Are these genuine OEM parts?",
-    a: "Road Spec is a durable aftermarket compound. Workshop Spec is the tighter-tolerance line garages reorder. We do not relabel unknown cartons as genuine.",
+    q: "Are these genuine parts?",
+    a: "These are quality aftermarket parts. Road Spec is the standard line, in the correct size for the model. Workshop Spec is the harder-wearing line that workshops reorder. We do not sell them as genuine manufacturer parts.",
   },
 ];
 
@@ -56,13 +56,15 @@ function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-bg/20" />
         <div className="absolute inset-0 mx-auto flex max-w-6xl flex-col justify-end px-4 pb-12">
-          <p className="text-xs uppercase tracking-[0.22em] text-copper">Nepal aftermarket</p>
-          <h1 className="mt-3 max-w-xl font-display text-5xl leading-[0.95] tracking-wide sm:text-7xl">
-            The part that gets the vehicle moving today.
+          <p className="text-xs uppercase tracking-[0.22em] text-copper">Parts and garages</p>
+          <h1 className="mt-3 max-w-xl font-display text-5xl leading-[0.95] tracking-wide sm:text-6xl">
+            Find parts for your bike or car.
           </h1>
           <p className="mt-4 max-w-lg text-base text-fg/90">
-            BAATO lists only high-failure motorcycle and car parts, matched to the models that
-            actually fill Nepali roads. Downtime is the cost. Speed and fitment are the product.
+            Nepal Auto World sells quality aftermarket parts for motorcycles and cars common in Nepal.
+            Choose your vehicle, check the size on the page, and pay cash on delivery. We confirm the
+            delivery time by phone when you order. Garages in Kathmandu, Pokhara, and Butwal can fit
+            the part.
           </p>
           <form
             className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row"
@@ -99,19 +101,19 @@ function Home() {
       <section className="mx-auto grid max-w-6xl gap-px bg-line px-4 py-px sm:grid-cols-3">
         {[
           {
-            icon: Clock3,
-            t: "Same-day Valley",
-            d: "In-stock orders placed before 14:00 leave the desk the same afternoon.",
+            icon: Search,
+            t: "Find by vehicle",
+            d: "Choose your model and see the parts listed for it, with the size written on the page.",
           },
           {
             icon: ShieldCheck,
-            t: "Named fitment",
-            d: "Pitch, thread, pad plate, and engine family are on the page — not in a chat.",
+            t: "Cash on delivery",
+            d: "Pay when the part arrives. Valley delivery is NPR 150, and free from NPR 5,000.",
           },
           {
             icon: Wrench,
-            t: "Workshop reorder",
-            d: "Garages buy the same SKU twice. That is how we decide what to keep deep.",
+            t: "Fitting",
+            d: "Book a garage in Kathmandu, Pokhara, or Butwal. Labour prices are listed. Parts are extra.",
           },
         ].map((item) => (
           <div key={item.t} className="bg-bg px-2 py-8 sm:px-6">
@@ -124,7 +126,7 @@ function Home() {
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-display text-4xl tracking-wide">Shop by system</h2>
+          <h2 className="font-display text-4xl tracking-wide">Shop by part</h2>
           <Link to="/parts" search={{}} className="text-sm text-copper">
             All parts
           </Link>
@@ -148,10 +150,10 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4">
-        <h2 className="font-display text-4xl tracking-wide">Moving this week</h2>
+        <h2 className="font-display text-4xl tracking-wide">Often ordered</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">
-          Chains, brakes, filters, and batteries for the bikes and cars that actually fill Nepali
-          roads — Pulsar, Apache, Shine, Classic 350, Alto, Swift, Scorpio, Hilux.
+          Chains, brakes, filters, and batteries for Pulsar, Apache, Shine, Classic 350, Alto, Swift,
+          Scorpio, and Hilux.
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((p) => (
@@ -183,8 +185,25 @@ function Home() {
         </ul>
       </section>
 
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 pb-4 sm:grid-cols-2">
+        <Link to="/garages" className="rounded-2xl border border-line bg-surface p-6 hover:border-copper">
+          <p className="text-xs uppercase tracking-[0.18em] text-copper">Garages</p>
+          <h2 className="mt-2 font-display text-3xl tracking-wide">Nepal Auto World Garage</h2>
+          <p className="mt-2 text-sm text-muted">
+            Workshops in Kathmandu, Pokhara, and Butwal. Book a time, a pickup, or a call.
+          </p>
+        </Link>
+        <Link to="/nepal" className="rounded-2xl border border-line bg-surface p-6 hover:border-copper">
+          <p className="text-xs uppercase tracking-[0.18em] text-copper">Delivery</p>
+          <h2 className="mt-2 font-display text-3xl tracking-wide">Delivery across Nepal</h2>
+          <p className="mt-2 text-sm text-muted">
+            We deliver to towns across Nepal. We confirm the delivery time by phone when you order.
+          </p>
+        </Link>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 pb-8">
-        <h2 className="font-display text-4xl tracking-wide">Questions the desk actually gets</h2>
+        <h2 className="font-display text-4xl tracking-wide">Common questions</h2>
         <dl className="mt-6 divide-y divide-line border-y border-line">
           {faqs.map((f) => (
             <div key={f.q} className="grid gap-2 py-5 md:grid-cols-3">
