@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Phone } from "lucide-react";
-import { ServiceBay } from "@/components/service-bay";
+import { BayPhoto } from "@/components/bay-photo";
 import { listGarageIndex } from "@/lib/garage.functions";
+import { garagePhoto, HERO_BAY } from "@/lib/garage-photos";
 import { brandSteps, formatNepalPhone, telHref } from "@/lib/garages";
 import { abs, SITE } from "@/lib/site";
 import { npr } from "@/lib/utils";
@@ -39,8 +40,8 @@ function Garages() {
               Labour prices are listed on each garage. Parts are charged separately.
             </p>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-white/10">
-            <ServiceBay title="Nepal Auto World Garage service bay" />
+          <div className="overflow-hidden rounded-2xl border border-white/10 shadow-sm">
+            <BayPhoto photo={HERO_BAY} />
           </div>
         </div>
       </section>
@@ -59,7 +60,7 @@ function Garages() {
                   <span className="h-8 w-1.5 rounded-full bg-copper" />
                   <p className="font-display text-lg tracking-wide">Nepal Auto World Garage</p>
                 </div>
-                <ServiceBay compact title={`${garage.name} bay`} />
+                <BayPhoto photo={garagePhoto(garage.slug)} />
                 <div className="p-5">
                   <p className="inline-flex rounded-full bg-amber px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-navy">
                     {garage.town}

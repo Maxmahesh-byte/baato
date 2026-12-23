@@ -13,9 +13,9 @@ import {
   Zap,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { BayPhoto } from "@/components/bay-photo";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { ServiceBay } from "@/components/service-bay";
 import {
   finderVehicles,
   HOME_BRANDS,
@@ -24,6 +24,7 @@ import {
   vehicles,
   type FinderTab,
 } from "@/lib/catalog";
+import { HERO_BAY } from "@/lib/garage-photos";
 import { homeJsonLd } from "@/lib/seo";
 import { abs } from "@/lib/site";
 
@@ -67,7 +68,7 @@ const TABS: { id: FinderTab; label: string }[] = [
 
 const CATEGORY_TILES = [
   { label: "Brakes", to: "/category/$slug" as const, slug: "brakes", icon: Disc3, tone: "bg-[#E1251B]" },
-  { label: "Oil filters", to: "/parts/$slug" as const, slug: "oil-filter-price-in-nepal", icon: Droplets, tone: "bg-[#0B1F3A]" },
+  { label: "Engine oil", to: "/parts" as const, search: { q: "oil" }, icon: Droplets, tone: "bg-[#0B1F3A]" },
   { label: "Filters", to: "/category/$slug" as const, slug: "filters", icon: Filter, tone: "bg-[#1D4E89]" },
   { label: "Tyres", to: "/parts/$slug" as const, slug: "tyres-price-in-nepal", icon: CircleDot, tone: "bg-[#B45309]" },
   { label: "Batteries", to: "/parts" as const, search: { q: "battery" }, icon: BatteryCharging, tone: "bg-[#0F766E]" },
@@ -155,7 +156,7 @@ function Home() {
             </form>
           </div>
           <div className="overflow-hidden rounded-3xl border border-line bg-bg shadow-sm">
-            <ServiceBay title="Bright Nepal Auto World service bay" />
+            <BayPhoto photo={HERO_BAY} />
           </div>
         </div>
       </section>

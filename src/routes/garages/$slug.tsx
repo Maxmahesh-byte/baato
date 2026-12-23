@@ -3,8 +3,9 @@ import { Phone } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { Honeypot } from "@/components/honeypot";
-import { ServiceBay } from "@/components/service-bay";
+import { BayPhoto } from "@/components/bay-photo";
 import { loadPublicGarage, submitBooking } from "@/lib/garage.functions";
+import { garagePhoto } from "@/lib/garage-photos";
 import {
   formatNepalPhone,
   slots,
@@ -107,8 +108,8 @@ function GaragePage() {
               </a>
             </div>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-white/10">
-            <ServiceBay title={`${garage.name} service bay`} />
+          <div className="overflow-hidden rounded-2xl border border-white/10 shadow-sm">
+            <BayPhoto photo={garagePhoto(garage.slug)} />
           </div>
         </div>
       </section>
