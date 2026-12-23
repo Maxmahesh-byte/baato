@@ -39,3 +39,45 @@ export const adminDownloadInvoice = createServerFn({ method: "POST" })
     const { adminInvoice } = await import("./admin.server");
     return adminInvoice(data?.code ?? "");
   });
+
+export const adminSaveGarage = createServerFn({ method: "POST" })
+  .validator((data: unknown) => data)
+  .handler(async ({ data }) => {
+    const { saveGarageAdmin } = await import("./admin.server");
+    return saveGarageAdmin(data);
+  });
+
+export const adminDeleteGarage = createServerFn({ method: "POST" })
+  .validator((data: { slug: string }) => data)
+  .handler(async ({ data }) => {
+    const { deleteGarageAdmin } = await import("./admin.server");
+    return deleteGarageAdmin(data?.slug ?? "");
+  });
+
+export const adminSetBookingStatus = createServerFn({ method: "POST" })
+  .validator((data: { id: string; status: string }) => data)
+  .handler(async ({ data }) => {
+    const { setBookingStatusAdmin } = await import("./admin.server");
+    return setBookingStatusAdmin(data?.id ?? "", data?.status ?? "");
+  });
+
+export const adminSetApplicationStatus = createServerFn({ method: "POST" })
+  .validator((data: { id: string; status: string }) => data)
+  .handler(async ({ data }) => {
+    const { setApplicationStatusAdmin } = await import("./admin.server");
+    return setApplicationStatusAdmin(data?.id ?? "", data?.status ?? "");
+  });
+
+export const adminSetInquiryStatus = createServerFn({ method: "POST" })
+  .validator((data: { id: string; status: string }) => data)
+  .handler(async ({ data }) => {
+    const { setInquiryStatusAdmin } = await import("./admin.server");
+    return setInquiryStatusAdmin(data?.id ?? "", data?.status ?? "");
+  });
+
+export const adminImportCatalogue = createServerFn({ method: "POST" })
+  .validator((data: { csv: string }) => data)
+  .handler(async ({ data }) => {
+    const { importCatalogueAdmin } = await import("./admin.server");
+    return importCatalogueAdmin(data?.csv ?? "");
+  });

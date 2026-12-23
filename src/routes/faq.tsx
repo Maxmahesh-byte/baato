@@ -5,19 +5,19 @@ import { abs } from "@/lib/site";
 const faqs = [
   {
     q: "Which vehicles do you cover first?",
-    a: "Bajaj Pulsar 150 and NS200, Honda Shine, Suzuki Alto K10, and Hyundai i10. Those models create most of the urgent aftermarket demand we can fulfill from a Valley cage. Other models are added only when we can name the exact spec, not when a supplier catalog lists a photo.",
+    a: "Bajaj Pulsar 150 and NS200, Honda Shine, Suzuki Alto K10, and Hyundai i10 are stocked first, because those are the parts we can supply from Kathmandu. Other models are added when we can name the correct size, not only because a supplier sent a photo.",
   },
   {
-    q: "What does same-day mean?",
-    a: "An in-stock line placed before 14:00 Nepal time is handed to a rider inside Kathmandu Valley the same day. After 14:00 it leaves the next morning. Pokhara, Butwal, and Biratnagar are next-day on the main corridors. Remote districts are 48–72 hours and we say so on the SKU.",
+    q: "When will my order arrive?",
+    a: "We confirm the delivery time by phone when you order.",
   },
   {
     q: "Road Spec versus Workshop Spec?",
-    a: "Road Spec is a honest aftermarket part with the correct dimensions. Workshop Spec is the tighter compound or seal that garages reorder because it survives dust and heat longer. Neither is sold as a fake OEM box.",
+    a: "Road Spec is a standard aftermarket part in the correct size for the model. Workshop Spec is the harder-wearing line that workshops reorder. Neither is sold as a genuine manufacturer part.",
   },
   {
-    q: "What if the part does not fit?",
-    a: "If our page named your model and the part does not fit, we replace it. If you ignored an engine-family warning — K10 versus 800, NS200 versus Pulsar 150 — the return is on you. Fitment notes are the product.",
+    q: "What if I am not sure the part fits?",
+    a: "Ask before you order. The page names the model and the size. Send the model year and a photo of the old part if you want us to check.",
   },
   {
     q: "Do you take cash on delivery?",
@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     q: "Can a garage open an account?",
-    a: "This desk starts as a public catalog with a dispatch list. Workshop terms — weekly billing, standing stock — are arranged by phone once you have ordered twice and we know the parts you actually turn.",
+    a: "You can order from the site without an account. A workshop that wants a regular order or a monthly bill can call after a couple of orders, once we know which parts you use.",
   },
   {
     q: "Where does stock come from?",
@@ -33,18 +33,18 @@ const faqs = [
   },
   {
     q: "Do you sell body panels and accessories?",
-    a: "Not yet. Bumpers and cosmetic kits sit. Brake shoes and chains do not. We stock what creates downtime.",
+    a: "Not yet. We stock parts that wear out: chains, brakes, filters, and batteries. We do not sell body panels.",
   },
 ];
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "Fitment, delivery, and quality FAQ — BAATO" },
+      { title: "Questions about parts and delivery — Nepal Auto World" },
       {
         name: "description",
         content:
-          "How BAATO delivers vehicle parts in Nepal: same-day Kathmandu, model-specific fitment, Road Spec vs Workshop Spec, and returns.",
+          "Cash on delivery, Road Spec and Workshop Spec, and how to ask about fit before you order. Delivery time is confirmed by phone.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/faq") }],
@@ -67,9 +67,9 @@ function FaqPage() {
         }}
       />
       <p className="text-xs uppercase tracking-[0.18em] text-copper">FAQ</p>
-      <h1 className="mt-2 font-display text-5xl tracking-wide">Straight answers</h1>
+      <h1 className="mt-2 font-display text-5xl tracking-wide">Questions</h1>
       <p className="mt-3 text-muted">
-        Written for owners and for the person at the parts counter. If your question is a specific VIN-level exception, call the desk.
+        For owners and for workshops. If your vehicle is an unusual year, call or send a photo of the old part.
       </p>
       <dl className="mt-8 divide-y divide-line border-y border-line">
         {faqs.map((f) => (

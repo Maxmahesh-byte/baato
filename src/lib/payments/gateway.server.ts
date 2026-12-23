@@ -73,7 +73,7 @@ export async function initiateKhalti(input: {
       website_url: input.websiteUrl,
       amount: input.amountPaisa,
       purchase_order_id: input.purchaseOrderId,
-      purchase_order_name: `BAATO ${input.orderCode}`,
+      purchase_order_name: `Nepal Auto World ${input.orderCode}`,
       customer_info: { name: input.customerName, phone: input.customerPhone },
     }),
     signal: AbortSignal.timeout(12_000),
@@ -126,7 +126,7 @@ export async function createFonepayQr(input: {
   const env = fonepayEnv();
   if (!env.enabled) throw new Error("Fonepay is not configured.");
   const amount = fonepayAmountString(input.amountPaisa);
-  const remarks1 = "BAATO";
+  const remarks1 = "Nepal Auto World";
   const remarks2 = "Parts";
   const dataValidation = fonepayQrSignature({
     secret: env.secret,

@@ -111,6 +111,11 @@ function main(argv) {
     process.exit(2);
   }
   const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
+  // Public origin only. The client bundle needs the same host the server uses
+  // for canonical URLs. APP_ORIGIN itself stays off the VITE_ allow-list.
+  if (!env.VITE_APP_ORIGIN && typeof env.APP_ORIGIN === "string" && env.APP_ORIGIN.trim()) {
+    env.VITE_APP_ORIGIN = env.APP_ORIGIN.trim().replace(/\/+$/, "");
+  }
   const child = spawn(command, args, { stdio: "inherit", env });
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {

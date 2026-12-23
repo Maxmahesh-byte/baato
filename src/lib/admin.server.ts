@@ -17,7 +17,20 @@ import {
   upsertInventory,
   type InventoryLine,
 } from "./inventory";
-import { invoicePdfForCode, settleCodPayment } from "./orders.server";
+import { applyCatalogueRows, parseCatalogueCsv } from "./catalogue-import";
+import {
+  deleteGarageRecord,
+  listApplications,
+  listBookings,
+  listGarages,
+  saveGarageRecord,
+  setApplicationStatus,
+  setBookingStatus,
+} from "./garages.server";
+import { isApplicationStatus, isBookingStatus } from "./garages";
+import type { ApplicationRecord, BookingRecord, GarageRecord } from "./garages";
+import { isInquiryStatus, type InquiryRecord } from "./checkout";
+import { listInquiries, setInquiryStatus, invoicePdfForCode, settleCodPayment } from "./orders.server";
 
 function secureCookie(): boolean {
   const configured = process.env.APP_ORIGIN?.trim();
@@ -36,22 +49,73 @@ function cookieOptions(maxAge: number) {
   return { path: "/", httpOnly: true, sameSite: "lax" as const, secure: secureCookie(), maxAge };
 }
 
+export type AdminDenial = { ok: false; error: string };
+
 export type AdminPage =
   | { configured: false }
   | { configured: true; authed: false }
-  | { configured: true; authed: true; orders: AdminOrder[]; inventory: InventoryLine[] };
+  | {
+      configured: true;
+      authed: true;
+      orders: AdminOrder[];
+      inventory: InventoryLine[];
+      garages: GarageRecord[];
+      bookings: BookingRecord[];
+      applications: ApplicationRecord[];
+      inquiries: InquiryRecord[];
+    };
 
-export async function loadAdminPage(): Promise<AdminPage> {
+/**
+ * Session check for every desk read and write.
+ * `cookie === undefined` reads the request cookie (the server-function path).
+ * Tests and callers pass `null` or a token explicitly.
+ */
+export function denyAdmin(
+  cookie: string | null | undefined,
+  env: NodeJS.ProcessEnv = process.env,
+): AdminDenial | null {
+  const secret = readAdminSecret(env);
+  if (!secret) return { ok: false, error: "Set ADMIN_SECRET before opening the desk." };
+  const token = cookie === undefined ? requestCookie() : cookie || undefined;
+  if (!readAdminSession(token, secret)) return { ok: false, error: "Sign in to the desk first." };
+  return null;
+}
+
+function requestCookie(): string | undefined {
+  try {
+    return getCookie(ADMIN_COOKIE);
+  } catch {
+    return undefined;
+  }
+}
+
+function gate(cookie?: string | null): AdminDenial | null {
+  return denyAdmin(cookie);
+}
+
+export async function loadAdminPage(cookie?: string | null): Promise<AdminPage> {
   const secret = readAdminSecret();
   if (!secret) return { configured: false };
-  if (!readAdminSession(getCookie(ADMIN_COOKIE), secret))
-    return { configured: true, authed: false };
+  if (gate(cookie)) return { configured: true, authed: false };
   const sql = await getSql();
-  const [orders, map] = await Promise.all([
+  const [orders, map, garages, bookings, applications, inquiries] = await Promise.all([
     listAdminOrders(sql, { status: "", query: "" }),
     readStockMap(sql),
+    listGarages(sql),
+    listBookings(sql),
+    listApplications(sql),
+    listInquiries(sql),
   ]);
-  return { configured: true, authed: true, orders, inventory: inventoryLines(map) };
+  return {
+    configured: true,
+    authed: true,
+    orders,
+    inventory: inventoryLines(map),
+    garages,
+    bookings,
+    applications,
+    inquiries,
+  };
 }
 
 export async function loginAdmin(
@@ -73,24 +137,15 @@ export function logoutAdmin() {
   setCookie(ADMIN_COOKIE, "", cookieOptions(0));
 }
 
-function gate(): { ok: false; error: string } | null {
-  const secret = readAdminSecret();
-  if (!secret) return { ok: false, error: "Set ADMIN_SECRET before opening the desk." };
-  if (!readAdminSession(getCookie(ADMIN_COOKIE), secret)) {
-    return { ok: false, error: "Sign in to the desk first." };
-  }
-  return null;
-}
-
-export async function updateFulfillment(code: string, next: string) {
-  const denied = gate();
+export async function updateFulfillment(code: string, next: string, cookie?: string | null) {
+  const denied = gate(cookie);
   if (denied) return denied;
   if (!isFulfillment(next)) return { ok: false as const, error: "Unknown status." };
   return withTransaction((sql) => applyFulfillmentUpdate(sql, code, next, settleCodPayment));
 }
 
-export async function updateStock(input: unknown) {
-  const denied = gate();
+export async function updateStock(input: unknown, cookie?: string | null) {
+  const denied = gate(cookie);
   if (denied) return denied;
   const parsed = parseStockUpdate(input);
   if (!parsed.ok) return parsed;
@@ -99,8 +154,75 @@ export async function updateStock(input: unknown) {
   return { ok: true as const };
 }
 
-export async function adminInvoice(code: string) {
-  const denied = gate();
+export async function adminInvoice(code: string, cookie?: string | null) {
+  const denied = gate(cookie);
   if (denied) return denied;
   return invoicePdfForCode(code);
+}
+
+export async function saveGarageAdmin(input: unknown, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const sql = await getSql();
+  return saveGarageRecord(sql, input);
+}
+
+export async function deleteGarageAdmin(slug: string, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const sql = await getSql();
+  return deleteGarageRecord(sql, typeof slug === "string" ? slug : "");
+}
+
+export async function setBookingStatusAdmin(
+  id: string,
+  status: string,
+  cookie?: string | null,
+) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  if (!isBookingStatus(status)) return { ok: false as const, error: "Unknown booking status." };
+  const sql = await getSql();
+  return setBookingStatus(sql, id, status);
+}
+
+export async function setApplicationStatusAdmin(
+  id: string,
+  status: string,
+  cookie?: string | null,
+) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  if (!isApplicationStatus(status)) {
+    return { ok: false as const, error: "Unknown application status." };
+  }
+  const sql = await getSql();
+  return setApplicationStatus(sql, id, status);
+}
+
+export async function setInquiryStatusAdmin(
+  id: string,
+  status: string,
+  cookie?: string | null,
+) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  if (!isInquiryStatus(status)) return { ok: false as const, error: "Unknown note status." };
+  const sql = await getSql();
+  return setInquiryStatus(sql, id, status);
+}
+
+export async function importCatalogueAdmin(csv: string, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const parsed = parseCatalogueCsv(typeof csv === "string" ? csv : "");
+  if (!parsed.ok) return parsed;
+  const sql = await getSql();
+  const applied = await applyCatalogueRows(sql, parsed.rows);
+  return {
+    ok: true as const,
+    updated: applied.updated.length,
+    skipped: applied.skipped,
+    ignoredPrice: parsed.ignoredPrice,
+  };
 }

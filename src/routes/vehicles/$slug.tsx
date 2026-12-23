@@ -29,10 +29,10 @@ export const Route = createFileRoute("/vehicles/$slug")({
   },
   head: ({ loaderData }) => {
     const v = loaderData?.vehicle;
-    if (!v) return { meta: [{ title: "Vehicle — BAATO" }] };
+    if (!v) return { meta: [{ title: "Vehicle — Nepal Auto World" }] };
     return {
       meta: [
-        { title: `${v.name} spare parts in Nepal — BAATO` },
+        { title: `${v.name} spare parts in Nepal — Nepal Auto World` },
         { name: "description", content: v.intro },
         // Fitment-only pages (fewer than 2 SKUs) stay out of the index until stock arrives.
         {
@@ -105,17 +105,16 @@ function VehiclePage() {
       </p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">{vehicle.name} parts</h1>
       <p className="mt-4 max-w-3xl leading-relaxed text-muted">{vehicle.intro}</p>
-      <h2 className="mt-8 font-display text-2xl tracking-wide">Fitment notes</h2>
+      <h2 className="mt-8 font-display text-2xl tracking-wide">What to check</h2>
       <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-5 text-sm text-muted">
         {vehicle.notes.map((n) => (
           <li key={n}>{n}</li>
         ))}
       </ul>
-      <h2 className="mt-8 font-display text-3xl tracking-wide">Parts that fit</h2>
+      <h2 className="mt-8 font-display text-3xl tracking-wide">Parts for this model</h2>
       {items.length === 0 ? (
         <p className="mt-3 text-muted">
-          No SKUs for this model yet. Use the fitment notes above and ask us on WhatsApp — we add
-          stock for the models customers ask about most.
+          No parts for this model yet. Use the notes above, or ask on WhatsApp. We add a listing when we can name the correct size.
         </p>
       ) : (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -15,7 +15,7 @@ import { submitEsewa } from "./order-panel";
 
 const METHODS: { id: PaymentMethod; label: string; detail: string }[] = [
   { id: "cod", label: "Cash on delivery", detail: "Default in Kathmandu Valley. A proforma bill is ready immediately." },
-  { id: "esewa", label: "eSewa", detail: "You return here after paying. The desk checks eSewa before the bill is issued." },
+  { id: "esewa", label: "eSewa", detail: "You return here after paying. We check the payment with eSewa before the bill is issued." },
   { id: "khalti", label: "Khalti", detail: "Wallet checkout. The order is paid only after Khalti lookup says Completed." },
   { id: "fonepay", label: "Fonepay QR", detail: "A dynamic QR for this exact amount. Scan it from any Fonepay app." },
 ];
@@ -132,7 +132,7 @@ export function CheckoutForm({
         </p>
       )}
       {error ? <p className="text-sm text-copper">{error}</p> : null}
-      <button type="submit" disabled={busy || !preview.ok} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+      <button type="submit" disabled={busy || !preview.ok} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
         {busy ? "Saving the dispatch…" : method === "cod" ? "Place for dispatch" : `Continue with ${METHODS.find((m) => m.id === method)?.label}`}
       </button>
     </form>

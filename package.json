@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node scripts/with-app-env.mjs vite dev --host 0.0.0.0 --port 8080",
-    "build": "node scripts/with-app-env.mjs vite build && npm run db:migrate",
+    "build": "node --experimental-strip-types scripts/write-public-seo.ts && node scripts/with-app-env.mjs vite build && node scripts/copy-pglite-assets.mjs && npm run db:migrate",
     "db:migrate": "node scripts/migrate.mjs",
     "build:dev": "node scripts/with-app-env.mjs vite build --mode development",
     "preview": "node scripts/with-app-env.mjs vite preview",
@@ -16,7 +16,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
-    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/money.test.ts src/lib/checkout.test.ts src/lib/payments/payments.test.ts src/lib/schema.integration.test.ts src/lib/admin-session.test.ts src/lib/fulfillment.test.ts src/lib/seo.test.ts src/lib/admin.integration.test.ts",
+    "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --import ./scripts/register-ts-extension.mjs --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts src/lib/money.test.ts src/lib/checkout.test.ts src/lib/payments/payments.test.ts src/lib/schema.integration.test.ts src/lib/admin-session.test.ts src/lib/fulfillment.test.ts src/lib/seo.test.ts src/lib/admin.integration.test.ts src/lib/network.integration.test.ts src/lib/customer-copy.test.ts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },

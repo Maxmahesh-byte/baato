@@ -15,7 +15,7 @@ export const Route = createFileRoute("/orders/$code")({
   }),
   head: ({ params }) => ({
     meta: [
-      { title: `Order ${params.code} — BAATO` },
+      { title: `Order ${params.code} — Nepal Auto World` },
       { name: "robots", content: "noindex" },
     ],
     links: [{ rel: "canonical", href: abs(`/orders/${params.code}`) }],
@@ -77,7 +77,7 @@ function OrderPage() {
           </label>
           {error ? <p className="text-sm text-copper">{error}</p> : null}
           {banner ? <p className="text-sm text-muted">{banner}</p> : null}
-          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg">
+          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white">
             {busy ? "Opening…" : "Open order"}
           </button>
         </form>

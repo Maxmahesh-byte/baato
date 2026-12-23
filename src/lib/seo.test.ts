@@ -6,19 +6,30 @@ import {
   organizationNode,
   partTypeJsonLd,
   productPageJsonLd,
-  ROBOTS_TXT,
+  robotsTxt,
   sitemapXml,
 } from "./seo.ts";
+import { SITE, SITE_ORIGIN_FALLBACK, siteOrigin } from "./site.ts";
 import { indexablePartTypes, partsOfType, partTypeBySlug, partTypes } from "./part-types.ts";
 
 describe("JSON-LD", () => {
-  it("describes BAATO as an organization and an auto parts store", () => {
+  it("describes Nepal Auto World as an organization and an auto parts store", () => {
     const node = organizationNode();
     assert.ok(Array.isArray(node["@type"]));
     assert.ok(node["@type"].includes("Organization"));
     assert.ok(node["@type"].includes("AutoPartsStore"));
+    assert.equal(node.name, SITE.legal);
+    assert.equal(node.name, "Nepal Auto World");
     assert.equal(node.currenciesAccepted, "NPR");
     assert.equal(node.address.addressCountry, "NP");
+  });
+
+  it("reads the public origin from APP_ORIGIN and falls back in one place", () => {
+    assert.equal(siteOrigin({ APP_ORIGIN: "https://shop.example/" }), "https://shop.example");
+    assert.equal(siteOrigin({ APP_ORIGIN: "  " }), SITE_ORIGIN_FALLBACK);
+    assert.equal(siteOrigin({ APP_ORIGIN: "not a url" }), SITE_ORIGIN_FALLBACK);
+    assert.match(sitemapXml(["/garages"], "https://shop.example"), /https:\/\/shop\.example\/garages/);
+    assert.match(robotsTxt("https://shop.example"), /Sitemap: https:\/\/shop\.example\/sitemap\.xml/);
   });
 
   it("puts NPR price, SKU, and availability on a product", () => {
@@ -59,8 +70,13 @@ describe("JSON-LD", () => {
 
 describe("sitemap and robots", () => {
   it("lists every stocked vehicle and product and leaves the desk and API out", () => {
-    const xml = sitemapXml();
+    const xml = sitemapXml(undefined, SITE_ORIGIN_FALLBACK);
     assert.equal(readFileSync(new URL("../../public/sitemap.xml", import.meta.url), "utf8"), xml);
+    assert.match(xml, /\/garages</);
+    assert.match(xml, /\/garages\/join</);
+    assert.match(xml, /\/garages\/koteshwor</);
+    assert.match(xml, /\/nepal</);
+    assert.match(xml, /\/nepal\/pokhara</);
     for (const vehicle of indexableVehicles())
       assert.match(xml, new RegExp(`/vehicles/${vehicle.slug}<`));
     // Fitment-only vehicles (no stock yet) are not advertised to crawlers.
@@ -74,10 +90,10 @@ describe("sitemap and robots", () => {
 
   it("tells crawlers to skip /admin and /api", () => {
     const robots = readFileSync(new URL("../../public/robots.txt", import.meta.url), "utf8");
-    assert.equal(robots, ROBOTS_TXT);
+    assert.equal(robots, robotsTxt(SITE_ORIGIN_FALLBACK));
     assert.match(robots, /Disallow: \/admin/);
     assert.match(robots, /Disallow: \/api/);
-    assert.match(robots, /Sitemap: https:\/\/baato\.parts\/sitemap\.xml/);
+    assert.match(robots, new RegExp(`Sitemap: ${SITE_ORIGIN_FALLBACK.replaceAll(".", "\\.")}/sitemap\\.xml`));
   });
 });
 
@@ -109,7 +125,7 @@ describe("part-type price pages", () => {
   });
 
   it("keeps price-less guide pages out of the sitemap and structured offers", () => {
-    const xml = sitemapXml();
+    const xml = sitemapXml(undefined, SITE_ORIGIN_FALLBACK);
     for (const type of partTypes) {
       const has = partsOfType(type).length > 0;
       assert.equal(xml.includes(`/parts/${type.slug}<`), has, type.slug);

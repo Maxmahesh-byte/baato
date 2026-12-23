@@ -10,7 +10,7 @@ export function getPublicShopConfig(): PublicShopConfig {
 
 export function sellerFromEnv() {
   return {
-    legalName: process.env.SELLER_LEGAL_NAME?.trim() || "BAATO Parts",
+    legalName: process.env.SELLER_LEGAL_NAME?.trim() || "Nepal Auto World",
     address: process.env.SELLER_ADDRESS?.trim() || "Kathmandu, Nepal",
     pan: process.env.SELLER_PAN?.trim() || "",
     phone: process.env.SELLER_PHONE?.trim() || SITE.phone,

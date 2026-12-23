@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api
 
-Sitemap: https://baato.parts/sitemap.xml
+Sitemap: https://nepalautoworld.com/sitemap.xml

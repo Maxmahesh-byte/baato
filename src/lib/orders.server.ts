@@ -4,13 +4,17 @@ import type { Sql } from "./db";
 import { getSql, withTransaction } from "./db";
 import type { TaggedSql } from "./sql-tag";
 import {
+  isInquiryStatus,
   normalizeNepalPhone,
   parseCheckoutInput,
   parseInquiry,
   quoteLines,
+  type InquiryRecord,
+  type InquiryStatus,
   type OrderLine,
   type PaymentMethod,
 } from "./checkout";
+import { allowSubmission } from "./spam";
 import { fulfillmentForOrderStatus, isFulfillment, type Fulfillment } from "./fulfillment";
 import { quoteAndReserve, StockError } from "./inventory";
 import { buildInvoiceView, type InvoiceView } from "./invoice-view";
@@ -752,14 +756,63 @@ async function renderStoredInvoice(
 
 export async function saveInquiry(
   input: unknown,
+  ip = "unknown",
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  const sql = await getSql();
+  if (!(await allowSubmission(sql, `inquiry:${ip}`))) {
+    return { ok: false, error: "Too many notes from this network. Call the desk or try again later." };
+  }
   const parsed = parseInquiry(input);
   if (!parsed.ok) return parsed;
-  const sql = await getSql();
   await sql`
     insert into inquiries (id, name, phone, note)
     values (${randomUUID()}, ${parsed.value.name}, ${parsed.value.phone}, ${parsed.value.note})
   `;
+  return { ok: true };
+}
+
+function inquiryIso(value: unknown): string {
+  if (value instanceof Date) return value.toISOString();
+  return String(value ?? "");
+}
+
+export async function listInquiries(sql: Sql): Promise<InquiryRecord[]> {
+  const rows = await sql<{
+    id: string;
+    name: string;
+    phone: string;
+    note: string;
+    status: string | null;
+    created_at: unknown;
+  }>`
+    select id, name, phone, note, status, created_at
+    from inquiries
+    order by created_at desc
+    limit 200
+  `;
+  return rows.map((row) => {
+    const raw = row.status ?? "";
+    const status: InquiryStatus = isInquiryStatus(raw) ? raw : "new";
+    return {
+      id: row.id,
+      name: row.name,
+      phone: row.phone,
+      note: row.note,
+      status,
+      createdAt: inquiryIso(row.created_at),
+    };
+  });
+}
+
+export async function setInquiryStatus(
+  sql: Sql,
+  id: string,
+  status: InquiryStatus,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const rows = await sql<{ id: string }>`
+    update inquiries set status = ${status} where id = ${id} returning id
+  `;
+  if (!rows[0]) return { ok: false, error: "That note is not on the desk." };
   return { ok: true };
 }
 

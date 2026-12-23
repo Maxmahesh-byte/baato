@@ -170,7 +170,7 @@ export function OrderPanel({
             type="button"
             disabled={busy}
             onClick={() => void download()}
-            className="h-12 rounded-full bg-copper px-5 text-sm font-medium text-bg"
+            className="h-12 rounded-full bg-copper px-5 text-sm font-medium text-white"
           >
             {current.invoice.kind === "tax" ? "Download tax invoice" : "Download proforma"}
           </button>
