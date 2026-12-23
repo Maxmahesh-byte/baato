@@ -91,20 +91,26 @@ export async function listGarages(sql: TaggedSql): Promise<GarageRecord[]> {
 }
 
 export async function listActiveGarageSummaries(sql: TaggedSql): Promise<GarageSummary[]> {
-  const rows = await sql<GarageSummary>`
-    select slug, name, town, address, hours, blurb
+  const rows = await sql<Record<string, unknown>>`
+    select slug, name, town, address, hours, blurb, phone, services
     from garages
     where active = true
     order by town, name
   `;
-  return rows.map((row) => ({
-    slug: String(row.slug),
-    name: String(row.name),
-    town: String(row.town),
-    address: String(row.address),
-    hours: String(row.hours),
-    blurb: String(row.blurb ?? ""),
-  }));
+  return rows.map((row) => {
+    const services = asServices(row.services);
+    const prices = services.map((item) => item.price).filter((price) => price > 0);
+    return {
+      slug: String(row.slug),
+      name: String(row.name),
+      town: String(row.town),
+      address: String(row.address),
+      hours: String(row.hours),
+      blurb: String(row.blurb ?? ""),
+      phone: String(row.phone ?? ""),
+      labourFrom: prices.length ? Math.min(...prices) : 0,
+    };
+  });
 }
 
 export async function publicGarage(sql: TaggedSql, slug: string): Promise<PublicGarage | null> {

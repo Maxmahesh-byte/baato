@@ -1,7 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { Phone } from "lucide-react";
 import { useState } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { Honeypot } from "@/components/honeypot";
+import { ServiceBay } from "@/components/service-bay";
 import { loadPublicGarage, submitBooking } from "@/lib/garage.functions";
 import {
   formatNepalPhone,
@@ -55,7 +57,7 @@ const methods: { id: BookingKind | "whatsapp" | "call"; label: string }[] = [
 function GaragePage() {
   const { garage } = Route.useLoaderData();
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
+    <main>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -73,13 +75,46 @@ function GaragePage() {
           },
         }}
       />
-      <p className="text-xs uppercase tracking-[0.18em] text-copper">{garage.town}</p>
-      <h1 className="mt-2 font-display text-5xl tracking-wide">{garage.name}</h1>
-      <p className="mt-3 text-muted">{garage.blurb}</p>
-      <p className="mt-2 text-sm text-muted">
-        {garage.address} · {garage.hours} · {formatNepalPhone(garage.phone)}
-      </p>
-      <BookingForm garage={garage} />
+      <section className="bg-navy text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <p className="inline-flex rounded-full bg-amber px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-navy">
+              {garage.town}
+            </p>
+            <p className="mt-4 font-display text-lg tracking-wide text-white/80">Nepal Auto World Garage</p>
+            <h1 className="mt-1 font-display text-5xl tracking-wide">{garage.name}</h1>
+            <p className="mt-3 max-w-xl text-sm text-white/75">{garage.blurb}</p>
+            <p className="mt-2 text-sm text-white/70">
+              {garage.address} · {garage.hours} · {formatNepalPhone(garage.phone)}
+            </p>
+            <p className="mt-3 text-sm text-white/80">
+              Labour from {npr(Math.min(...garage.services.map((item) => item.price)))}. Parts are
+              billed separately.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <a
+                href="#book"
+                className="inline-flex h-12 items-center rounded-full bg-copper px-5 text-sm font-semibold text-white"
+              >
+                Book a time
+              </a>
+              <a
+                href={telHref(garage.phone)}
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 px-5 text-sm font-medium text-white"
+              >
+                <Phone className="size-4" />
+                Call
+              </a>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-2xl border border-white/10">
+            <ServiceBay title={`${garage.name} service bay`} />
+          </div>
+        </div>
+      </section>
+      <div id="book" className="mx-auto max-w-3xl px-4 py-12">
+        <BookingForm garage={garage} />
+      </div>
     </main>
   );
 }
@@ -217,7 +252,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
             ))}
           </div>
           <ContactFields name={name} phone={phone} setName={setName} setPhone={setPhone} />
-          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
             {busy ? "Booking…" : "Book this time"}
           </button>
         </form>
@@ -259,7 +294,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
             </select>
           </label>
           <ContactFields name={name} phone={phone} setName={setName} setPhone={setPhone} />
-          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
             {busy ? "Sending…" : "Request pickup"}
           </button>
         </form>
@@ -276,7 +311,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
           <Honeypot />
           <p className="text-sm text-muted">Leave your number. The garage will call to agree the job.</p>
           <ContactFields name={name} phone={phone} setName={setName} setPhone={setPhone} />
-          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
             {busy ? "Sending…" : "Ask for a callback"}
           </button>
         </form>
@@ -288,7 +323,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
             href={whatsappHref(garage.whatsapp, text)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-bg"
+            className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-white"
           >
             Open WhatsApp
           </a>
@@ -297,7 +332,7 @@ function BookingForm({ garage }: { garage: PublicGarage }) {
 
       {method === "call" ? (
         <p className="mt-4">
-          <a href={telHref(garage.phone)} className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-bg">
+          <a href={telHref(garage.phone)} className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-white">
             Call the garage
           </a>
         </p>

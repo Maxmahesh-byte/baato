@@ -106,7 +106,7 @@ export function AdminLogin() {
         <button
           type="submit"
           disabled={busy || password.length === 0}
-          className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60"
+          className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60"
         >
           {busy ? "Checking…" : "Open the desk"}
         </button>
@@ -293,7 +293,7 @@ export function AdminDesk({
                         type="button"
                         disabled={busy}
                         onClick={() => void download(order.code)}
-                        className="h-11 rounded-full bg-copper px-4 text-sm font-medium text-bg disabled:opacity-60"
+                        className="h-11 rounded-full bg-copper px-4 text-sm font-medium text-white disabled:opacity-60"
                       >
                         {order.invoice.kind === "tax" ? "VAT invoice" : "Proforma"}{" "}
                         {order.invoice.number}

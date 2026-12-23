@@ -129,6 +129,8 @@ export type GarageSummary = {
   address: string;
   hours: string;
   blurb: string;
+  phone: string;
+  labourFrom: number;
 };
 
 export type BookingRecord = {

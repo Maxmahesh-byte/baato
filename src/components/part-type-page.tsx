@@ -98,7 +98,7 @@ export function PartTypePage({
         {whatsappE164 ? (
           <a
             href={whatsappHref(whatsappE164, askText)}
-            className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-copper px-6 text-sm font-medium text-bg"
+            className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-copper px-6 text-sm font-medium text-white"
           >
             Ask on WhatsApp
           </a>

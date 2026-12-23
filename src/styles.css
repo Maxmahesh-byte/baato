@@ -1,12 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0e1114;
-  --color-surface: #171c21;
-  --color-fg: #f4f1ea;
-  --color-muted: #9aa3ad;
-  --color-copper: #e07a3d;
-  --color-line: #2a3138;
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-fg: #0b1f3a;
+  --color-muted: #5b6775;
+  --color-copper: #e1251b;
+  --color-line: #e2e6eb;
+  --color-navy: #0b1f3a;
+  --color-amber: #ffb400;
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", sans-serif;
   --radius-2xl: 1rem;
@@ -15,6 +17,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
   body {
     background: var(--color-bg);
@@ -27,8 +30,16 @@
     cursor: pointer;
   }
   ::selection {
-    background: #e07a3d;
-    color: #0e1114;
+    background: #e1251b;
+    color: #ffffff;
+  }
+  a.bg-copper,
+  button.bg-copper {
+    color: #ffffff;
+  }
+  a.bg-copper:hover,
+  button.bg-copper:hover {
+    background: #b91c1c;
   }
 }
 

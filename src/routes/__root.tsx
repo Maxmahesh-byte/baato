@@ -12,7 +12,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: `${SITE.name} — vehicle parts in Nepal` },
       { name: "description", content: SITE.description },
-      { name: "theme-color", content: "#0e1114" },
+      { name: "theme-color", content: "#0B1F3A" },
       { name: "author", content: SITE.legal },
       { name: "geo.region", content: "NP-BA" },
       { name: "geo.placename", content: "Kathmandu" },

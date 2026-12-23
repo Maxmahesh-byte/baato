@@ -77,7 +77,7 @@ function OrderPage() {
           </label>
           {error ? <p className="text-sm text-copper">{error}</p> : null}
           {banner ? <p className="text-sm text-muted">{banner}</p> : null}
-          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg">
+          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white">
             {busy ? "Opening…" : "Open order"}
           </button>
         </form>

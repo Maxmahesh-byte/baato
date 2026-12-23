@@ -132,7 +132,7 @@ export function CheckoutForm({
         </p>
       )}
       {error ? <p className="text-sm text-copper">{error}</p> : null}
-      <button type="submit" disabled={busy || !preview.ok} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+      <button type="submit" disabled={busy || !preview.ok} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
         {busy ? "Saving the dispatch…" : method === "cod" ? "Place for dispatch" : `Continue with ${METHODS.find((m) => m.id === method)?.label}`}
       </button>
     </form>

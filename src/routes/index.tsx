@@ -1,9 +1,29 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Search, ShieldCheck, Wrench } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowRight,
+  BatteryCharging,
+  CircleDot,
+  Disc3,
+  Droplets,
+  Filter,
+  Lightbulb,
+  Search,
+  ShieldCheck,
+  Wrench,
+  Zap,
+} from "lucide-react";
+import { useMemo, useState } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { categories, parts, vehicles } from "@/lib/catalog";
+import { ServiceBay } from "@/components/service-bay";
+import {
+  finderVehicles,
+  HOME_BRANDS,
+  HOME_PART_SLUGS,
+  partBySlug,
+  vehicles,
+  type FinderTab,
+} from "@/lib/catalog";
 import { homeJsonLd } from "@/lib/seo";
 import { abs } from "@/lib/site";
 
@@ -38,128 +58,224 @@ const faqs = [
   },
 ];
 
+const TABS: { id: FinderTab; label: string }[] = [
+  { id: "bike", label: "Bike" },
+  { id: "scooter", label: "Scooter" },
+  { id: "car", label: "Car" },
+  { id: "ev", label: "EV" },
+];
+
+const CATEGORY_TILES = [
+  { label: "Brakes", to: "/category/$slug" as const, slug: "brakes", icon: Disc3, tone: "bg-[#E1251B]" },
+  { label: "Oil filters", to: "/parts/$slug" as const, slug: "oil-filter-price-in-nepal", icon: Droplets, tone: "bg-[#0B1F3A]" },
+  { label: "Filters", to: "/category/$slug" as const, slug: "filters", icon: Filter, tone: "bg-[#1D4E89]" },
+  { label: "Tyres", to: "/parts/$slug" as const, slug: "tyres-price-in-nepal", icon: CircleDot, tone: "bg-[#B45309]" },
+  { label: "Batteries", to: "/parts" as const, search: { q: "battery" }, icon: BatteryCharging, tone: "bg-[#0F766E]" },
+  { label: "Lights", to: "/parts/$slug" as const, slug: "headlight-price-in-nepal", icon: Lightbulb, tone: "bg-[#C2410C]" },
+  { label: "Chains", to: "/category/$slug" as const, slug: "chains", icon: Wrench, tone: "bg-[#9F1239]" },
+  { label: "EV parts", to: "/vehicles/$slug" as const, slug: "byd-atto-3", icon: Zap, tone: "bg-[#0369A1]" },
+];
+
 function Home() {
   const navigate = useNavigate();
-  const [vehicle, setVehicle] = useState(vehicles[0].slug);
-  const featured = parts.slice(0, 4);
+  const [tab, setTab] = useState<FinderTab>("bike");
+  const options = useMemo(() => finderVehicles(tab), [tab]);
+  const [vehicle, setVehicle] = useState(options[0]?.slug ?? vehicles[0].slug);
+  const featured = HOME_PART_SLUGS.map((slug) => partBySlug(slug)).filter((part) => part != null);
+
+  function chooseTab(next: FinderTab) {
+    const nextOptions = finderVehicles(next);
+    setTab(next);
+    setVehicle(nextOptions[0]?.slug ?? vehicles[0].slug);
+  }
 
   return (
-    <main>
+    <main className="pb-20 lg:pb-0">
       <JsonLd data={homeJsonLd(faqs)} />
-      <section className="relative">
-        <img
-          src="/media/hero.jpg"
-          alt="Motorcycles on a Kathmandu road at dusk"
-          width={1792}
-          height={1008}
-          className="h-[70vh] min-h-[480px] w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-bg via-bg/80 to-bg/20" />
-        <div className="absolute inset-0 mx-auto flex max-w-6xl flex-col justify-end px-4 pb-12">
-          <p className="text-xs uppercase tracking-[0.22em] text-copper">Parts and garages</p>
-          <h1 className="mt-3 max-w-xl font-display text-5xl leading-[0.95] tracking-wide sm:text-6xl">
-            Find parts for your bike or car.
-          </h1>
-          <p className="mt-4 max-w-lg text-base text-fg/90">
-            Nepal Auto World sells quality aftermarket parts for motorcycles and cars common in Nepal.
-            Choose your vehicle, check the size on the page, and pay cash on delivery. We confirm the
-            delivery time by phone when you order. Garages in Kathmandu, Pokhara, and Butwal can fit
-            the part.
-          </p>
-          <form
-            className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void navigate({ to: "/parts", search: { vehicle, q: undefined, cat: undefined } });
-            }}
-          >
-            <label className="sr-only" htmlFor="fit">
-              Choose your vehicle
-            </label>
-            <select
-              id="fit"
-              value={vehicle}
-              onChange={(e) => setVehicle(e.target.value)}
-              className="h-12 flex-1 rounded-full border border-line bg-surface px-4 text-sm"
+      <section className="bg-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
+          <div>
+            <p className="inline-flex rounded-full bg-amber px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy">
+              Parts and garages
+            </p>
+            <h1 className="mt-4 max-w-xl font-display text-5xl leading-[0.95] tracking-wide text-navy sm:text-6xl">
+              Parts for every bike, scooter, car and EV in Nepal
+            </h1>
+            <p className="mt-4 max-w-lg text-base text-muted">
+              Choose your vehicle and see the parts listed for it. Cash on delivery, with partner
+              garages in Kathmandu, Pokhara, and Butwal.
+            </p>
+            <form
+              id="find-parts"
+              className="mt-6 rounded-2xl border border-line bg-bg p-4 shadow-sm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void navigate({ to: "/parts", search: { vehicle, q: undefined, cat: undefined } });
+              }}
             >
-              {vehicles.map((v) => (
-                <option key={v.slug} value={v.slug}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
-            <button
-              type="submit"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-copper px-6 text-sm font-medium text-bg"
-            >
-              Show parts <ArrowRight className="size-4" />
-            </button>
-          </form>
+              <div className="grid grid-cols-4 gap-1 rounded-xl bg-white p-1" role="tablist" aria-label="Vehicle type">
+                {TABS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === item.id}
+                    onClick={() => chooseTab(item.id)}
+                    className={`h-10 rounded-lg text-sm font-medium ${
+                      tab === item.id ? "bg-navy text-white" : "text-muted hover:text-navy"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <label className="sr-only" htmlFor="fit">
+                Choose your vehicle
+              </label>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <select
+                  id="fit"
+                  value={vehicle}
+                  onChange={(e) => setVehicle(e.target.value)}
+                  className="h-12 flex-1 rounded-full border border-line bg-white px-4 text-sm text-navy"
+                >
+                  {options.map((v) => (
+                    <option key={v.slug} value={v.slug}>
+                      {v.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-copper px-6 text-sm font-semibold text-white"
+                >
+                  Find parts <ArrowRight className="size-4" />
+                </button>
+              </div>
+            </form>
+          </div>
+          <div className="overflow-hidden rounded-3xl border border-line bg-bg shadow-sm">
+            <ServiceBay title="Bright Nepal Auto World service bay" />
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-px bg-line px-4 py-px sm:grid-cols-3">
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="font-display text-4xl tracking-wide">Shop by part</h2>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {CATEGORY_TILES.map((tile) => {
+            const Icon = tile.icon;
+            const inner = (
+              <>
+                <span className={`inline-flex size-11 items-center justify-center rounded-xl text-white ${tile.tone}`}>
+                  <Icon className="size-5" />
+                </span>
+                <span className="mt-3 block font-display text-2xl tracking-wide">{tile.label}</span>
+              </>
+            );
+            const className =
+              "rounded-2xl border border-line bg-surface p-4 shadow-sm hover:border-copper";
+            if (tile.to === "/category/$slug") {
+              return (
+                <Link key={tile.label} to="/category/$slug" params={{ slug: tile.slug }} className={className}>
+                  {inner}
+                </Link>
+              );
+            }
+            if (tile.to === "/parts/$slug") {
+              return (
+                <Link key={tile.label} to="/parts/$slug" params={{ slug: tile.slug }} className={className}>
+                  {inner}
+                </Link>
+              );
+            }
+            if (tile.to === "/vehicles/$slug") {
+              return (
+                <Link key={tile.label} to="/vehicles/$slug" params={{ slug: tile.slug }} className={className}>
+                  {inner}
+                </Link>
+              );
+            }
+            return (
+              <Link
+                key={tile.label}
+                to="/parts"
+                search={{ q: tile.search.q, vehicle: undefined, cat: undefined }}
+                className={className}
+              >
+                {inner}
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <h2 className="font-display text-3xl tracking-wide">Popular Nepal vehicle brands</h2>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {HOME_BRANDS.map((brand) => (
+              <Link
+                key={brand}
+                to="/parts"
+                search={{ q: brand, vehicle: undefined, cat: undefined }}
+                className="shrink-0 rounded-full border border-line bg-bg px-4 py-2 text-sm font-medium text-navy hover:border-copper"
+              >
+                {brand}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-12">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-4xl tracking-wide">Popular parts</h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Chains, brakes, filters, lights, and batteries with NPR prices, vehicle fitment, and stock.
+            </p>
+          </div>
+          <Link to="/parts" search={{}} className="text-sm font-medium text-copper">
+            All parts
+          </Link>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {featured.map((part) => (
+            <PartCard key={part.slug} part={part} />
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          {
-            icon: Search,
-            t: "Find by vehicle",
-            d: "Choose your model and see the parts listed for it, with the size written on the page.",
-          },
           {
             icon: ShieldCheck,
             t: "Cash on delivery",
-            d: "Pay when the part arrives. Valley delivery is NPR 150, and free from NPR 5,000.",
+            d: "Pay when the part arrives.",
+          },
+          {
+            icon: Search,
+            t: "Valley delivery",
+            d: "NPR 150 in Kathmandu Valley, free from NPR 5,000.",
+          },
+          {
+            icon: BatteryCharging,
+            t: "eSewa, Khalti, Fonepay",
+            d: "These methods appear at checkout when they are switched on.",
           },
           {
             icon: Wrench,
-            t: "Fitting",
-            d: "Book a garage in Kathmandu, Pokhara, or Butwal. Labour prices are listed. Parts are extra.",
+            t: "Listed labour prices",
+            d: "Garage labour prices are on each garage page. Parts are extra.",
           },
         ].map((item) => (
-          <div key={item.t} className="bg-bg px-2 py-8 sm:px-6">
+          <div key={item.t} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
             <item.icon className="size-5 text-copper" />
             <h2 className="mt-3 font-display text-2xl tracking-wide">{item.t}</h2>
             <p className="mt-2 text-sm text-muted">{item.d}</p>
           </div>
         ))}
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16">
-        <div className="flex items-end justify-between gap-4">
-          <h2 className="font-display text-4xl tracking-wide">Shop by part</h2>
-          <Link to="/parts" search={{}} className="text-sm text-copper">
-            All parts
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((c) => (
-            <Link
-              key={c.slug}
-              to="/category/$slug"
-              params={{ slug: c.slug }}
-              className="group overflow-hidden rounded-2xl border border-line bg-surface"
-            >
-              <img src={c.image} alt="" className="aspect-[4/3] w-full object-cover" />
-              <div className="p-4">
-                <h3 className="font-display text-2xl tracking-wide">{c.name}</h3>
-                <p className="mt-1 text-sm text-muted">{c.blurb}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4">
-        <h2 className="font-display text-4xl tracking-wide">Often ordered</h2>
-        <p className="mt-2 max-w-2xl text-sm text-muted">
-          Chains, brakes, filters, and batteries for Pulsar, Apache, Shine, Classic 350, Alto, Swift,
-          Scorpio, and Hilux.
-        </p>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((p) => (
-            <PartCard key={p.slug} part={p} />
-          ))}
-        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
@@ -174,7 +290,7 @@ function Home() {
               >
                 <span>
                   <span className="block text-xs uppercase tracking-[0.16em] text-muted">
-                    {v.kind}
+                    {v.ev ? "EV" : v.kind}
                   </span>
                   <span className="font-display text-2xl tracking-wide">{v.name}</span>
                 </span>
@@ -213,6 +329,15 @@ function Home() {
           ))}
         </dl>
       </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white p-3 lg:hidden">
+        <a
+          href="#find-parts"
+          className="flex h-12 items-center justify-center rounded-full bg-copper text-sm font-semibold text-white"
+        >
+          Find my parts
+        </a>
+      </div>
     </main>
   );
 }

@@ -73,7 +73,7 @@ function Contact() {
             <textarea required name="note" rows={5} className="rounded-xl border border-line bg-surface px-3 py-3" />
           </label>
           {error ? <p className="text-sm text-copper">{error}</p> : null}
-          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+          <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
             {busy ? "Sending…" : "Send"}
           </button>
         </form>

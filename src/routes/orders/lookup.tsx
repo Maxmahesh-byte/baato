@@ -54,7 +54,7 @@ function LookupPage() {
           <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-12 rounded-xl border border-line bg-surface px-3 outline-none focus:border-copper" />
         </label>
         {error ? <p className="text-sm text-copper">{error}</p> : null}
-        <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-bg disabled:opacity-60">
+        <button type="submit" disabled={busy} className="h-12 rounded-full bg-copper text-sm font-medium text-white disabled:opacity-60">
           {busy ? "Looking…" : "Show the order"}
         </button>
       </form>

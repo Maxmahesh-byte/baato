@@ -5,7 +5,7 @@ import { npr } from "@/lib/utils";
 
 export function PartCard({ part }: { part: Part }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <Link to="/parts/$slug" params={{ slug: part.slug }} className="block">
         <img
           src={part.image}
@@ -26,7 +26,9 @@ export function PartCard({ part }: { part: Part }) {
         <p className="text-xs text-muted">{part.vehicles.map(vehicleName).join(" · ")}</p>
         <div className="mt-auto flex items-end justify-between pt-3">
           <p className="text-lg tabular-nums">{npr(part.price)}</p>
-          <p className="text-xs text-muted">{part.stock > 0 ? `${part.stock} in stock` : "Enquire"}</p>
+          <p className={`rounded-full px-2 py-1 text-xs font-medium ${part.stock > 0 ? "bg-amber/30 text-navy" : "bg-bg text-muted"}`}>
+            {part.stock > 0 ? `${part.stock} in stock` : "Enquire"}
+          </p>
         </div>
       </div>
     </article>

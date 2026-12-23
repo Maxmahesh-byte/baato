@@ -475,3 +475,44 @@ export function vehicleIsIndexable(slug: string) {
 export function indexableVehicles() {
   return vehicles.filter((v) => vehicleIsIndexable(v.slug));
 }
+
+export type FinderTab = "bike" | "scooter" | "car" | "ev";
+
+export function isScooter(vehicle: Vehicle) {
+  if (vehicle.kind === "Scooter") return true;
+  return /scooter/i.test(vehicle.name) || /scooter/i.test(vehicle.intro);
+}
+
+/** Vehicles shown on the homepage finder tabs. EV models sit on the EV tab only. */
+export function finderVehicles(tab: FinderTab) {
+  return vehicles.filter((vehicle) => {
+    if (tab === "ev") return Boolean(vehicle.ev);
+    if (vehicle.ev) return false;
+    if (tab === "scooter") return isScooter(vehicle);
+    if (tab === "car") return vehicle.kind === "Car" || vehicle.kind === "Jeep";
+    return vehicle.kind === "Motorcycle" && !isScooter(vehicle);
+  });
+}
+
+export const HOME_BRANDS = [
+  "Bajaj",
+  "Honda",
+  "Yamaha",
+  "TVS",
+  "Hero",
+  "Suzuki",
+  "Hyundai",
+  "Tata",
+  "BYD",
+] as const;
+
+export const HOME_PART_SLUGS = [
+  "pulsar-150-chain-kit",
+  "pulsar-150-front-pads",
+  "alto-oil-filter",
+  "h4-led-pair",
+  "pulsar-150-battery",
+  "alto-battery",
+  "shine-brake-shoes",
+  "ns200-chain-kit",
+] as const;

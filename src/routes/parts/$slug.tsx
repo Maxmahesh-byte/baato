@@ -132,7 +132,7 @@ function Product() {
             <button
               type="button"
               disabled={part.stock <= 0 || inCart >= part.stock}
-              className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-bg disabled:opacity-60"
+              className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-white disabled:opacity-60"
               onClick={() => {
                 add(part.slug, 1, part.stock);
                 setAdded(true);

@@ -345,7 +345,7 @@ export function GarageEditor({ garages }: { garages: GarageRecord[] }) {
           <button
             type="submit"
             disabled={busy}
-            className="h-11 rounded-full bg-copper px-5 text-sm font-medium text-bg disabled:opacity-60"
+            className="h-11 rounded-full bg-copper px-5 text-sm font-medium text-white disabled:opacity-60"
           >
             {busy ? "Saving…" : "Save bay"}
           </button>
@@ -555,7 +555,7 @@ export function CatalogueImport() {
       <button
         type="submit"
         disabled={busy}
-        className="h-12 w-fit rounded-full bg-copper px-6 text-sm font-medium text-bg disabled:opacity-60"
+        className="h-12 w-fit rounded-full bg-copper px-6 text-sm font-medium text-white disabled:opacity-60"
       >
         {busy ? "Importing…" : "Update cage stock"}
       </button>

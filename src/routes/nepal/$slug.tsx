@@ -85,7 +85,7 @@ function TownPage() {
         <Link
           to="/parts"
           search={{}}
-          className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-bg"
+          className="inline-flex h-12 items-center rounded-full bg-copper px-6 text-sm font-medium text-white"
         >
           Order for {town.name}
         </Link>
