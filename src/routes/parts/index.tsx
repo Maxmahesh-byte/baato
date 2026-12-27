@@ -108,7 +108,7 @@ function Catalog() {
           Showing results for {hint}.
         </p>
       ) : null}
-      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0">
           {ready && savedVehicle ? (
             <p className="mb-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
@@ -120,11 +120,11 @@ function Catalog() {
               </Link>
             </p>
           ) : null}
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
             <Link
               to="/parts"
               search={{ q, vehicle: "all", cat }}
-              className={`rounded-full border px-3 py-2 text-sm ${!activeVehicle ? "border-copper text-copper" : "border-line text-muted"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${!activeVehicle ? "border-copper text-copper" : "border-line text-muted"}`}
             >
               All vehicles
             </Link>
@@ -139,11 +139,11 @@ function Catalog() {
               </Link>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto pb-1">
             <Link
               to="/parts"
               search={{ q, vehicle: activeVehicle, cat: undefined }}
-              className={`rounded-full border px-3 py-2 text-sm ${!cat ? "border-copper text-copper" : "border-line text-muted"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${!cat ? "border-copper text-copper" : "border-line text-muted"}`}
             >
               All systems
             </Link>
@@ -152,7 +152,7 @@ function Catalog() {
                 key={c.slug}
                 to="/parts"
                 search={{ q, vehicle: activeVehicle, cat: c.slug }}
-                className={`rounded-full border px-3 py-2 text-sm ${cat === c.slug ? "border-copper text-copper" : "border-line text-muted"}`}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${cat === c.slug ? "border-copper text-copper" : "border-line text-muted"}`}
               >
                 {c.name}
               </Link>
@@ -203,7 +203,9 @@ function Catalog() {
             </>
           )}
         </div>
-        <SavedVehicleForm compact />
+        <div className="lg:sticky lg:top-24">
+          <SavedVehicleForm compact />
+        </div>
       </div>
       <section className="mt-14">
         <h2 className="font-display text-3xl tracking-wide">Part prices in Nepal</h2>

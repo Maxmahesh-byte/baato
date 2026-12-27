@@ -58,4 +58,27 @@ describe("OEM and workshop search", () => {
     assert.equal(partMatchesQuery(altoOil, "alto oil"), true);
     assert.equal(partMatchesQuery(altoOil, "oil alto"), true);
   });
+
+  it("requires every vehicle and part word, including aliases", () => {
+    const altoPads = quotePartBySlug("suzuki-alto-front-pads-quote");
+    const pulsarPads = quotePartBySlug("bajaj-pulsar-150-front-pads-quote");
+    const altoOil = quotePartBySlug("suzuki-alto-oil-filter-quote");
+    const altoShock = quotePartBySlug("suzuki-alto-shock-quote");
+    assert.ok(altoPads && pulsarPads && altoOil && altoShock);
+    for (const query of ["brake pads alto", "alto brake pads", "alto disc pad", "disc pad alto"]) {
+      assert.equal(partMatchesQuery(altoPads, query), true, query);
+      assert.equal(partMatchesQuery(pulsarPads, query), false, query);
+      assert.equal(partMatchesQuery(altoOil, query), false, query);
+    }
+    assert.equal(partMatchesQuery(altoPads, "brake pads"), true);
+    assert.equal(partMatchesQuery(pulsarPads, "brake pads"), true);
+    assert.equal(partMatchesQuery(altoShock, "alto shocker"), true);
+    assert.equal(partMatchesQuery(altoShock, "shocker alto"), true);
+    assert.equal(partMatchesQuery(altoPads, "alto shocker"), false);
+    assert.equal(partMatchesQuery(altoPads, "क्लच प्लेट"), false);
+    const clutch = quotePartBySlug("bajaj-pulsar-150-clutch-quote");
+    assert.ok(clutch);
+    assert.equal(partMatchesQuery(clutch, "pulsar क्लच प्लेट"), true);
+    assert.equal(partMatchesQuery(clutch, "क्लच प्लेट pulsar"), true);
+  });
 });
