@@ -15,6 +15,7 @@ import {
   type PublicGarage,
 } from "@/lib/garages";
 import { whatsappHref } from "@/lib/checkout";
+import { seoRobots } from "@/lib/request-host";
 import { abs, SITE } from "@/lib/site";
 import { npr } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/garages/$slug")({
       meta: [
         { title: `${garage.name} — book a time` },
         { name: "description", content: garage.blurb },
-        { name: "robots", content: "index,follow" },
+        { name: "robots", content: seoRobots("index,follow") },
       ],
       links: [{ rel: "canonical", href: abs(`/garages/${garage.slug}`) }],
     };

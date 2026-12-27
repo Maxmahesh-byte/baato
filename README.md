@@ -15,13 +15,90 @@ The dev server listens on port 8080. Without `DATABASE_URL`, orders, garages, bo
 
 PGLite's `pglite.data`, `pglite.wasm`, and `initdb.wasm` are traced into the Vercel function and copied beside the module that opens them, so a normal build can boot the fallback. That fallback is still per-instance memory. Persistence needs `DATABASE_URL`.
 
+## Cloudflare Workers test deploy
+
+The Vercel build is unchanged (`npm run build`). A Workers build is a separate command and talks to Neon Postgres. It does not use PGLite.
+
+This path is meant for a free Cloudflare Workers + free Neon test. Do not point `nepalautoworld.com` at it until you have reviewed the test host.
+
+### 1. Create a free Neon database
+
+1. Create a Neon project on the free plan.
+2. Copy the **pooled** connection string (`-pooler` in the host, `sslmode=require`).
+3. Keep the direct (non-pooler) string for migrations if Neon shows both. Either string works with `pg`; the pooled string is the one the Worker should use.
+
+### 2. Apply migrations
+
+From a machine that can reach Neon (not from the Worker):
+
+```bash
+DATABASE_URL='postgresql://…-pooler…/neondb?sslmode=require' npm run db:migrate
+```
+
+The migrator records each file in `_migrations` and is safe to re-run. The Worker does not apply migrations on boot.
+
+### 3. Build the Worker
+
+Set `APP_ORIGIN` to the workers.dev URL you will get, or rebuild after the first deploy once you know it:
+
+```bash
+APP_ORIGIN='https://nepal-auto-world.<your-subdomain>.workers.dev' npm run build:cloudflare
+```
+
+`npm run build` still targets Vercel. `npm run build:cloudflare` writes `.output/server` for Wrangler and does not run migrations.
+
+### 4. Local Workers preview
+
+Copy the same names into `.dev.vars` (gitignored). `DATABASE_URL` can be local Postgres or Neon.
+
+```bash
+npm run preview:cloudflare
+```
+
+That serves the built Worker on the Wrangler local runtime.
+
+### 5. Secrets and vars on Cloudflare
+
+After you choose to deploy (this repo change does not deploy):
+
+```bash
+npx wrangler secret put DATABASE_URL --config .output/server/wrangler.json
+npx wrangler secret put ADMIN_SECRET --config .output/server/wrangler.json
+```
+
+Put non-secret values in the Worker settings or as Wrangler vars: `APP_ORIGIN`, seller fields, `WHATSAPP_E164`, and the payment environment names (`ESEWA_ENV`, `KHALTI_ENV`, `FONEPAY_ENV`). Put payment keys and `FONEPAY_WEBHOOK_SECRET` with `wrangler secret put`.
+
+Then, only when you are ready:
+
+```bash
+npx wrangler deploy --config .output/server/wrangler.json
+```
+
+### What the test host does
+
+- `*.workers.dev` responses send `X-Robots-Tag: noindex, nofollow`, `robots.txt` is `Disallow: /`, and the HTML robots meta stays `noindex,nofollow` after the page loads.
+- The production domain keeps the existing sitemap, robots rules, and `index,follow` meta.
+- `/admin`, `/cart`, `/orders`, and `/api` send `Cache-Control: private, no-store`.
+- Public GET pages send `Cache-Control: public, max-age=0, s-maxage=3600` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build.
+- Admin stock, CSV, and garage saves, plus checkout and garage bookings, purge that Worker cache so the next public request rebuilds the page. The Worker does not keep a separate in-memory HTML cache, because that copy can survive a purge on another isolate and put the old stock back into Workers Cache.
+- Invoice PDF code loads only when a bill is downloaded, so checkout does not pay that startup cost.
+- Neon reads use the Neon HTTP driver. Checkout reserves stock and writes the order in one `place_shop_order` call, so it does not open a Postgres session or wait on each statement. Apply `migrations/0006_place_order.sql` with `npm run db:migrate` before deploying a Worker that places orders. Other transactions, such as marking an online payment paid, still use a per-request Postgres session.
+- eSewa and Khalti return URLs use `APP_ORIGIN` when it is set, otherwise the request origin.
+
+### Free-plan limits to watch
+
+Workers Free allows 10 ms CPU per request, 50 subrequests, 100,000 requests/day, and a 64 MiB Worker. A cache hit does not run the Worker, so repeat visits should stay well under 10 ms CPU. A first visit still server-renders the page and can exceed 10 ms until that URL is cached. Neon free-plan compute can also suspend when idle; the first request after that is slower. Redeploy after this change so the Worker is built with `"cache": { "enabled": true }`.
+
 ## Before going live
 
 Set these in the host environment. Names and purpose are listed in `.env.example`.
 
 - `DATABASE_URL` — Postgres connection string
 - `APP_ORIGIN` — public `https` origin, no trailing slash (canonical URLs, sitemap, payment returns). Unset, the site uses `https://nepalautoworld.com`
-- `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_PAN`, `SELLER_PHONE` — printed on every bill. PAN is 9 digits
+- `STORE_MODE=live` on the production Worker. Leave it unset on the workers.dev test store.
+- `CONTACT_EMAIL` — public contact email. Leave blank until mail delivery exists.
+- `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_REGISTRATION`, `SELLER_PAN` — printed on every bill. PAN is 9 digits. Leave `SELLER_PHONE` blank.
+- Apply `migrations/0007_products.sql` before adding products from the desk.
 - `WHATSAPP_E164` — Nepal mobile for the fitment and order buttons
 - `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_ENV` (`uat` or `prod`)
 - `KHALTI_SECRET_KEY`, `KHALTI_ENV`

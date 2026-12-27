@@ -125,7 +125,7 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ contactEmail }: { contactEmail: string }) {
   return (
     <footer className="mt-20 bg-navy text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
@@ -138,9 +138,9 @@ export function SiteFooter() {
         </div>
         <div className="text-sm">
           <p className="text-xs uppercase tracking-[0.18em] text-white/55">Shop</p>
-          <p className="mt-3">{SITE.city}, Nepal</p>
-          <p className="mt-1">{SITE.phone}</p>
-          <p className="mt-1">{SITE.email}</p>
+          <p className="mt-3">{SITE.operator}</p>
+          <p className="mt-1">{SITE.address}</p>
+          {contactEmail ? <p className="mt-1">{contactEmail}</p> : null}
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <Link to="/about" className="hover:text-amber">

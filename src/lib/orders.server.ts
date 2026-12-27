@@ -2,6 +2,8 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import type { Sql } from "./db";
 import { getSql, withTransaction } from "./db";
+import { readRuntimeEnv } from "./runtime-env";
+import { purgePublicStoreCache } from "./store-cache-purge";
 import type { TaggedSql } from "./sql-tag";
 import {
   isInquiryStatus,
@@ -9,6 +11,7 @@ import {
   parseCheckoutInput,
   parseInquiry,
   quoteLines,
+  type DeliveryZone,
   type InquiryRecord,
   type InquiryStatus,
   type OrderLine,
@@ -16,12 +19,12 @@ import {
 } from "./checkout";
 import { allowSubmission } from "./spam";
 import { fulfillmentForOrderStatus, isFulfillment, type Fulfillment } from "./fulfillment";
-import { quoteAndReserve, StockError } from "./inventory";
+import { StockError } from "./inventory";
+import { checkoutPart } from "./products.server";
+import { isLiveStore } from "./store-mode";
 import { buildInvoiceView, type InvoiceView } from "./invoice-view";
-import { renderInvoicePdf } from "./invoice-pdf.server";
 import {
   formatFiscalInvoiceNumber,
-  formatOrderCode,
   nepalFiscalYear,
   paisaToDecimal,
 } from "./money";
@@ -140,7 +143,7 @@ function asRaw(value: unknown): RawPayment {
 }
 
 function requestOrigin(): string {
-  const configured = process.env.APP_ORIGIN?.trim();
+  const configured = readRuntimeEnv("APP_ORIGIN");
   if (configured) return configured.replace(/\/$/, "");
   try {
     const request = getRequest();
@@ -241,43 +244,125 @@ async function publicIfMatch(code: string, phone: string): Promise<PublicOrder |
   return toPublic(sql, order);
 }
 
-async function nextOrderCode(sql: Sql): Promise<string> {
-  const rows = await sql<{ last_number: number }>`
-    update order_counter set last_number = last_number + 1 where id = 1 returning last_number
-  `;
-  const sequence = asNumber(rows[0]?.last_number);
-  if (!sequence) throw new Error("Order counter is missing");
-  return formatOrderCode(sequence);
+function checkoutFailure(err: unknown): string | null {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  const match = message.match(
+    /(Your dispatch list is empty\.|A line in the dispatch list is invalid\.|Quantity for .+ is invalid\.|.+ is out of stock\.|Only \d+ of .+ are in stock\.|Order counter is missing)/,
+  );
+  return match?.[1] ?? null;
 }
 
-async function insertOrder(
-  sql: Sql,
-  input: {
-    id: string;
-    code: string;
-    status: PublicOrder["status"];
-    paymentMethod: PaymentMethod;
-    paymentStatus: PublicOrder["paymentStatus"];
-    name: string;
-    phone: string;
-    address: string;
-    zone: PublicOrder["zone"];
-    pan: string | null;
-    quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
-  },
-) {
-  await sql`
-    insert into orders (
-      id, code, status, fulfillment, payment_method, payment_status, customer_name, phone, address, zone, buyer_pan,
-      subtotal_paisa, shipping_paisa, taxable_paisa, vat_paisa, total_paisa, lines
-    ) values (
-      ${input.id}, ${input.code}, ${input.status}, ${fulfillmentForOrderStatus(input.status)},
-      ${input.paymentMethod}, ${input.paymentStatus},
-      ${input.name}, ${input.phone}, ${input.address}, ${input.zone}, ${input.pan},
-      ${input.quote.subtotalPaisa}, ${input.quote.shippingPaisa}, ${input.quote.taxablePaisa},
-      ${input.quote.vatPaisa}, ${input.quote.totalPaisa}, ${JSON.stringify(input.quote.lines)}::jsonb
-    )
-  `;
+async function reserveAndInsertOrder(input: {
+  id: string;
+  isCod: boolean;
+  method: PaymentMethod;
+  name: string;
+  phone: string;
+  address: string;
+  zone: DeliveryZone;
+  pan: string | null;
+  quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
+}): Promise<{ code: string; createdAt: string; invoiceNumber: string | null }> {
+  const needed = new Map<string, { qty: number; name: string; catalogStock: number }>();
+  for (const line of input.quote.lines) {
+    const sql = await getSql();
+    const part = await checkoutPart(sql, line.slug);
+    if (!part) throw new StockError("A part in your list is no longer stocked.");
+    const current = needed.get(line.slug);
+    needed.set(line.slug, {
+      qty: (current?.qty ?? 0) + line.qty,
+      name: line.name,
+      catalogStock: part.stock,
+    });
+  }
+  const slugs = [...needed.keys()];
+  const status = input.isCod ? "cod_confirmed" : "pending_payment";
+  const seller = sellerFromEnv();
+  const sql = await getSql();
+  try {
+    const rows = await sql<{ code: string; created_at: unknown; invoice_number: string | null }>`
+      select code, created_at, invoice_number
+      from place_shop_order(
+        ${input.id},
+        ${status},
+        ${fulfillmentForOrderStatus(status)},
+        ${input.method},
+        ${input.isCod ? "unpaid" : "pending"},
+        ${input.name},
+        ${input.phone},
+        ${input.address},
+        ${input.zone},
+        ${input.pan},
+        ${input.quote.subtotalPaisa},
+        ${input.quote.shippingPaisa},
+        ${input.quote.taxablePaisa},
+        ${input.quote.vatPaisa},
+        ${input.quote.totalPaisa},
+        ${JSON.stringify(input.quote.lines)}::jsonb,
+        ${slugs},
+        ${slugs.map((slug) => needed.get(slug)!.qty)},
+        ${slugs.map((slug) => needed.get(slug)!.catalogStock)},
+        ${slugs.map((slug) => needed.get(slug)!.name)},
+        ${input.isCod},
+        ${randomUUID()},
+        ${randomUUID()},
+        ${seller.legalName},
+        ${seller.address},
+        ${seller.pan},
+        ${nepalFiscalYear(new Date())}
+      )
+    `;
+    const row = rows[0];
+    if (!row?.code) throw new Error("The order was not saved.");
+    return {
+      code: row.code,
+      createdAt: asDate(row.created_at).toISOString(),
+      invoiceNumber: row.invoice_number,
+    };
+  } catch (err) {
+    const message = checkoutFailure(err);
+    if (message) throw new StockError(message);
+    throw err;
+  }
+}
+
+function placedPublicOrder(input: {
+  code: string;
+  createdAt: string;
+  invoiceNumber: string | null;
+  method: PaymentMethod;
+  name: string;
+  phone: string;
+  address: string;
+  zone: DeliveryZone;
+  pan: string | null;
+  quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
+}): PublicOrder {
+  return {
+    code: input.code,
+    fulfillment: fulfillmentForOrderStatus("cod_confirmed"),
+    status: "cod_confirmed",
+    paymentMethod: input.method,
+    paymentStatus: "unpaid",
+    customerName: input.name,
+    phone: input.phone,
+    address: input.address,
+    zone: input.zone,
+    buyerPan: input.pan,
+    subtotalPaisa: input.quote.subtotalPaisa,
+    shippingPaisa: input.quote.shippingPaisa,
+    taxablePaisa: input.quote.taxablePaisa,
+    vatPaisa: input.quote.vatPaisa,
+    totalPaisa: input.quote.totalPaisa,
+    lines: input.quote.lines,
+    createdAt: input.createdAt,
+    paidAt: null,
+    invoice: input.invoiceNumber ? { number: input.invoiceNumber, kind: "proforma" } : null,
+    fonepayQrSvg: null,
+    fonepaySocketUrl: null,
+    khaltiUrl: null,
+    esewa: null,
+  };
 }
 
 async function issueInvoice(sql: Sql, order: OrderRow, kind: "proforma" | "tax"): Promise<void> {
@@ -326,6 +411,9 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   const parsed = parseCheckoutInput(input);
   if (!parsed.ok) return parsed;
   const value = parsed.value;
+  if (isLiveStore() && value.method !== "cod") {
+    return { ok: false, error: "Cash on delivery is the payment method for this order." };
+  }
   if (!methodEnabled(value.method)) {
     return {
       ok: false,
@@ -334,51 +422,79 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   }
   const id = randomUUID();
   const isCod = value.method === "cod";
+  const sql = await getSql();
+  const priced = new Map<string, { sku: string; name: string; pricePaisa: number; fitment: string }>();
+  for (const line of value.lines) {
+    if (priced.has(line.slug)) continue;
+    const part = await checkoutPart(sql, line.slug);
+    if (!part) return { ok: false, error: "A part in your list is no longer stocked." };
+    priced.set(line.slug, part);
+  }
+  // Price from the server catalog or the stored product price. Live stock is
+  // checked and reserved inside place_shop_order, in the same transaction.
+  const quote = quoteLines(
+    value.lines,
+    (slug) => {
+      const part = priced.get(slug);
+      if (!part) return undefined;
+      return {
+        slug,
+        sku: part.sku,
+        name: part.name,
+        priceRupees: Math.round(part.pricePaisa / 100),
+        stock: 100000,
+        fitment: part.fitment,
+      };
+    },
+    value.zone,
+  );
+  if (!quote.ok) return quote;
+  if (value.method === "khalti" && quote.totalPaisa < KHALTI_MIN_PAISA) {
+    return { ok: false, error: "Khalti requires a total of at least NPR 10." };
+  }
+
   let code: string;
-  let quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
+  let createdAt: string;
+  let invoiceNumber: string | null;
   try {
-    const placed = await withTransaction(async (sql) => {
-      const reserved = await quoteAndReserve(sql, value.lines, value.zone);
-      if (value.method === "khalti" && reserved.totalPaisa < KHALTI_MIN_PAISA) {
-        throw new StockError("Khalti requires a total of at least NPR 10.");
-      }
-      const next = await nextOrderCode(sql);
-      await insertOrder(sql, {
-        id,
-        code: next,
-        status: isCod ? "cod_confirmed" : "pending_payment",
-        paymentMethod: value.method,
-        paymentStatus: isCod ? "unpaid" : "pending",
-        name: value.name,
-        phone: value.phone,
-        address: value.address,
-        zone: value.zone,
-        pan: value.pan,
-        quote: reserved,
-      });
-      if (isCod) {
-        const row = await sql<OrderRow>`select * from orders where id = ${id}`;
-        await sql`
-          insert into payments (id, order_id, provider, provider_ref, amount_paisa, status)
-          values (${randomUUID()}, ${id}, 'cod', ${next}, ${reserved.totalPaisa}, 'initiated')
-        `;
-        if (row[0]) await issueInvoice(sql, row[0], "proforma");
-      }
-      return { code: next, quote: reserved };
+    const placed = await reserveAndInsertOrder({
+      id,
+      isCod,
+      method: value.method,
+      name: value.name,
+      phone: value.phone,
+      address: value.address,
+      zone: value.zone,
+      pan: value.pan,
+      quote,
     });
     code = placed.code;
-    quote = placed.quote;
+    createdAt = placed.createdAt;
+    invoiceNumber = placed.invoiceNumber;
   } catch (err) {
     if (err instanceof StockError) return { ok: false, error: err.message };
     throw err;
   }
 
   rememberCustomer(value.phone, code);
+  await purgePublicStoreCache();
 
   if (value.method === "cod") {
-    const order = await publicIfMatch(code, value.phone);
-    if (!order) return { ok: false, error: "The order was saved but could not be read back." };
-    return { ok: true, order };
+    return {
+      ok: true,
+      order: placedPublicOrder({
+        code,
+        createdAt,
+        invoiceNumber,
+        method: value.method,
+        name: value.name,
+        phone: value.phone,
+        address: value.address,
+        zone: value.zone,
+        pan: value.pan,
+        quote,
+      }),
+    };
   }
 
   try {
@@ -732,6 +848,7 @@ async function renderStoredInvoice(
     sellerAddress: invoice.seller_address,
     sellerPan: invoice.seller_pan,
     sellerPhone: seller.phone,
+    sellerRegistration: seller.registration,
     buyerName: invoice.buyer_name,
     buyerPhone: invoice.buyer_phone,
     buyerAddress: invoice.buyer_address,
@@ -746,6 +863,7 @@ async function renderStoredInvoice(
     paymentMethod: order.payment_method,
     paymentStatus: invoice.kind === "tax" ? "paid" : "unpaid — cash on delivery",
   });
+  const { renderInvoicePdf } = await import("./invoice-pdf.server");
   const bytes = await renderInvoicePdf(view);
   return {
     ok: true,

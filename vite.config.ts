@@ -142,53 +142,84 @@ function authPopupPlugin(): Plugin {
   };
 }
 
+function cloudflareBuild(): boolean {
+  return process.env.CLOUDFLARE_BUILD === "1" || process.env.NITRO_PRESET === "cloudflare_module";
+}
+
 // `0.0.0.0:8080` is the live-preview contract — don't change host/port.
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
-export default defineConfig(({ command, isPreview }) => ({
-  server: {
-    host: "0.0.0.0",
-    port: 8080,
-    strictPort: true,
-  },
-  preview: {
-    host: "127.0.0.1",
-    port: 8081,
-    strictPort: true,
-  },
-  resolve: { tsconfigPaths: true },
-  // Keep PGLite's import.meta.url pointed at the real package so
-  // ./pglite.data, ./pglite.wasm, and ./initdb.wasm resolve. Nitro then traces
-  // the whole package into the Vercel function. scripts/copy-pglite-assets.mjs
-  // copies those files next to any chunk that still references them.
-  ssr: {
-    external: ["@electric-sql/pglite"],
-  },
-  plugins: [
-    pgliteBootstrapPlugin(),
-    // Before tanstackStart so /auth/popup never falls through to the SPA.
-    authPopupPlugin(),
-    // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.
-    appEnvPlugin(),
-    // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
-    grokPwaPlugin(),
-    tailwindcss(),
-    tanstackStart(),
-    ...(command === "build" || isPreview
-      ? [
-          nitro({
-            preset: "vercel",
-            // Auto-registers server/middleware/* (the PWA install page +
-            // manifest + head-tag middleware). Nitro v3 defaults serverDir to
-            // false, so removing this silently unwires /?install=1 on deploys.
-            serverDir: "./server",
-            // `pkg*` traces the whole package, including wasm and pglite.data.
-            // Bundling PGLite instead leaves `new URL("./pglite.data")` looking
-            // in `/var/task/_libs`, where those files are not emitted.
-            traceDeps: ["@electric-sql/pglite*"],
-          }),
-        ]
-      : []),
-    viteReact(),
-  ],
-}));
+export default defineConfig(({ command, isPreview }) => {
+  const forCloudflare = cloudflareBuild();
+  return {
+    server: {
+      host: "0.0.0.0",
+      port: 8080,
+      strictPort: true,
+    },
+    preview: {
+      host: "127.0.0.1",
+      port: 8081,
+      strictPort: true,
+    },
+    resolve: {
+      tsconfigPaths: true,
+      alias: forCloudflare
+        ? { "@electric-sql/pglite": new URL("./src/lib/pglite-unavailable.ts", import.meta.url).pathname }
+        : undefined,
+    },
+    // Keep PGLite's import.meta.url pointed at the real package so
+    // ./pglite.data, ./pglite.wasm, and ./initdb.wasm resolve. Nitro then traces
+    // the whole package into the Vercel function. scripts/copy-pglite-assets.mjs
+    // copies those files next to any chunk that still references them.
+    // Cloudflare Workers cannot load that WASM package, so the CF build aliases
+    // it to a stub and talks to Neon Postgres instead.
+    ssr: forCloudflare
+      ? {}
+      : {
+          external: ["@electric-sql/pglite"],
+        },
+    plugins: [
+      pgliteBootstrapPlugin(),
+      // Before tanstackStart so /auth/popup never falls through to the SPA.
+      authPopupPlugin(),
+      // Dev-only /__app-env, read by scripts/check-auth-invariant.mjs.
+      appEnvPlugin(),
+      // PWA head + ?install=1 tutorial page; runs before Start/Nitro.
+      grokPwaPlugin(),
+      tailwindcss(),
+      tanstackStart(),
+      ...(command === "build" || isPreview
+        ? [
+            nitro(
+              forCloudflare
+                ? {
+                    preset: "cloudflare_module",
+                    compatibilityDate: "2026-12-25",
+                    serverDir: "./server",
+                    cloudflare: {
+                      deployConfig: true,
+                      nodeCompat: true,
+                      wrangler: {
+                        cache: { enabled: true },
+                      },
+                    },
+                  }
+                : {
+                    preset: "vercel",
+                    // Auto-registers server/middleware/* (the PWA install page +
+                    // manifest + head-tag middleware). Nitro v3 defaults serverDir to
+                    // false, so removing this silently unwires /?install=1 on deploys.
+                    serverDir: "./server",
+                    // `pkg*` traces the whole package, including wasm and pglite.data.
+                    // Bundling PGLite instead leaves `new URL("./pglite.data")` looking
+                    // in `/var/task/_libs`, where those files are not emitted.
+                    traceDeps: ["@electric-sql/pglite*"],
+                  },
+            ),
+          ]
+        : []),
+      viteReact(),
+    ],
+  };
+});

@@ -9,7 +9,7 @@ const faqs = [
   },
   {
     q: "When will my order arrive?",
-    a: "We confirm the delivery time by phone when you order.",
+    a: "We confirm the delivery time when you order.",
   },
   {
     q: "Road Spec versus Workshop Spec?",
@@ -21,15 +21,15 @@ const faqs = [
   },
   {
     q: "Do you take cash on delivery?",
-    a: "Yes. Cash on delivery is the default inside Kathmandu Valley and is available outside the Valley too. Delivery is NPR 150 in the Valley (free from NPR 5,000) and NPR 350 outside (free from NPR 15,000). eSewa, Khalti, and Fonepay QR appear at checkout when those methods are switched on. COD gets a proforma bill immediately. A tax invoice number is issued when payment is confirmed.",
+    a: "Yes. Cash on delivery is available in Kathmandu Valley and outside the Valley. Delivery is NPR 150 in the Valley (free from NPR 5,000) and NPR 350 outside (free from NPR 15,000). A proforma bill is ready when the order is placed.",
   },
   {
     q: "Can a garage open an account?",
-    a: "You can order from the site without an account. A workshop that wants a regular order or a monthly bill can call after a couple of orders, once we know which parts you use.",
+    a: "You can order from the site without an account. A workshop that wants a regular order can write after a couple of orders, once we know which parts you use.",
   },
   {
     q: "Where does stock come from?",
-    a: "India first, for speed and known compounds, and China for volume lines we have already tested on Nepali roads. Every inbound lot is checked for thread, pitch, or pad shape before it is marked in stock.",
+    a: "Parts come from suppliers as their price lists arrive. A part is listed only after we can name the model and the size.",
   },
   {
     q: "Do you sell body panels and accessories?",

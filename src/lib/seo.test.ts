@@ -95,6 +95,13 @@ describe("sitemap and robots", () => {
     assert.match(robots, /Disallow: \/api/);
     assert.match(robots, new RegExp(`Sitemap: ${SITE_ORIGIN_FALLBACK.replaceAll(".", "\\.")}/sitemap\\.xml`));
   });
+
+  it("keeps the production robots file pointing at nepalautoworld.com", () => {
+    const robots = robotsTxt(SITE_ORIGIN_FALLBACK);
+    assert.match(robots, /Allow: \//);
+    assert.match(robots, /Sitemap: https:\/\/nepalautoworld.com\/sitemap.xml/);
+    assert.equal(/^Disallow: \/$/m.test(robots), false);
+  });
 });
 
 function partsForEveryVehicle(): boolean {

@@ -1,6 +1,7 @@
+import { readRuntimeEnv } from "./runtime-env";
+
 export function env(key: string): string | undefined {
-  const v = process.env[key]?.trim();
-  return v || undefined;
+  return readRuntimeEnv(key);
 }
 
 /**

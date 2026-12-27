@@ -1,11 +1,17 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { readRuntimeEnv } from "./runtime-env.ts";
 
 export const ADMIN_COOKIE = "baato_admin";
 const VERSION = 1;
 export const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 
 export function readAdminSecret(env: NodeJS.ProcessEnv = process.env): string | null {
-  const secret = env.ADMIN_SECRET?.trim() || env.ADMIN_PASSWORD?.trim() || "";
+  const secret =
+    env.ADMIN_SECRET?.trim() ||
+    env.ADMIN_PASSWORD?.trim() ||
+    readRuntimeEnv("ADMIN_SECRET") ||
+    readRuntimeEnv("ADMIN_PASSWORD") ||
+    "";
   return secret.length > 0 ? secret : null;
 }
 

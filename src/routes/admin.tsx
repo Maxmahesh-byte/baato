@@ -22,6 +22,7 @@ function AdminPage() {
     <AdminDesk
       orders={data.orders}
       inventory={data.inventory}
+      products={data.products}
       garages={data.garages}
       bookings={data.bookings}
       applications={data.applications}

@@ -2,7 +2,17 @@ import { parts, type Part } from "./catalog.ts";
 import { upsertInventory } from "./inventory.ts";
 import type { TaggedSql } from "./sql-tag.ts";
 
-export type CatalogueRow = { sku: string; stock: number; available: boolean };
+export type CatalogueRow = {
+  sku: string;
+  stock: number;
+  available: boolean;
+  name?: string;
+  category?: string;
+  vehicles?: string;
+  description?: string;
+  costRupees?: number;
+  priceRupees?: number;
+};
 
 const bySku = new Map(parts.map((part) => [part.sku.toLowerCase(), part]));
 
@@ -58,7 +68,8 @@ export function parseCatalogueCsv(
       error: "Missing column: stock. Prices are not imported — checkout uses the catalog price.",
     };
   }
-  const ignoredPrice = index("price_npr") >= 0 || index("price") >= 0;
+  const creating = index("category") >= 0 && (index("vehicles") >= 0 || index("vehicle") >= 0);
+  const ignoredPrice = !creating && (index("price_npr") >= 0 || index("price") >= 0);
   const rows: CatalogueRow[] = [];
   const seen = new Set<string>();
   const errors: string[] = [];
@@ -85,7 +96,35 @@ export function parseCatalogueCsv(
     const available = availableRaw
       ? availableRaw === "true" || availableRaw === "1" || availableRaw === "yes"
       : stock > 0;
-    rows.push({ sku, stock, available });
+    if (!creating) {
+      rows.push({ sku, stock, available });
+      return;
+    }
+    const name = get("name");
+    const category = get("category");
+    const vehicles = get("vehicles") || get("vehicle");
+    const description = get("description");
+    const costRaw = get("cost_npr") || get("cost");
+    const priceRaw = get("price_npr") || get("price");
+    if (!name || !category || !vehicles) {
+      errors.push(`Line ${line}: name, category, and vehicles are required for a new product.`);
+      return;
+    }
+    if (!costRaw && !priceRaw) {
+      errors.push(`Line ${line}: enter cost_npr or price_npr.`);
+      return;
+    }
+    rows.push({
+      sku,
+      stock,
+      available,
+      name,
+      category,
+      vehicles,
+      description,
+      costRupees: costRaw ? Number(costRaw) : undefined,
+      priceRupees: priceRaw ? Number(priceRaw) : undefined,
+    });
   });
   if (errors.length) return { ok: false, error: errors.slice(0, 8).join(" ") };
   if (!rows.length) return { ok: false, error: "No parts to import." };
@@ -99,6 +138,27 @@ export async function applyCatalogueRows(
   const updated: string[] = [];
   const skipped: string[] = [];
   for (const row of rows) {
+    if (row.name && row.category && row.vehicles) {
+      const { parseProductInput, saveProduct } = await import("./products.server.ts");
+      const parsed = parseProductInput({
+        name: row.name,
+        sku: row.sku,
+        category: row.category,
+        vehicles: row.vehicles,
+        description: row.description ?? row.name,
+        stock: row.stock,
+        available: row.available,
+        costRupees: row.costRupees,
+        priceRupees: row.priceRupees,
+      });
+      if (!parsed.ok) {
+        skipped.push(row.sku);
+        continue;
+      }
+      await saveProduct(sql, parsed.value);
+      updated.push(row.sku);
+      continue;
+    }
     const part = partBySku(row.sku);
     if (!part) {
       skipped.push(row.sku);

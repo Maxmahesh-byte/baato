@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { JsonLd } from "@/components/json-ld";
 import { listGarageIndex } from "@/lib/garage.functions";
 import { townBySlug, usePlace } from "@/lib/nepal";
+import { seoRobots } from "@/lib/request-host";
 import { abs, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/nepal/$slug")({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/nepal/$slug")({
           name: "description",
           content: `Parts for ${town.name}. We confirm the delivery time by phone when you order.`,
         },
-        { name: "robots", content: "index,follow" },
+        { name: "robots", content: seoRobots("index,follow") },
       ],
       links: [{ rel: "canonical", href: abs(`/nepal/${town.slug}`) }],
     };

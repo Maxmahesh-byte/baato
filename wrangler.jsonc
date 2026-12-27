@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "nepal-auto-world",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "cache": {
+    "enabled": true
+  },
+  "assets": {
+    // robots.txt and sitemap.xml live in public/, but a workers.dev test host
+    // must answer them from the Worker so crawlers are not invited in.
+    "run_worker_first": ["/robots.txt", "/sitemap.xml"]
+  }
+}

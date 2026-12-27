@@ -10,7 +10,7 @@ import { partTypes } from "./part-types.ts";
 import { SITE } from "./site.ts";
 
 /** Phrases the shop must not show to customers. */
-const FORBIDDEN = [/same day/i, /same-day/i, /2pm/i, /next day/i, /replaced/i];
+const FORBIDDEN = [/same day/i, /same-day/i, /2pm/i, /next day/i, /replaced/i, /5900000/, /desk@nepalautoworld\.com/];
 
 const COPY_FILES = [
   "src/lib/catalog.ts",

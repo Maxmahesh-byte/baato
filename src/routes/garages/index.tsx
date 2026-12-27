@@ -4,6 +4,7 @@ import { BayPhoto } from "@/components/bay-photo";
 import { listGarageIndex } from "@/lib/garage.functions";
 import { garagePhoto, HERO_BAY } from "@/lib/garage-photos";
 import { brandSteps, formatNepalPhone, telHref } from "@/lib/garages";
+import { seoRobots } from "@/lib/request-host";
 import { abs, SITE } from "@/lib/site";
 import { npr } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/garages/")({
         content:
           "Book a Nepal Auto World Garage in Kathmandu, Pokhara, or Butwal. Labour prices are listed. Parts are charged separately.",
       },
-      { name: "robots", content: "index,follow" },
+      { name: "robots", content: seoRobots("index,follow") },
     ],
     links: [{ rel: "canonical", href: abs("/garages") }],
   }),

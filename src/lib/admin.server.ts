@@ -9,6 +9,8 @@ import {
 } from "./admin-session";
 import { applyFulfillmentUpdate, listAdminOrders, type AdminOrder } from "./admin-store";
 import { getSql, withTransaction } from "./db";
+import { readRuntimeEnv } from "./runtime-env";
+import { purgePublicStoreCache } from "./store-cache-purge";
 import { isFulfillment } from "./fulfillment";
 import {
   inventoryLines,
@@ -18,6 +20,7 @@ import {
   type InventoryLine,
 } from "./inventory";
 import { applyCatalogueRows, parseCatalogueCsv } from "./catalogue-import";
+import { listAdminProducts, parseProductInput, saveProduct, type AdminProduct } from "./products.server";
 import {
   deleteGarageRecord,
   listApplications,
@@ -33,7 +36,7 @@ import { isInquiryStatus, type InquiryRecord } from "./checkout";
 import { listInquiries, setInquiryStatus, invoicePdfForCode, settleCodPayment } from "./orders.server";
 
 function secureCookie(): boolean {
-  const configured = process.env.APP_ORIGIN?.trim();
+  const configured = readRuntimeEnv("APP_ORIGIN");
   if (configured) return configured.startsWith("https://");
   try {
     const request = getRequest();
@@ -59,6 +62,7 @@ export type AdminPage =
       authed: true;
       orders: AdminOrder[];
       inventory: InventoryLine[];
+      products: AdminProduct[];
       garages: GarageRecord[];
       bookings: BookingRecord[];
       applications: ApplicationRecord[];
@@ -111,6 +115,7 @@ export async function loadAdminPage(cookie?: string | null): Promise<AdminPage> 
     authed: true,
     orders,
     inventory: inventoryLines(map),
+    products: await listAdminProducts(sql),
     garages,
     bookings,
     applications,
@@ -151,6 +156,7 @@ export async function updateStock(input: unknown, cookie?: string | null) {
   if (!parsed.ok) return parsed;
   const sql = await getSql();
   await upsertInventory(sql, parsed.slug, parsed.stock, parsed.available);
+  await purgePublicStoreCache();
   return { ok: true as const };
 }
 
@@ -164,14 +170,18 @@ export async function saveGarageAdmin(input: unknown, cookie?: string | null) {
   const denied = gate(cookie);
   if (denied) return denied;
   const sql = await getSql();
-  return saveGarageRecord(sql, input);
+  const saved = await saveGarageRecord(sql, input);
+  if (saved.ok) await purgePublicStoreCache();
+  return saved;
 }
 
 export async function deleteGarageAdmin(slug: string, cookie?: string | null) {
   const denied = gate(cookie);
   if (denied) return denied;
   const sql = await getSql();
-  return deleteGarageRecord(sql, typeof slug === "string" ? slug : "");
+  const deleted = await deleteGarageRecord(sql, typeof slug === "string" ? slug : "");
+  await purgePublicStoreCache();
+  return deleted;
 }
 
 export async function setBookingStatusAdmin(
@@ -212,6 +222,17 @@ export async function setInquiryStatusAdmin(
   return setInquiryStatus(sql, id, status);
 }
 
+export async function saveProductAdmin(input: unknown, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const parsed = parseProductInput(input);
+  if (!parsed.ok) return parsed;
+  const sql = await getSql();
+  const product = await saveProduct(sql, parsed.value);
+  await purgePublicStoreCache();
+  return { ok: true as const, product };
+}
+
 export async function importCatalogueAdmin(csv: string, cookie?: string | null) {
   const denied = gate(cookie);
   if (denied) return denied;
@@ -219,6 +240,7 @@ export async function importCatalogueAdmin(csv: string, cookie?: string | null) 
   if (!parsed.ok) return parsed;
   const sql = await getSql();
   const applied = await applyCatalogueRows(sql, parsed.rows);
+  await purgePublicStoreCache();
   return {
     ok: true as const,
     updated: applied.updated.length,

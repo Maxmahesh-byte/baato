@@ -75,6 +75,13 @@ export const adminSetInquiryStatus = createServerFn({ method: "POST" })
     return setInquiryStatusAdmin(data?.id ?? "", data?.status ?? "");
   });
 
+export const adminSaveProduct = createServerFn({ method: "POST" })
+  .validator((data: unknown) => data)
+  .handler(async ({ data }) => {
+    const { saveProductAdmin } = await import("./admin.server");
+    return saveProductAdmin(data);
+  });
+
 export const adminImportCatalogue = createServerFn({ method: "POST" })
   .validator((data: { csv: string }) => data)
   .handler(async ({ data }) => {

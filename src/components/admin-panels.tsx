@@ -499,8 +499,8 @@ export function InquiryList({ inquiries }: { inquiries: InquiryRecord[] }) {
   );
 }
 
-const IMPORT_TEMPLATE = `sku,stock,price_npr
-BT-CH-150-428,40,1
+const IMPORT_TEMPLATE = `name,sku,category,vehicles,description,stock,cost_npr
+Pulsar 150 chain kit,NAW-CH-150,chains,bajaj-pulsar-150,Chain and both sprockets for the Pulsar 150.,12,2000
 `;
 
 export function CatalogueImport() {
@@ -521,16 +521,16 @@ export function CatalogueImport() {
     }
     const skipped = result.skipped.length ? ` Skipped unknown SKUs: ${result.skipped.join(", ")}.` : "";
     const prices = result.ignoredPrice ? " Price columns were ignored." : "";
-    setMessage(`Updated stock for ${result.updated} SKUs.${skipped}${prices} Checkout still prices from the catalog.`);
+    setMessage(`Saved ${result.updated} products.${skipped}${prices}`);
     await router.invalidate();
   }
 
   return (
     <form onSubmit={(event) => void submit(event)} className="mt-4 grid gap-3">
       <p className="max-w-2xl text-sm text-muted">
-        Columns: sku and stock. Optional available (true or false). A price_npr column is ignored —
-        shelf prices stay on the catalog, and checkout reads them on the server. Unknown SKUs are
-        skipped. This does not delete parts.
+        New products need name, sku, category, vehicles, description, stock, and cost_npr or
+        price_npr. The selling price is the supplier cost plus 20 percent. A file with only sku and
+        stock still updates the cage. Supplier cost stays on the desk.
       </p>
       <textarea
         value={csv}

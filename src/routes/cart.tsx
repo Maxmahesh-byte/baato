@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { capQty } from "@/lib/checkout";
-import { partBySlug } from "@/lib/catalog";
+import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { useCart } from "@/lib/cart";
 import { sellableStock, withSellableStock } from "@/lib/inventory";
 import { formatNprFromPaisa } from "@/lib/money";
@@ -10,7 +10,11 @@ import { getPublicStock, getShopConfig } from "@/lib/orders.functions";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/cart")({
-  loader: async () => ({ config: await getShopConfig(), stock: await getPublicStock() }),
+  loader: async () => ({
+    config: await getShopConfig(),
+    stock: await getPublicStock(),
+    parts: await getStorefrontCatalog(),
+  }),
   head: () => ({
     meta: [
       { title: "Your order — Nepal Auto World" },
@@ -26,7 +30,8 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { config, stock } = Route.useLoaderData();
+  const { config, stock, parts } = Route.useLoaderData();
+  const partBySlug = (slug: string) => parts.find((part) => part.slug === slug);
   const lines = useCart((s) => s.lines);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);

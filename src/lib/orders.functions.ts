@@ -52,6 +52,11 @@ export const loadOrderPageFn = createServerFn({ method: "POST" })
     return loadOrderPage(data.code);
   });
 
+export const getPublicContact = createServerFn({ method: "GET" }).handler(async () => {
+  const { contactEmail } = await import("./site");
+  return { contactEmail: contactEmail() };
+});
+
 export const getShopConfig = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublicShopConfig> => {
     const { getPublicShopConfig } = await import("./shop.server");

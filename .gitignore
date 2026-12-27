@@ -7,3 +7,10 @@ artifacts/
 !.env.example
 *.log
 .grok/
+.dev.vars
+.wrangler/
+.output/
+.cf-seo-stash/
+
+
+

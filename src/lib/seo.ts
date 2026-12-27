@@ -2,7 +2,7 @@ import { categories, indexableVehicles, parts, type Part } from "./catalog.ts";
 import { seededGarageSlugs } from "./garages.ts";
 import { towns } from "./nepal.ts";
 import { indexablePartTypes, type PartType } from "./part-types.ts";
-import { abs, siteOrigin, SITE } from "./site.ts";
+import { abs, contactEmail, siteOrigin, SITE } from "./site.ts";
 
 export type Crumb = { name: string; path: string };
 
@@ -18,19 +18,19 @@ export function breadcrumbNode(crumbs: Crumb[]) {
   };
 }
 
-export function organizationNode() {
+export function organizationNode(email = contactEmail()) {
   return {
     "@type": ["Organization", "AutoPartsStore"],
     name: SITE.legal,
     url: SITE.url,
     description: SITE.description,
-    telephone: SITE.phone,
-    email: SITE.email,
+    email: email || undefined,
     currenciesAccepted: "NPR",
-    paymentAccepted: "Cash, eSewa, Khalti, Fonepay",
+    paymentAccepted: "Cash on delivery",
     areaServed: { "@type": "Country", name: "Nepal" },
     address: {
       "@type": "PostalAddress",
+      streetAddress: "Ward 7, Pannahiti Marg",
       addressLocality: SITE.city,
       addressCountry: SITE.country,
     },
@@ -105,11 +105,11 @@ export function partTypeJsonLd(type: PartType, items: Part[]) {
   };
 }
 
-export function homeJsonLd(faqs: { q: string; a: string }[]) {
+export function homeJsonLd(faqs: { q: string; a: string }[], email?: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
+      organizationNode(email),
       {
         "@type": "WebSite",
         name: SITE.name,

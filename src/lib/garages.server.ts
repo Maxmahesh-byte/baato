@@ -14,6 +14,7 @@ import {
   type PublicGarage,
 } from "./garages.ts";
 import { allowSubmission, honeypotTripped } from "./spam.ts";
+import { isLiveStore } from "./store-mode.ts";
 import type { TaggedSql } from "./sql-tag.ts";
 
 const TOO_MANY = "Too many requests from this network. Try again in a little while.";
@@ -95,6 +96,7 @@ export async function listActiveGarageSummaries(sql: TaggedSql): Promise<GarageS
     select slug, name, town, address, hours, blurb, phone, services
     from garages
     where active = true
+      and (${!isLiveStore()} or placeholder = false)
     order by town, name
   `;
   return rows.map((row) => {
@@ -115,7 +117,9 @@ export async function listActiveGarageSummaries(sql: TaggedSql): Promise<GarageS
 
 export async function publicGarage(sql: TaggedSql, slug: string): Promise<PublicGarage | null> {
   const rows = await sql<Record<string, unknown>>`
-    select * from garages where slug = ${slug} and active = true
+    select * from garages
+    where slug = ${slug} and active = true
+      and (${!isLiveStore()} or placeholder = false)
   `;
   const garage = rows[0] ? mapGarage(rows[0]) : null;
   if (!garage) return null;
@@ -217,6 +221,7 @@ export async function saveBookingRecord(
   `;
   const garage = found[0] ? mapGarage(found[0]) : null;
   if (!garage) return { ok: false, error: "That bay is not open." };
+  if (isLiveStore() && garage.placeholder) return { ok: false, error: "That bay is not open." };
   const service = garage.services.find((item) => item.id === value.serviceId);
   if (!service) return { ok: false, error: "That labour line is not on this bay's card." };
   const whenLabel = bookingWhenLabel(value);
@@ -243,6 +248,8 @@ export async function saveBookingRecord(
     }
     throw err;
   }
+  const { purgePublicStoreCache } = await import("./store-cache-purge");
+  await purgePublicStoreCache();
   return { ok: true, id, whenLabel, garageName: garage.name };
 }
 

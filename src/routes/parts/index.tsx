@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { categories, parts, vehicleName, vehicles } from "@/lib/catalog";
+import { categories, vehicleName, vehicles } from "@/lib/catalog";
+import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { catalogHeading, partHaystack } from "@/lib/checkout";
 import { withSellableStock } from "@/lib/inventory";
 import { getPublicStock } from "@/lib/orders.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
+import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 type PartSearch = { q?: string; vehicle?: string; cat?: string };
@@ -17,7 +19,7 @@ export const Route = createFileRoute("/parts/")({
     vehicle: typeof search.vehicle === "string" && search.vehicle ? search.vehicle : undefined,
     cat: typeof search.cat === "string" && search.cat ? search.cat : undefined,
   }),
-  loader: async () => ({ stock: await getPublicStock() }),
+  loader: async () => ({ stock: await getPublicStock(), parts: await getStorefrontCatalog() }),
   head: () => ({
     meta: [
       { title: "Vehicle parts catalog — Nepal Auto World" },
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/parts/")({
         content:
           "Motorcycle and car parts in Nepal: chains, brakes, filters, and batteries, listed by model, with prices in NPR.",
       },
-      { name: "robots", content: "index,follow" },
+      { name: "robots", content: seoRobots("index,follow") },
     ],
     links: [{ rel: "canonical", href: abs("/parts") }],
   }),
@@ -35,7 +37,7 @@ export const Route = createFileRoute("/parts/")({
 
 function Catalog() {
   const { q, vehicle, cat } = Route.useSearch();
-  const { stock } = Route.useLoaderData();
+  const { stock, parts } = Route.useLoaderData();
   const query = (q ?? "").trim().toLowerCase();
   const categoryName = cat ? categories.find((c) => c.slug === cat)?.name : undefined;
   const priced = parts.map((part) => withSellableStock(part, stock[part.slug]));

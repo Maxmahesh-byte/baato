@@ -1,14 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { partBySlug, parts, vehicleName } from "@/lib/catalog";
+import { vehicleName } from "@/lib/catalog";
+import { getStorefrontCatalog, getStorefrontPart } from "@/lib/storefront.functions";
 import { fitmentMessage, whatsappHref } from "@/lib/checkout";
 import { useCart } from "@/lib/cart";
-import { withSellableStock } from "@/lib/inventory";
-import { getPublicStock, getShopConfig } from "@/lib/orders.functions";
+import { getShopConfig } from "@/lib/orders.functions";
 import { productPageJsonLd } from "@/lib/seo";
 import { PartTypePage } from "@/components/part-type-page";
-import { partsOfType, partTypeBySlug, priceRange } from "@/lib/part-types";
+import { partTypeBySlug, priceRange } from "@/lib/part-types";
+import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 import { npr } from "@/lib/utils";
 import { useState } from "react";
@@ -17,18 +18,18 @@ export const Route = createFileRoute("/parts/$slug")({
   loader: async ({ params }) => {
     const type = partTypeBySlug(params.slug);
     if (type) {
-      const [config, stock] = await Promise.all([getShopConfig(), getPublicStock()]);
-      const items = partsOfType(type).map((p) => withSellableStock(p, stock[p.slug]));
+      const [config, catalog] = await Promise.all([getShopConfig(), getStorefrontCatalog()]);
+      const items = catalog.filter(type.match);
       return { view: "type" as const, typeSlug: type.slug, items, config, part: undefined };
     }
-    const found = partBySlug(params.slug);
+    const found = await getStorefrontPart({ data: params.slug });
     if (!found) throw notFound();
-    const [config, stock] = await Promise.all([getShopConfig(), getPublicStock()]);
+    const [config, catalog] = await Promise.all([getShopConfig(), getStorefrontCatalog()]);
     return {
       view: "part" as const,
-      part: withSellableStock(found, stock[found.slug]),
+      part: found,
       config,
-      items: [],
+      items: catalog.filter((item) => item.slug !== found.slug && item.category === found.category).slice(0, 3),
     };
   },
   head: ({ loaderData }) => {
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/parts/$slug")({
           { title: `${type.name} price in Nepal${priceText} | Nepal Auto World` },
           { name: "description", content: type.intro },
           // Guide-only pages (no SKUs yet) stay out of the index until stock exists.
-          { name: "robots", content: loaderData.items.length ? "index,follow" : "noindex,follow" },
+          { name: "robots", content: seoRobots(loaderData.items.length ? "index,follow" : "noindex,follow") },
         ],
         links: [{ rel: "canonical", href: abs(`/parts/${type.slug}`) }],
       };
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/parts/$slug")({
       meta: [
         { title: `${part.name} — ${npr(part.price)} | Nepal Auto World` },
         { name: "description", content: part.lead },
-        { name: "robots", content: "index,follow" },
+        { name: "robots", content: seoRobots("index,follow") },
       ],
       links: [{ rel: "canonical", href: abs(`/parts/${part.slug}`) }],
     };
@@ -94,9 +95,7 @@ function Product() {
   const add = useCart((s) => s.add);
   const inCart = useCart((s) => s.lines.find((line) => line.slug === part.slug)?.qty ?? 0);
   const [added, setAdded] = useState(false);
-  const related = parts
-    .filter((p) => p.slug !== part.slug && p.category === part.category)
-    .slice(0, 3);
+  const related = data.items;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
