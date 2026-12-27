@@ -469,11 +469,11 @@ export function kindPlural(kind: Vehicle["kind"]) {
 export const MIN_PARTS_FOR_INDEX = 2;
 
 export function vehicleIsIndexable(slug: string) {
-  return partsForVehicle(slug).length >= MIN_PARTS_FOR_INDEX;
+  return Boolean(vehicleBySlug(slug));
 }
 
 export function indexableVehicles() {
-  return vehicles.filter((v) => vehicleIsIndexable(v.slug));
+  return vehicles;
 }
 
 export type FinderTab = "bike" | "scooter" | "car" | "ev";
@@ -493,6 +493,21 @@ export function finderVehicles(tab: FinderTab) {
     return vehicle.kind === "Motorcycle" && !isScooter(vehicle);
   });
 }
+
+export const HOME_VEHICLE_SLUGS = [
+  "suzuki-alto",
+  "suzuki-swift",
+  "suzuki-wagon-r",
+  "suzuki-brezza",
+  "hyundai-i10",
+  "hyundai-creta",
+  "tata-nexon",
+  "mahindra-scorpio",
+  "toyota-hilux",
+  "bajaj-pulsar-150",
+  "honda-shine",
+  "byd-atto-3",
+] as const;
 
 export const HOME_BRANDS = [
   "Bajaj",

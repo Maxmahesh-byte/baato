@@ -1,7 +1,8 @@
 import { SHIPPING } from "./checkout";
+import { parseWhatsappE164, publicWhatsappE164 } from "./whatsapp";
 
 export type PublicShopConfig = {
-  whatsappE164: string | null;
+  whatsappE164: string;
   contactEmail: string;
   liveStore: boolean;
   methods: { cod: true; esewa: boolean; khalti: boolean; fonepay: boolean };
@@ -14,20 +15,13 @@ export type PublicShopConfig = {
   };
 };
 
-/** Public WhatsApp number. Returns null when the value is not a Nepal mobile. */
-export function parseWhatsappE164(raw: string | undefined): string | null {
-  if (!raw) return null;
-  const digits = raw.replace(/\D/g, "");
-  if (/^9779\d{9}$/.test(digits)) return digits;
-  if (/^9\d{9}$/.test(digits)) return `977${digits}`;
-  return null;
-}
+export { parseWhatsappE164 };
 
 export function publicConfigFromEnv(env: Record<string, string | undefined>): PublicShopConfig {
   const pan = env.SELLER_PAN?.trim() ?? "";
   const live = (env.STORE_MODE ?? "").trim().toLowerCase() === "live";
   return {
-    whatsappE164: parseWhatsappE164(env.WHATSAPP_E164),
+    whatsappE164: publicWhatsappE164(env.WHATSAPP_E164),
     contactEmail: env.CONTACT_EMAIL?.trim() ?? "",
     liveStore: live,
     methods: {

@@ -42,7 +42,7 @@ export const SITE = {
   },
   tagline: "Motorcycle and car parts, delivered across Nepal.",
   description:
-    "Nepal Auto World sells motorcycle and car parts in Nepal. Find parts by vehicle and pay cash on delivery.",
+    "Nepal Auto World sells motorcycle, car, and EV parts in Nepal. Find parts by vehicle, ask for a quote, and pay cash on delivery.",
   operator: "Aradhya Import Export",
   address: "Ward 7, Pannahiti Marg, Kathmandu, Nepal",
   registration: "139055/074/75",

@@ -12,11 +12,11 @@ export const Route = createFileRoute("/garages/")({
   loader: () => listGarageIndex(),
   head: () => ({
     meta: [
-      { title: `${SITE.garage} — Kathmandu, Pokhara, and Butwal` },
+      { title: `${SITE.garage} — Nepal Auto World` },
       {
         name: "description",
         content:
-          "Book a Nepal Auto World Garage in Kathmandu, Pokhara, or Butwal. Labour prices are listed. Parts are charged separately.",
+          "Garages are listed after they join Nepal Auto World. Labour prices are on the garage page. Parts are charged separately.",
       },
       { name: "robots", content: seoRobots("index,follow") },
     ],

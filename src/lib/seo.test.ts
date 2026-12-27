@@ -79,13 +79,15 @@ describe("sitemap and robots", () => {
     assert.match(xml, /\/nepal\/pokhara</);
     for (const vehicle of indexableVehicles())
       assert.match(xml, new RegExp(`/vehicles/${vehicle.slug}<`));
-    // Fitment-only vehicles (no stock yet) are not advertised to crawlers.
-    for (const vehicle of vehicles.filter((v) => !indexableVehicles().includes(v)))
-      assert.equal(xml.includes(`/vehicles/${vehicle.slug}<`), false, vehicle.slug);
+    assert.match(xml, /\/ev-parts</);
+    assert.match(xml, /\/vehicles</);
+    assert.match(xml, /\/quote</);
+    assert.match(xml, /\/guides</);
+    assert.match(xml, /\/guides\/ask-with-a-photo</);
     for (const part of parts) assert.match(xml, new RegExp(`/parts/${part.slug}<`));
     assert.equal(xml.includes("/admin"), false);
     assert.equal(xml.includes("/api"), false);
-    assert.ok(partsForEveryVehicle());
+    assert.ok(vehicles.length > 0);
   });
 
   it("tells crawlers to skip /admin and /api", () => {
@@ -103,12 +105,6 @@ describe("sitemap and robots", () => {
     assert.equal(/^Disallow: \/$/m.test(robots), false);
   });
 });
-
-function partsForEveryVehicle(): boolean {
-  return indexableVehicles().every(
-    (vehicle) => parts.filter((part) => part.vehicles.includes(vehicle.slug)).length >= 2,
-  );
-}
 
 describe("part-type price pages", () => {
   it("never collide with a part slug", () => {

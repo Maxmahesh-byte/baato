@@ -32,6 +32,15 @@ export function SiteHeader() {
           <Link to="/parts" search={{}} className="hover:text-white" activeProps={{ className: "text-white" }}>
             Catalog
           </Link>
+          <Link to="/ev-parts" className="hover:text-white">
+            EV parts
+          </Link>
+          <Link to="/guides" className="hover:text-white">
+            Guides
+          </Link>
+          <Link to="/quote" className="hover:text-white">
+            Quote
+          </Link>
           <Link to="/garages" className="hover:text-white">
             Garages
           </Link>
@@ -58,7 +67,7 @@ export function SiteHeader() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Part, model, SKU"
+              placeholder="Part, OEM no., shocker"
               className="h-10 w-full rounded-full border border-white/10 bg-white pl-9 pr-3 text-sm text-navy outline-none placeholder:text-muted focus:border-copper"
             />
           </label>
@@ -95,6 +104,15 @@ export function SiteHeader() {
             <Link to="/parts" search={{}} onClick={() => setOpen(false)} className="py-2">
               Full catalog
             </Link>
+            <Link to="/ev-parts" onClick={() => setOpen(false)} className="py-2">
+              EV parts
+            </Link>
+            <Link to="/guides" onClick={() => setOpen(false)} className="py-2">
+              Guides
+            </Link>
+            <Link to="/quote" onClick={() => setOpen(false)} className="py-2">
+              Photo quote
+            </Link>
             <Link to="/garages" onClick={() => setOpen(false)} className="py-2">
               Garages
             </Link>
@@ -125,7 +143,13 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter({ contactEmail }: { contactEmail: string }) {
+export function SiteFooter({
+  contactEmail,
+  whatsappE164,
+}: {
+  contactEmail: string;
+  whatsappE164: string;
+}) {
   return (
     <footer className="mt-20 bg-navy text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
@@ -141,6 +165,11 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
           <p className="mt-3">{SITE.operator}</p>
           <p className="mt-1">{SITE.address}</p>
           {contactEmail ? <p className="mt-1">{contactEmail}</p> : null}
+          <p className="mt-1">
+            <a href={`https://wa.me/${whatsappE164}`} className="hover:text-amber">
+              WhatsApp +{whatsappE164}
+            </a>
+          </p>
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <Link to="/about" className="hover:text-amber">
@@ -151,6 +180,15 @@ export function SiteFooter({ contactEmail }: { contactEmail: string }) {
           </Link>
           <Link to="/contact" className="hover:text-amber">
             Contact
+          </Link>
+          <Link to="/quote" className="hover:text-amber">
+            Photo quote
+          </Link>
+          <Link to="/ev-parts" className="hover:text-amber">
+            EV parts
+          </Link>
+          <Link to="/guides" className="hover:text-amber">
+            Maintenance guides
           </Link>
           <Link to="/orders/lookup" search={{ result: undefined }} className="hover:text-amber">
             Find an order

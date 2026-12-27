@@ -3,7 +3,8 @@ import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { vehicleName } from "@/lib/catalog";
 import { getStorefrontCatalog, getStorefrontPart } from "@/lib/storefront.functions";
-import { fitmentMessage, whatsappHref } from "@/lib/checkout";
+import { whatsappHref } from "@/lib/checkout";
+import { productWhatsappMessage } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart";
 import { getShopConfig } from "@/lib/orders.functions";
 import { productPageJsonLd } from "@/lib/seo";
@@ -147,7 +148,7 @@ function Product() {
             </button>
             {config.whatsappE164 ? (
               <a
-                href={whatsappHref(config.whatsappE164, fitmentMessage(part.name, part.sku))}
+                href={whatsappHref(config.whatsappE164, productWhatsappMessage(part.name, part.sku))}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
               >
                 Ask on WhatsApp

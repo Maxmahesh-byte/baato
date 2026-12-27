@@ -8,7 +8,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Nepal Auto World sells motorcycle and car parts by model, delivers across Nepal, and lists partner garages that can fit them.",
+          "Nepal Auto World sells motorcycle, car, and EV parts by model and delivers across Nepal. Garages can apply to join.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/about") }],
@@ -20,7 +20,7 @@ function About() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <p className="text-xs uppercase tracking-[0.18em] text-copper">About</p>
-      <h1 className="mt-2 font-display text-5xl tracking-wide">A parts shop, with garages that can fit them.</h1>
+      <h1 className="mt-2 font-display text-5xl tracking-wide">A parts shop for bikes, cars, and EVs.</h1>
       <div className="mt-6 space-y-4 text-base leading-relaxed text-muted">
         <p>
           {SITE.name} is operated by {SITE.operator}, {SITE.address}. Registration no. {SITE.registration}. The shop sells motorcycle and car parts for models that are common in Nepal. You choose the vehicle, then the parts listed for it.

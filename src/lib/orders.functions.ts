@@ -54,7 +54,13 @@ export const loadOrderPageFn = createServerFn({ method: "POST" })
 
 export const getPublicContact = createServerFn({ method: "GET" }).handler(async () => {
   const { contactEmail } = await import("./site");
-  return { contactEmail: contactEmail() };
+  const { getPublicShopConfig } = await import("./shop.server");
+  const config = getPublicShopConfig();
+  return {
+    contactEmail: contactEmail(),
+    whatsappE164: config.whatsappE164,
+    liveStore: config.liveStore,
+  };
 });
 
 export const getShopConfig = createServerFn({ method: "GET" }).handler(

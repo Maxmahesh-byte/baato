@@ -1,12 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import {
-  kindPlural,
-  MIN_PARTS_FOR_INDEX,
-  vehicleBySlug,
-  vehicles,
-} from "@/lib/catalog";
+import { kindPlural, vehicleBySlug, vehicles } from "@/lib/catalog";
 import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
@@ -31,16 +26,7 @@ export const Route = createFileRoute("/vehicles/$slug")({
       meta: [
         { title: `${v.name} spare parts in Nepal — Nepal Auto World` },
         { name: "description", content: v.intro },
-        // Fitment-only pages (fewer than 2 SKUs) stay out of the index until stock arrives.
-        {
-          name: "robots",
-          content:
-            seoRobots(
-              (loaderData?.items.length ?? 0) >= MIN_PARTS_FOR_INDEX
-                ? "index,follow"
-                : "noindex,follow",
-            ),
-        },
+        { name: "robots", content: seoRobots("index,follow") },
       ],
       links: [{ rel: "canonical", href: abs(`/vehicles/${v.slug}`) }],
     };
@@ -113,7 +99,11 @@ function VehiclePage() {
       <h2 className="mt-8 font-display text-3xl tracking-wide">Parts for this model</h2>
       {items.length === 0 ? (
         <p className="mt-3 text-muted">
-          No parts for this model yet. Use the notes above, or ask on WhatsApp. We add a listing when we can name the correct size.
+          No parts for this model are listed yet. Use the notes above, or{" "}
+          <Link to="/quote" className="text-copper">
+            send a photo quote
+          </Link>{" "}
+          with the year and a picture of the old part.
         </p>
       ) : (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -138,15 +128,23 @@ function VehiclePage() {
           </p>
         ) : null;
       })()}
-      <p className="mt-8">
-        <Link to="/parts" search={{ vehicle: vehicle.slug }} className="text-sm text-copper">
+      <p className="mt-8 flex flex-wrap gap-4 text-sm">
+        <Link to="/parts" search={{ vehicle: vehicle.slug }} className="text-copper">
           Filter the whole catalog to {vehicle.name}
         </Link>
+        <Link to="/guides" className="text-copper">
+          Maintenance guides
+        </Link>
+        {vehicle.ev ? (
+          <Link to="/ev-parts" className="text-copper">
+            EV parts hub
+          </Link>
+        ) : null}
       </p>
       {related.length > 0 ? (
         <section className="mt-12">
           <h2 className="font-display text-3xl tracking-wide">
-            Other {kindPlural(vehicle.kind)} we stock
+            Other {kindPlural(vehicle.kind)}
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {related.map((item) => (

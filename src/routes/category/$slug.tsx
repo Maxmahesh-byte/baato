@@ -78,7 +78,13 @@ function CategoryPage() {
           ))}
         </div>
       ) : (
-        <p className="mt-8 text-muted">No parts are listed in this system yet.</p>
+        <p className="mt-8 text-muted">
+          No parts are listed in this system yet.{" "}
+          <Link to="/quote" className="text-copper">
+            Send a photo quote
+          </Link>{" "}
+          with the vehicle and a picture of the old part.
+        </p>
       )}
       <p className="mt-8 text-sm">
         <Link to="/parts" search={{ cat: category.slug }} className="text-copper">

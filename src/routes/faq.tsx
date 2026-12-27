@@ -5,7 +5,7 @@ import { abs } from "@/lib/site";
 const faqs = [
   {
     q: "Which vehicles do you cover first?",
-    a: "Bajaj Pulsar 150 and NS200, Honda Shine, Suzuki Alto K10, and Hyundai i10 are stocked first, because those are the parts we can supply from Kathmandu. Other models are added when we can name the correct size, not only because a supplier sent a photo.",
+    a: "We list parts by model for bikes, cars, and EVs common in Nepal. If your model is not in the catalog yet, send the year and a photo of the old part.",
   },
   {
     q: "When will my order arrive?",
@@ -29,7 +29,7 @@ const faqs = [
   },
   {
     q: "Where does stock come from?",
-    a: "Parts come from suppliers as their price lists arrive. A part is listed only after we can name the model and the size.",
+    a: "A part is listed after we can name the model and the size. If you do not see it yet, ask with a photo.",
   },
   {
     q: "Do you sell body panels and accessories?",
