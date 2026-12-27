@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { WhatsappFloat } from "@/components/whatsapp-float";
+import { DemandBoot } from "@/components/demand-boot";
 import { getPublicContact } from "@/lib/orders.functions";
 import { SITE } from "@/lib/site";
 import appCss from "../styles.css?url";
@@ -45,6 +46,7 @@ function RootDocument() {
       </head>
       <body>
         <PreviewHostBridge />
+        <DemandBoot />
         <AuthProvider>
           <SiteHeader />
           <Outlet />

@@ -29,6 +29,7 @@ import {
   GarageEditor,
   InquiryList,
 } from "@/components/admin-panels";
+import { DemandPanel } from "@/components/demand-panel";
 
 function savePdf(filename: string, base64: string) {
   const binary = atob(base64);
@@ -126,6 +127,7 @@ const DESK_TABS = [
   ["applications", "Applications"],
   ["messages", "Messages"],
   ["import", "CSV import"],
+  ["demand", "Demand"],
 ] as const;
 
 type DeskTab = (typeof DESK_TABS)[number][0];
@@ -381,6 +383,8 @@ export function AdminDesk({
           <CatalogueImport />
         </section>
       ) : null}
+
+      {tab === "demand" ? <DemandPanel /> : null}
     </main>
   );
 }

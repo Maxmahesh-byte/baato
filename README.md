@@ -100,6 +100,7 @@ Set these in the host environment. Names and purpose are listed in `.env.example
 - `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_REGISTRATION`, `SELLER_PAN` — printed on every bill. PAN is 9 digits. Leave `SELLER_PHONE` blank.
 - Apply `migrations/0007_products.sql` before adding products from the desk.
 - Apply `migrations/0008_quote_only_products.sql` before publishing price-on-request listings. The change is additive: existing priced rows stay as they are. `price_paisa` may be empty until a supplier cost is saved.
+- Apply `migrations/0009_demand_analytics.sql` before the desk Demand tab can load. The change is additive: it creates daily count tables and does not alter orders, products, or inquiries. Counts older than 90 days are deleted.
 - `WHATSAPP_E164` — Nepal mobile for WhatsApp buttons. Production should set `9779849044030`. If unset, the store uses that published number.
 - `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_ENV` (`uat` or `prod`)
 - `KHALTI_SECRET_KEY`, `KHALTI_ENV`
@@ -111,7 +112,9 @@ None of these use a `VITE_` prefix, so they are not shipped to the browser.
 
 ## Admin desk
 
-`/admin` lists orders, the parts cage, garages, bay bookings, franchise applications, contact notes, and a CSV stock import. Every one of those reads and writes checks the admin session on the server. There is no public desk.
+`/admin` lists orders, the parts cage, garages, bay bookings, franchise applications, contact notes, a CSV stock import, and a Demand tab. Every one of those reads and writes checks the admin session on the server. There is no public desk.
+
+The Demand tab shows the last 7, 30, or 90 days: most searched terms, searches with no results, most viewed parts, vehicle selections, WhatsApp and email clicks, photo-quote clicks, dispatch-list adds, traffic source, contact-note count, and orders with revenue. Download CSV exports that report. A WhatsApp or email click is not a received message. Search words are stored only after emails and phone numbers are removed.
 
 The live catalog can list a part before a supplier price exists. Those listings are public, searchable, and have a stable `/parts/<slug>` URL. They show “Price on request” and cannot be added to the cart or checked out. When a supplier cost is saved, the same SKU and URL become a normal cash-on-delivery product at cost plus 20 percent. Description, image, vehicles, and the page address stay with that listing.
 

@@ -173,6 +173,7 @@ export function indexablePaths(): string[] {
     "/about",
     "/contact",
     "/quote",
+    "/privacy",
     "/ev-parts",
     "/vehicles",
     "/guides",

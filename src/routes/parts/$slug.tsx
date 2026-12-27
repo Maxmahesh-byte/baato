@@ -15,7 +15,8 @@ import { partTypeBySlug, priceRange } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 import { npr } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackDemand, trackOnce } from "@/lib/demand";
 
 export const Route = createFileRoute("/parts/$slug")({
   loader: async ({ params }) => {
@@ -107,6 +108,10 @@ function Product() {
   const content = enrichPart(part);
   const category = categoryBySlug(part.category);
 
+  useEffect(() => {
+    trackOnce(`view:${part.slug}`, "part_view", part.slug);
+  }, [part.slug]);
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <JsonLd data={productPageJsonLd(part)} />
@@ -150,6 +155,7 @@ function Product() {
                 className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-white disabled:opacity-60"
                 onClick={() => {
                   add(part.slug, 1, part.stock);
+                  trackDemand("cart_add", part.slug);
                   setAdded(true);
                 }}
               >
@@ -171,6 +177,7 @@ function Product() {
                     : productWhatsappMessage(part.name, part.sku, vehicleLabel),
                 )}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
+                onClick={() => trackDemand("wa_click", part.slug, "whatsapp")}
               >
                 {quoteOnly ? "Ask for price on WhatsApp" : "Ask on WhatsApp"}
               </a>
@@ -188,6 +195,7 @@ function Product() {
               <a
                 href={quotePriceMailto(contactEmail, part.name, part.sku, vehicleLabel)}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
+                onClick={() => trackDemand("email_click", part.slug, "email")}
               >
                 Email {contactEmail}
               </a>

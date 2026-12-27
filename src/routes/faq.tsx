@@ -35,6 +35,10 @@ const faqs = [
     q: "Do you sell body panels and accessories?",
     a: "Not yet. We stock parts that wear out: chains, brakes, filters, and batteries. We do not sell body panels.",
   },
+  {
+    q: "What does the shop record when I browse?",
+    a: "The shop keeps daily counts of searches, part views, vehicle choices, and WhatsApp or email button clicks, so it can see which parts to price. Emails and phone numbers typed into search are removed. A button click is not a received message. Order details stay with the order. See the privacy page.",
+  },
 ];
 
 export const Route = createFileRoute("/faq")({

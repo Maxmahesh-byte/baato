@@ -1,6 +1,7 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { vehicleBySlug, vehicles } from "@/lib/catalog";
+import { trackDemand } from "@/lib/demand";
 import { whatsappHref } from "@/lib/checkout";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
@@ -45,6 +46,10 @@ function QuotePage() {
     photoKind: "part",
   });
   const message = useMemo(() => quoteWhatsappMessage(draft), [draft]);
+  const vehicleSlug =
+    vehicles.find((vehicle) => vehicle.name === draft.vehicle)?.slug ??
+    search.vehicle ??
+    "general";
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
@@ -115,6 +120,10 @@ function QuotePage() {
         <a
           href={whatsappHref(whatsappE164, message)}
           className="inline-flex h-12 items-center rounded-full bg-[#128C7E] px-5 text-sm font-semibold text-white"
+          onClick={() => {
+            trackDemand("quote_request", vehicleSlug, "whatsapp");
+            trackDemand("wa_click", "general", "whatsapp");
+          }}
         >
           Open WhatsApp {formatWhatsappDisplay(whatsappE164)}
         </a>
@@ -122,6 +131,10 @@ function QuotePage() {
           <a
             href={quoteMailto(contactEmail, draft)}
             className="inline-flex h-12 items-center rounded-full border border-line px-5 text-sm font-medium"
+            onClick={() => {
+              trackDemand("quote_request", vehicleSlug, "email");
+              trackDemand("email_click", "general", "email");
+            }}
           >
             Email {contactEmail}
           </a>

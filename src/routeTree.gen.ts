@@ -16,7 +16,9 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EvPartsRouteImport } from './routes/ev-parts'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as QuoteRouteImport } from './routes/quote'
+import { Route as ApiAnalyticsRouteImport } from './routes/api/analytics'
 import { Route as CategorySlugRouteImport } from './routes/category/$slug'
 import { Route as GaragesIndexRouteImport } from './routes/garages/index'
 import { Route as GaragesSlugRouteImport } from './routes/garages/$slug'
@@ -70,9 +72,19 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuoteRoute = QuoteRouteImport.update({
   id: '/quote',
   path: '/quote',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAnalyticsRoute = ApiAnalyticsRouteImport.update({
+  id: '/api/analytics',
+  path: '/api/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
@@ -169,7 +181,9 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/ev-parts': typeof EvPartsRoute
   '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
   '/quote': typeof QuoteRoute
+  '/api/analytics': typeof ApiAnalyticsRoute
   '/category/$slug': typeof CategorySlugRoute
   '/garages/$slug': typeof GaragesSlugRoute
   '/garages/join': typeof GaragesJoinRoute
@@ -196,7 +210,9 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/ev-parts': typeof EvPartsRoute
   '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
   '/quote': typeof QuoteRoute
+  '/api/analytics': typeof ApiAnalyticsRoute
   '/category/$slug': typeof CategorySlugRoute
   '/garages/$slug': typeof GaragesSlugRoute
   '/garages/join': typeof GaragesJoinRoute
@@ -224,7 +240,9 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/ev-parts': typeof EvPartsRoute
   '/faq': typeof FaqRoute
+  '/privacy': typeof PrivacyRoute
   '/quote': typeof QuoteRoute
+  '/api/analytics': typeof ApiAnalyticsRoute
   '/category/$slug': typeof CategorySlugRoute
   '/garages/$slug': typeof GaragesSlugRoute
   '/garages/join': typeof GaragesJoinRoute
@@ -253,7 +271,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/ev-parts'
     | '/faq'
+    | '/privacy'
     | '/quote'
+    | '/api/analytics'
     | '/category/$slug'
     | '/garages/$slug'
     | '/garages/join'
@@ -280,7 +300,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/ev-parts'
     | '/faq'
+    | '/privacy'
     | '/quote'
+    | '/api/analytics'
     | '/category/$slug'
     | '/garages/$slug'
     | '/garages/join'
@@ -307,7 +329,9 @@ export interface FileRouteTypes {
     | '/contact'
     | '/ev-parts'
     | '/faq'
+    | '/privacy'
     | '/quote'
+    | '/api/analytics'
     | '/category/$slug'
     | '/garages/$slug'
     | '/garages/join'
@@ -335,7 +359,9 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   EvPartsRoute: typeof EvPartsRoute
   FaqRoute: typeof FaqRoute
+  PrivacyRoute: typeof PrivacyRoute
   QuoteRoute: typeof QuoteRoute
+  ApiAnalyticsRoute: typeof ApiAnalyticsRoute
   CategorySlugRoute: typeof CategorySlugRoute
   GaragesSlugRoute: typeof GaragesSlugRoute
   GaragesJoinRoute: typeof GaragesJoinRoute
@@ -406,11 +432,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quote': {
       id: '/quote'
       path: '/quote'
       fullPath: '/quote'
       preLoaderRoute: typeof QuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/analytics': {
+      id: '/api/analytics'
+      path: '/api/analytics'
+      fullPath: '/api/analytics'
+      preLoaderRoute: typeof ApiAnalyticsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/category/$slug': {
@@ -543,7 +583,9 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   EvPartsRoute: EvPartsRoute,
   FaqRoute: FaqRoute,
+  PrivacyRoute: PrivacyRoute,
   QuoteRoute: QuoteRoute,
+  ApiAnalyticsRoute: ApiAnalyticsRoute,
   CategorySlugRoute: CategorySlugRoute,
   GaragesSlugRoute: GaragesSlugRoute,
   GaragesJoinRoute: GaragesJoinRoute,

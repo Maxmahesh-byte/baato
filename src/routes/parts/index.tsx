@@ -14,6 +14,8 @@ import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
+import { useEffect } from "react";
+import { trackDemand, trackOnce } from "@/lib/demand";
 
 type PartSearch = { q?: string; vehicle?: string; cat?: string; page?: string };
 
@@ -60,6 +62,17 @@ function Catalog() {
   const paged = paginate(list, Number(page) || 1);
   const hint = query ? searchHint(query) : null;
   const vehicleHits = query ? matchingVehicles(query) : [];
+
+  useEffect(() => {
+    if (!query) return;
+    trackOnce(
+      `search:${query}:${activeVehicle ?? "all"}:${cat ?? ""}`,
+      "search",
+      query,
+      String(list.length),
+      list.length,
+    );
+  }, [query, activeVehicle, cat, list.length]);
 
   const title = catalogHeading({
     query: q,
@@ -134,6 +147,7 @@ function Catalog() {
                 to="/parts"
                 search={{ q, cat, vehicle: v.slug }}
                 className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${activeVehicle === v.slug ? "border-copper text-copper" : "border-line text-muted"}`}
+                onClick={() => trackDemand("vehicle", v.slug)}
               >
                 {v.name}
               </Link>

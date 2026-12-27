@@ -6,6 +6,7 @@ import {
   writeSavedVehicle,
   type SavedVehicle,
 } from "@/lib/saved-vehicle";
+import { trackDemand } from "@/lib/demand";
 
 export function useSavedVehicle() {
   const [saved, setSaved] = useState<SavedVehicle | null>(null);
@@ -55,6 +56,7 @@ export function SavedVehicleForm({
       onSubmit={(event) => {
         event.preventDefault();
         writeSavedVehicle({ slug, year: year.trim() });
+        trackDemand("vehicle", slug);
         onSaved?.(slug);
       }}
     >

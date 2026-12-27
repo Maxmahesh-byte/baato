@@ -7,6 +7,8 @@ import {
   adminInvoice,
   deleteGarageAdmin,
   denyAdmin,
+  demandCsvAdmin,
+  demandReportAdmin,
   importCatalogueAdmin,
   loadAdminPage,
   saveGarageAdmin,
@@ -70,6 +72,8 @@ describe("admin session on desk handlers", () => {
         await setApplicationStatusAdmin("GA-1", "accepted", cookie),
         await setInquiryStatusAdmin("note-1", "read", cookie),
         await importCatalogueAdmin("sku,stock\nBT-CH-150-428,4\n", cookie),
+        await demandReportAdmin(30, cookie),
+        await demandCsvAdmin(30, cookie),
       ];
       for (const result of denied) {
         assert.equal(result.ok, false);

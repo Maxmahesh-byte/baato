@@ -5,6 +5,7 @@ import { whatsappHref } from "@/lib/checkout";
 import { submitInquiry } from "@/lib/orders.functions";
 import { abs, SITE } from "@/lib/site";
 import { formatWhatsappDisplay, generalWhatsappMessage } from "@/lib/whatsapp";
+import { trackDemand } from "@/lib/demand";
 
 const rootRoute = getRouteApi("__root__");
 
@@ -41,6 +42,7 @@ function Contact() {
         <a
           href={whatsappHref(whatsappE164, generalWhatsappMessage())}
           className="inline-flex h-12 items-center rounded-full bg-[#128C7E] px-5 text-sm font-semibold text-white"
+          onClick={() => trackDemand("wa_click", "general", "whatsapp")}
         >
           WhatsApp {formatWhatsappDisplay(whatsappE164)}
         </a>

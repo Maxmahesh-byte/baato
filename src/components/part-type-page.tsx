@@ -7,6 +7,7 @@ import { whatsappHref } from "@/lib/checkout";
 import { partTypeBySlug, partTypes, priceRange } from "@/lib/part-types";
 import { partTypeJsonLd } from "@/lib/seo";
 import { npr } from "@/lib/utils";
+import { trackDemand } from "@/lib/demand";
 
 export function PartTypePage({
   typeSlug,
@@ -100,6 +101,7 @@ export function PartTypePage({
           <a
             href={whatsappHref(whatsappE164, askText)}
             className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-copper px-6 text-sm font-medium text-white"
+            onClick={() => trackDemand("wa_click", type.slug, "whatsapp")}
           >
             Ask on WhatsApp
           </a>

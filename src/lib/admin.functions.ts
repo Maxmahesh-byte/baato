@@ -105,3 +105,17 @@ export const adminSeedCatalogue = createServerFn({ method: "POST" }).handler(asy
   const { seedCatalogueAdmin } = await import("./admin.server");
   return seedCatalogueAdmin();
 });
+
+export const adminDemandReport = createServerFn({ method: "GET" })
+  .validator((data: { days?: number }) => data)
+  .handler(async ({ data }) => {
+    const { demandReportAdmin } = await import("./admin.server");
+    return demandReportAdmin(data?.days);
+  });
+
+export const adminDemandCsv = createServerFn({ method: "GET" })
+  .validator((data: { days?: number }) => data)
+  .handler(async ({ data }) => {
+    const { demandCsvAdmin } = await import("./admin.server");
+    return demandCsvAdmin(data?.days);
+  });

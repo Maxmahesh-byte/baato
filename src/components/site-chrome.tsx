@@ -178,6 +178,9 @@ export function SiteFooter({
           <Link to="/faq" className="hover:text-amber">
             Questions
           </Link>
+          <Link to="/privacy" className="hover:text-amber">
+            Privacy
+          </Link>
           <Link to="/contact" className="hover:text-amber">
             Contact
           </Link>

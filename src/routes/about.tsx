@@ -42,6 +42,10 @@ function About() {
         <Link to="/contact" className="text-copper">
           Contact the shop
         </Link>
+        {" · "}
+        <Link to="/privacy" className="text-copper">
+          Privacy
+        </Link>
       </p>
     </main>
   );

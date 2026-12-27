@@ -288,3 +288,26 @@ export async function seedCatalogueAdmin(cookie?: string | null) {
   await purgePublicStoreCache();
   return { ok: true as const, ...result };
 }
+
+export async function demandReportAdmin(days?: number, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const { loadDemandReport } = await import("./analytics.server");
+  const { parseDemandRange } = await import("./analytics");
+  const sql = await getSql();
+  try {
+    const report = await loadDemandReport(sql, parseDemandRange(days));
+    return { ok: true as const, report };
+  } catch {
+    return { ok: false as const, error: "Demand counts are not available yet. Apply the latest migration." };
+  }
+}
+
+export async function demandCsvAdmin(days?: number, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const loaded = await demandReportAdmin(days, cookie);
+  if (!loaded.ok) return loaded;
+  const { demandReportCsv } = await import("./analytics.server");
+  return { ok: true as const, csv: demandReportCsv(loaded.report), filename: `demand-${loaded.report.from}-to-${loaded.report.to}.csv` };
+}
