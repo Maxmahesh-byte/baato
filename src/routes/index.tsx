@@ -128,8 +128,8 @@ function Home() {
               Parts for bikes, scooters, cars and EVs in Nepal
             </h1>
             <p className="mt-4 max-w-lg text-base text-white/80">
-              Choose your vehicle and see the parts listed for it. Pay cash on delivery. Search by
-              OEM number or a workshop name such as shocker or clutch plate.
+              Choose your vehicle and see the parts listed for it. Some listings show a price.
+              Others are price on request. Pay cash on delivery when a part can be ordered.
             </p>
             <form
               id="find-parts"
@@ -284,7 +284,8 @@ function Home() {
           <div>
             <h2 className="font-display text-4xl tracking-wide">Popular parts</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted">
-              Browse the catalog, or send the model and a photo if you do not see the part yet.
+              Browse listed parts by vehicle. If a listing says price on request, ask on WhatsApp
+              or send a quote. Cash on delivery applies when a part has a price.
             </p>
           </div>
           <Link to="/parts" search={{}} className="text-sm font-medium text-copper">

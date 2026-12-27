@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { categories, parts, vehicles } from "./catalog.ts";
+import { quoteCatalog } from "./quote-catalog.ts";
 import { shippingBlurb } from "./checkout.ts";
 import { brandSteps, defaultServices } from "./garages.ts";
 import { towns } from "./nepal.ts";
@@ -16,6 +17,7 @@ const COPY_FILES = [
   "src/lib/catalog.ts",
   "src/lib/catalog-nepal.ts",
   "src/lib/catalog-nepal-more.ts",
+  "src/lib/quote-catalog.ts",
   "src/lib/nepal.ts",
   "src/lib/part-types.ts",
   "src/lib/site.ts",
@@ -69,6 +71,7 @@ describe("customer-facing copy", () => {
         categories,
         vehicles,
         parts,
+        quoteCatalog,
         towns,
         partTypes,
         brandSteps,

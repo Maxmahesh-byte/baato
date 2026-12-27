@@ -1,10 +1,10 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { vehicleName } from "@/lib/catalog";
+import { isQuoteOnly, vehicleName } from "@/lib/catalog";
 import { getStorefrontCatalog, getStorefrontPart } from "@/lib/storefront.functions";
 import { whatsappHref } from "@/lib/checkout";
-import { productWhatsappMessage } from "@/lib/whatsapp";
+import { productWhatsappMessage, quotePriceMailto, quotePriceWhatsappMessage } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart";
 import { getShopConfig } from "@/lib/orders.functions";
 import { productPageJsonLd } from "@/lib/seo";
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/parts/$slug")({
     if (!part) return { meta: [{ title: "Part not found — Nepal Auto World" }] };
     return {
       meta: [
-        { title: `${part.name} — ${npr(part.price)} | Nepal Auto World` },
+        { title: `${part.name} — ${part.price > 0 ? npr(part.price) : "Price on request"} | Nepal Auto World` },
         { name: "description", content: part.lead },
         { name: "robots", content: seoRobots("index,follow") },
       ],
@@ -89,10 +89,15 @@ function PartsSlugPage() {
   return <Product />;
 }
 
+const rootRoute = getRouteApi("__root__");
+
 function Product() {
   const data = Route.useLoaderData();
   const { config } = data;
+  const { contactEmail } = rootRoute.useLoaderData();
   const part = data.part!;
+  const quoteOnly = isQuoteOnly(part);
+  const vehicleLabel = part.vehicles.map((id) => vehicleName(id)).join(", ");
   const add = useCart((s) => s.add);
   const inCart = useCart((s) => s.lines.find((line) => line.slug === part.slug)?.qty ?? 0);
   const [added, setAdded] = useState(false);
@@ -124,34 +129,63 @@ function Product() {
           <p className="text-xs uppercase tracking-[0.18em] text-copper">{part.quality}</p>
           <h1 className="mt-2 font-display text-5xl leading-none tracking-wide">{part.name}</h1>
           <p className="mt-3 text-muted">{part.lead}</p>
-          <p className="mt-4 font-display text-4xl">{npr(part.price)}</p>
+          {quoteOnly ? (
+            <p className="mt-4 font-display text-4xl">Price on request</p>
+          ) : (
+            <p className="mt-4 font-display text-4xl">{npr(part.price)}</p>
+          )}
           <p className="mt-1 text-sm text-muted">
-            Part number {part.sku} · {part.stock} in stock
+            Part number {part.sku}
+            {quoteOnly ? " · Price is available on request" : ` · ${part.stock} in stock`}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <button
-              type="button"
-              disabled={part.stock <= 0 || inCart >= part.stock}
-              className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-white disabled:opacity-60"
-              onClick={() => {
-                add(part.slug, 1, part.stock);
-                setAdded(true);
-              }}
-            >
-              {part.stock <= 0
-                ? "Out of stock"
-                : inCart >= part.stock
-                  ? "Cage limit reached"
-                  : added
-                    ? "Added — add another"
-                    : "Add to dispatch list"}
-            </button>
+            {quoteOnly ? null : (
+              <button
+                type="button"
+                disabled={part.stock <= 0 || inCart >= part.stock}
+                className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-white disabled:opacity-60"
+                onClick={() => {
+                  add(part.slug, 1, part.stock);
+                  setAdded(true);
+                }}
+              >
+                {part.stock <= 0
+                  ? "Out of stock"
+                  : inCart >= part.stock
+                    ? "Cage limit reached"
+                    : added
+                      ? "Added — add another"
+                      : "Add to dispatch list"}
+              </button>
+            )}
             {config.whatsappE164 ? (
               <a
-                href={whatsappHref(config.whatsappE164, productWhatsappMessage(part.name, part.sku))}
+                href={whatsappHref(
+                  config.whatsappE164,
+                  quoteOnly
+                    ? quotePriceWhatsappMessage(part.name, part.sku, vehicleLabel)
+                    : productWhatsappMessage(part.name, part.sku, vehicleLabel),
+                )}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
               >
-                Ask on WhatsApp
+                {quoteOnly ? "Ask for price on WhatsApp" : "Ask on WhatsApp"}
+              </a>
+            ) : null}
+            {quoteOnly ? (
+              <Link
+                to="/quote"
+                search={{ part: part.name, vehicle: part.vehicles[0] ?? "", sku: part.sku } as never}
+                className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
+              >
+                Request a price
+              </Link>
+            ) : null}
+            {quoteOnly && contactEmail ? (
+              <a
+                href={quotePriceMailto(contactEmail, part.name, part.sku, vehicleLabel)}
+                className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
+              >
+                Email {contactEmail}
               </a>
             ) : null}
           </div>
@@ -181,7 +215,7 @@ function Product() {
         </div>
       </div>
       <article className="mt-10 max-w-3xl">
-        <h2 className="font-display text-3xl tracking-wide">Why this SKU exists</h2>
+        <h2 className="font-display text-3xl tracking-wide">{quoteOnly ? "About this listing" : "Why this SKU exists"}</h2>
         <p className="mt-3 text-base leading-relaxed text-muted">{part.body}</p>
       </article>
       {related.length > 0 && (

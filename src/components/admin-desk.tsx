@@ -494,6 +494,7 @@ function ProductDesk({ products }: { products: import("@/lib/products.server").A
         stock: Number(form.get("stock") ?? 0),
         costRupees: String(form.get("cost") ?? ""),
         priceRupees: String(form.get("price") ?? ""),
+        quoteOnly: !String(form.get("cost") ?? "").trim() && !String(form.get("price") ?? "").trim(),
         available: true,
       },
     });
@@ -502,7 +503,11 @@ function ProductDesk({ products }: { products: import("@/lib/products.server").A
       setMessage(result.error);
       return;
     }
-    setMessage(`Saved ${result.product.name}. Selling price NPR ${Math.round(result.product.pricePaisa / 100)}.`);
+    setMessage(
+      result.product.pricePaisa
+        ? `Saved ${result.product.name}. Selling price NPR ${Math.round(result.product.pricePaisa / 100)}.`
+        : `Saved ${result.product.name} as a price-on-request listing.`,
+    );
     formElement.reset();
     await router.invalidate();
   }
@@ -511,8 +516,9 @@ function ProductDesk({ products }: { products: import("@/lib/products.server").A
     <section className="mt-8">
       <h2 className="font-display text-3xl tracking-wide">Products</h2>
       <p className="mt-2 max-w-2xl text-sm text-muted">
-        Add a part from a supplier list. Enter the supplier cost or the selling price. The shelf
-        price is the cost plus 20 percent. Cost stays on this desk.
+        Add a part, or open a listed part and enter the supplier cost. Leave the price blank to
+        publish a price-on-request listing. The shelf price is the cost plus 20 percent. Cost stays
+        on this desk. Saving a price keeps the same SKU and the same page URL.
       </p>
       <form onSubmit={(event) => void onSubmit(event)} className="mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2">
         <input name="name" required placeholder="Name" className="h-11 rounded-full border border-line px-3" />
@@ -537,9 +543,63 @@ function ProductDesk({ products }: { products: import("@/lib/products.server").A
           <li key={product.slug} className="rounded-2xl border border-line bg-surface p-4 text-sm">
             <p className="font-medium">{product.name}</p>
             <p className="text-muted">
-              {product.sku} · NPR {Math.round(product.pricePaisa / 100)} · stock {product.stock}
+              {product.sku} · /parts/{product.slug} ·{" "}
+              {product.pricePaisa ? `NPR ${Math.round(product.pricePaisa / 100)}` : "Price on request"} · stock{" "}
+              {product.stock}
               {product.costPaisa != null ? ` · cost NPR ${Math.round(product.costPaisa / 100)}` : ""}
             </p>
+            <form
+              className="mt-3 flex flex-wrap items-end gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const form = new FormData(event.currentTarget);
+                void (async () => {
+                  setBusy(true);
+                  const result = await adminSaveProduct({
+                    data: {
+                      name: product.name,
+                      sku: product.sku,
+                      category: product.category,
+                      vehicles: product.vehicles.join(","),
+                      description: product.description,
+                      stock: Number(form.get("stock") ?? product.stock),
+                      costRupees: String(form.get("cost") ?? ""),
+                      priceRupees: "",
+                      keepPrice: !String(form.get("cost") ?? "").trim(),
+                      quoteOnly: product.quoteOnly && !String(form.get("cost") ?? "").trim(),
+                      available: true,
+                    },
+                  });
+                  setBusy(false);
+                  if (!result.ok) {
+                    setMessage(result.error);
+                    return;
+                  }
+                  setMessage(
+                    result.product.pricePaisa
+                      ? `Updated ${result.product.sku}. Same page, selling price NPR ${Math.round(result.product.pricePaisa / 100)}.`
+                      : `Updated ${result.product.sku}. Still price on request.`,
+                  );
+                  await router.invalidate();
+                })();
+              }}
+            >
+              <input
+                name="cost"
+                inputMode="decimal"
+                placeholder="Supplier cost NPR"
+                className="h-11 rounded-full border border-line px-3"
+              />
+              <input
+                name="stock"
+                inputMode="numeric"
+                defaultValue={product.stock}
+                className="h-11 w-24 rounded-full border border-line px-3"
+              />
+              <button type="submit" disabled={busy} className="h-11 rounded-full border border-line px-4">
+                Save this part
+              </button>
+            </form>
           </li>
         ))}
       </ul>

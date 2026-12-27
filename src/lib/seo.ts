@@ -1,4 +1,5 @@
-import { categories, indexableVehicles, parts, type Part } from "./catalog.ts";
+import { categories, indexableVehicles, isQuoteOnly, parts, type Part } from "./catalog.ts";
+import { quoteCatalog } from "./quote-catalog.ts";
 import { guides } from "./guides.ts";
 import { seededGarageSlugs } from "./garages.ts";
 import { towns } from "./nepal.ts";
@@ -39,6 +40,7 @@ export function organizationNode(email = contactEmail()) {
 }
 
 export function productNode(part: Part) {
+  const quoteOnly = isQuoteOnly(part);
   return {
     "@type": "Product",
     name: part.name,
@@ -47,14 +49,22 @@ export function productNode(part: Part) {
     description: part.lead,
     brand: { "@type": "Brand", name: SITE.name },
     category: part.category,
-    offers: {
-      "@type": "Offer",
-      url: abs(`/parts/${part.slug}`),
-      priceCurrency: "NPR",
-      price: part.price,
-      availability: part.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: SITE.legal },
-    },
+    offers: quoteOnly
+      ? {
+          "@type": "Offer",
+          url: abs(`/parts/${part.slug}`),
+          priceCurrency: "NPR",
+          availability: "https://schema.org/PreOrder",
+          seller: { "@type": "Organization", name: SITE.legal },
+        }
+      : {
+          "@type": "Offer",
+          url: abs(`/parts/${part.slug}`),
+          priceCurrency: "NPR",
+          price: part.price,
+          availability: part.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          seller: { "@type": "Organization", name: SITE.legal },
+        },
   };
 }
 
@@ -154,6 +164,7 @@ export function indexablePaths(): string[] {
     ...categories.map((category) => `/category/${category.slug}`),
     ...indexableVehicles().map((vehicle) => `/vehicles/${vehicle.slug}`),
     ...parts.map((part) => `/parts/${part.slug}`),
+    ...quoteCatalog.map((part) => `/parts/${part.slug}`),
     ...indexablePartTypes().map((type) => `/parts/${type.slug}`),
   ];
 }

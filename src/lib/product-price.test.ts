@@ -32,4 +32,16 @@ describe("supplier cost markup", () => {
     assert.equal(parsed.rows[0]?.costRupees, 1500);
     assert.equal(parsed.rows[0]?.name, "Chain kit");
   });
+
+  it("reads an unpriced listing file and a price-only file", () => {
+    const unpriced = parseCatalogueCsv(
+      "sku,name,category,vehicles,description,stock\nNAW-TEST-1,Alto pads,brakes,suzuki-alto,Front pads,0\n",
+      "unpriced",
+    );
+    assert.equal(unpriced.ok, true);
+    const prices = parseCatalogueCsv("sku,cost_npr\nNAW-TEST-1,500\n", "prices");
+    assert.equal(prices.ok, true);
+    if (!prices.ok) return;
+    assert.equal(prices.rows[0]?.costRupees, 500);
+  });
 });

@@ -19,8 +19,14 @@ import {
   upsertInventory,
   type InventoryLine,
 } from "./inventory";
-import { applyCatalogueRows, parseCatalogueCsv } from "./catalogue-import";
-import { listAdminProducts, parseProductInput, saveProduct, type AdminProduct } from "./products.server";
+import { applyCatalogueRows, catalogToCsv, parseCatalogueCsv, previewCatalogueRows } from "./catalogue-import";
+import {
+  listAdminProducts,
+  parseProductInput,
+  saveProduct,
+  seedQuoteCatalog,
+  type AdminProduct,
+} from "./products.server";
 import {
   deleteGarageRecord,
   listApplications,
@@ -233,13 +239,30 @@ export async function saveProductAdmin(input: unknown, cookie?: string | null) {
   return { ok: true as const, product };
 }
 
-export async function importCatalogueAdmin(csv: string, cookie?: string | null) {
+export async function previewCatalogueAdmin(csv: string, cookie?: string | null, mode?: string) {
   const denied = gate(cookie);
   if (denied) return denied;
-  const parsed = parseCatalogueCsv(typeof csv === "string" ? csv : "");
+  const parsed = parseCatalogueCsv(typeof csv === "string" ? csv : "", mode);
   if (!parsed.ok) return parsed;
   const sql = await getSql();
-  const applied = await applyCatalogueRows(sql, parsed.rows);
+  const preview = await previewCatalogueRows(sql, parsed.mode, parsed.rows);
+  if (preview.errors.length) {
+    return { ok: false as const, error: preview.errors.slice(0, 8).join(" "), errors: preview.errors, preview: preview.rows };
+  }
+  return { ok: true as const, mode: parsed.mode, preview: preview.rows, ignoredPrice: parsed.ignoredPrice };
+}
+
+export async function importCatalogueAdmin(csv: string, cookie?: string | null, mode?: string) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const parsed = parseCatalogueCsv(typeof csv === "string" ? csv : "", mode);
+  if (!parsed.ok) return parsed;
+  const sql = await getSql();
+  const preview = await previewCatalogueRows(sql, parsed.mode, parsed.rows);
+  if (preview.errors.length) {
+    return { ok: false as const, error: preview.errors.slice(0, 8).join(" "), errors: preview.errors };
+  }
+  const applied = await applyCatalogueRows(sql, parsed.rows, parsed.mode);
   await purgePublicStoreCache();
   return {
     ok: true as const,
@@ -247,4 +270,21 @@ export async function importCatalogueAdmin(csv: string, cookie?: string | null) 
     skipped: applied.skipped,
     ignoredPrice: parsed.ignoredPrice,
   };
+}
+
+export async function exportCatalogueAdmin(cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const sql = await getSql();
+  const products = await listAdminProducts(sql);
+  return { ok: true as const, csv: catalogToCsv(products) };
+}
+
+export async function seedCatalogueAdmin(cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const sql = await getSql();
+  const result = await seedQuoteCatalog(sql);
+  await purgePublicStoreCache();
+  return { ok: true as const, ...result };
 }

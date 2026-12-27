@@ -2,8 +2,11 @@ import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import {
   adminDeleteGarage,
+  adminExportCatalogue,
   adminImportCatalogue,
+  adminPreviewCatalogue,
   adminSaveGarage,
+  adminSeedCatalogue,
   adminSetApplicationStatus,
   adminSetBookingStatus,
   adminSetInquiryStatus,
@@ -499,67 +502,187 @@ export function InquiryList({ inquiries }: { inquiries: InquiryRecord[] }) {
   );
 }
 
-const IMPORT_TEMPLATE = `name,sku,category,vehicles,description,stock,cost_npr
-Pulsar 150 chain kit,NAW-CH-150,chains,bajaj-pulsar-150,Chain and both sprockets for the Pulsar 150.,12,2000
-`;
+const TEMPLATES = {
+  unpriced: `sku,name,category,vehicles,description,stock
+NAW-FRONT-PADS-PULSAR-150,Bajaj Pulsar 150 front brake pads,brakes,bajaj-pulsar-150,Front pads listed for the Pulsar 150.,0
+`,
+  prices: `sku,cost_npr
+NAW-FRONT-PADS-PULSAR-150,850
+`,
+  priced: `sku,name,category,vehicles,description,stock,cost_npr
+NAW-OIL-FILTER-ALTO,Suzuki Alto oil filter,filters,suzuki-alto,Oil filter listed for the Alto.,4,320
+`,
+} as const;
+
+type ImportMode = keyof typeof TEMPLATES;
+
+function downloadCsv(filename: string, csv: string) {
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export function CatalogueImport() {
   const router = useRouter();
-  const [csv, setCsv] = useState(IMPORT_TEMPLATE);
+  const [mode, setMode] = useState<ImportMode>("unpriced");
+  const [csv, setCsv] = useState<string>(TEMPLATES.unpriced);
   const [message, setMessage] = useState("");
+  const [preview, setPreview] = useState<{ line: number; sku: string; action: string; detail: string }[]>([]);
+  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function submit(event: FormEvent) {
+  async function previewFile(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
-    const result = await adminImportCatalogue({ data: { csv } });
+    setReady(false);
+    const result = await adminPreviewCatalogue({ data: { csv, mode } });
+    setBusy(false);
+    if (!result.ok) {
+      setPreview("preview" in result && Array.isArray(result.preview) ? result.preview : []);
+      setMessage(result.error);
+      return;
+    }
+    setPreview(result.preview);
+    setReady(true);
+    setMessage("Preview is ready. Check the rows, then save.");
+  }
+
+  async function saveFile() {
+    if (!ready) return;
+    setBusy(true);
+    setMessage("");
+    const result = await adminImportCatalogue({ data: { csv, mode } });
     setBusy(false);
     if (!result.ok) {
       setMessage(result.error);
       return;
     }
-    const skipped = result.skipped.length ? ` Skipped unknown SKUs: ${result.skipped.join(", ")}.` : "";
-    const prices = result.ignoredPrice ? " Price columns were ignored." : "";
-    setMessage(`Saved ${result.updated} products.${skipped}${prices}`);
+    const skipped = result.skipped.length ? ` Left unchanged: ${result.skipped.join(", ")}.` : "";
+    setMessage(`Saved ${result.updated} rows.${skipped}`);
+    setReady(false);
     await router.invalidate();
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="mt-4 grid gap-3">
+    <div className="mt-4 grid gap-3">
       <p className="max-w-2xl text-sm text-muted">
-        New products need name, sku, category, vehicles, description, stock, and cost_npr or
-        price_npr. The selling price is the supplier cost plus 20 percent. A file with only sku and
-        stock still updates the cage. Supplier cost stays on the desk.
+        Choose the file type, preview the rows, then save. Blank prices leave an existing price
+        unchanged. Parts that are not in the file stay as they are. A repeated SKU does not create a
+        second listing. Supplier cost stays on the desk. The selling price is cost plus 20 percent.
       </p>
-      <textarea
-        value={csv}
-        onChange={(event) => setCsv(event.target.value)}
-        rows={10}
-        spellCheck={false}
-        className="w-full rounded-2xl border border-line bg-surface p-4 font-mono text-sm"
-      />
-      <label className="text-sm text-muted">
-        Or choose a .csv file
-        <input
-          type="file"
-          accept=".csv,text/csv"
-          className="mt-1 block w-full text-sm"
-          onChange={async (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            setCsv(await file.text());
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["unpriced", "New parts without prices"],
+            ["prices", "Supplier prices for existing parts"],
+            ["priced", "New parts with prices"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            className={`rounded-full border px-3 py-2 text-sm ${mode === id ? "border-copper text-copper" : "border-line"}`}
+            onClick={() => {
+              setMode(id);
+              setCsv(TEMPLATES[id]);
+              setPreview([]);
+              setReady(false);
+              setMessage("");
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <button type="button" className="text-copper" onClick={() => downloadCsv(`${mode}-template.csv`, TEMPLATES[mode])}>
+          Download this template
+        </button>
+        <button
+          type="button"
+          className="text-copper"
+          onClick={() => {
+            void adminExportCatalogue().then((result) => {
+              if (result.ok) downloadCsv("nepal-auto-world-catalog.csv", result.csv);
+              else setMessage(result.error);
+            });
           }}
+        >
+          Download current catalog
+        </button>
+        <button
+          type="button"
+          className="text-copper"
+          onClick={() => {
+            void adminSeedCatalogue().then((result) => {
+              if (!result.ok) {
+                setMessage(result.error);
+                return;
+              }
+              setMessage(`Catalog listings ready. Added ${result.inserted}. Kept ${result.kept} existing rows unchanged.`);
+              void router.invalidate();
+            });
+          }}
+        >
+          Add missing catalog listings
+        </button>
+      </div>
+      <form onSubmit={(event) => void previewFile(event)} className="grid gap-3">
+        <textarea
+          value={csv}
+          onChange={(event) => {
+            setCsv(event.target.value);
+            setReady(false);
+          }}
+          rows={10}
+          spellCheck={false}
+          className="w-full rounded-2xl border border-line bg-surface p-4 font-mono text-sm"
         />
-      </label>
+        <label className="text-sm text-muted">
+          Or choose a .csv file
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            className="mt-1 block w-full text-sm"
+            onChange={async (event) => {
+              const file = event.target.files?.[0];
+              if (!file) return;
+              setCsv(await file.text());
+              setReady(false);
+            }}
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={busy}
+          className="h-12 w-fit rounded-full border border-line px-6 text-sm disabled:opacity-60"
+        >
+          {busy ? "Checking…" : "Preview rows"}
+        </button>
+      </form>
+      {preview.length ? (
+        <ul className="grid gap-2 text-sm">
+          {preview.map((row) => (
+            <li key={`${row.line}-${row.sku}`} className="rounded-xl border border-line bg-surface px-3 py-2">
+              Line {row.line}: {row.sku} — {row.action}. {row.detail}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <button
-        type="submit"
-        disabled={busy}
+        type="button"
+        disabled={busy || !ready}
+        onClick={() => void saveFile()}
         className="h-12 w-fit rounded-full bg-copper px-6 text-sm font-medium text-white disabled:opacity-60"
       >
-        {busy ? "Importing…" : "Update cage stock"}
+        Save previewed rows
       </button>
       {message ? <p className="text-sm">{message}</p> : null}
-    </form>
+    </div>
   );
 }

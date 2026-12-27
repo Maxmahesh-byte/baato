@@ -19,13 +19,35 @@ export function formatWhatsappDisplay(e164: string): string {
   return digits ? `+${digits}` : "";
 }
 
-export function productWhatsappMessage(partName: string, sku: string): string {
+export function productWhatsappMessage(partName: string, sku: string, vehicle?: string): string {
   return [
     "Namaste Nepal Auto World,",
     `I am asking about this part: ${partName}`,
     `Part number: ${sku}`,
-    "My vehicle (make, model, year):",
+    vehicle?.trim() ? `Vehicle: ${vehicle.trim()}` : "My vehicle (make, model, year):",
   ].join("\n");
+}
+
+export function quotePriceWhatsappMessage(partName: string, sku: string, vehicle: string): string {
+  return [
+    "Namaste Nepal Auto World,",
+    "Please send the price for this listed part.",
+    `Part: ${partName}`,
+    `Part number: ${sku}`,
+    vehicle.trim() ? `Vehicle: ${vehicle.trim()}` : "My vehicle (make, model, year):",
+  ].join("\n");
+}
+
+export function quotePriceMailto(
+  email: string,
+  partName: string,
+  sku: string,
+  vehicle: string,
+): string {
+  const subject = `Price request: ${partName}`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    quotePriceWhatsappMessage(partName, sku, vehicle),
+  )}`;
 }
 
 export function generalWhatsappMessage(): string {

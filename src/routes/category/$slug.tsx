@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { paginate } from "@/components/catalog-pager";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { categoryBySlug } from "@/lib/catalog";
@@ -37,6 +38,8 @@ export const Route = createFileRoute("/category/$slug")({
 
 function CategoryPage() {
   const { category, items } = Route.useLoaderData();
+  const page = (Route.useSearch() as { page?: string }).page;
+  const paged = paginate(items, Number(page) || 1);
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <JsonLd
@@ -73,7 +76,7 @@ function CategoryPage() {
       <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">{category.copy}</p>
       {items.length ? (
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((p) => (
+          {paged.slice.map((p) => (
             <PartCard key={p.slug} part={p} />
           ))}
         </div>
@@ -86,6 +89,20 @@ function CategoryPage() {
           with the vehicle and a picture of the old part.
         </p>
       )}
+      {paged.pages > 1 ? (
+        <p className="mt-6 text-sm text-muted">
+          Page {paged.page} of {paged.pages}.{" "}
+          {paged.page < paged.pages ? (
+            <Link to="/category/$slug" params={{ slug: category.slug }} search={{ page: String(paged.page + 1) } as never} className="text-copper">
+              Next page
+            </Link>
+          ) : (
+            <Link to="/category/$slug" params={{ slug: category.slug }} search={{ page: String(paged.page - 1) } as never} className="text-copper">
+              Previous page
+            </Link>
+          )}
+        </p>
+      ) : null}
       <p className="mt-8 text-sm">
         <Link to="/parts" search={{ cat: category.slug }} className="text-copper">
           Open this system in the full catalog

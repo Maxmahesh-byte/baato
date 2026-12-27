@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { CheckoutForm } from "@/components/checkout-form";
+import { isQuoteOnly } from "@/lib/catalog";
 import { capQty } from "@/lib/checkout";
 import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { useCart } from "@/lib/cart";
@@ -50,7 +51,8 @@ function CartPage() {
   const rows = lines
     .map((line) => {
       const part = partBySlug(line.slug);
-      return part ? { part: withSellableStock(part, stock[part.slug]), qty: line.qty } : null;
+      if (!part || isQuoteOnly(part)) return null;
+      return { part: withSellableStock(part, stock[part.slug]), qty: line.qty };
     })
     .filter((row): row is NonNullable<typeof row> => !!row);
 

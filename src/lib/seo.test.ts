@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { indexableVehicles, partBySlug, parts, vehicles } from "./catalog.ts";
+import { quoteCatalog } from "./quote-catalog.ts";
 import {
   organizationNode,
   partTypeJsonLd,
@@ -85,6 +86,7 @@ describe("sitemap and robots", () => {
     assert.match(xml, /\/guides</);
     assert.match(xml, /\/guides\/ask-with-a-photo</);
     for (const part of parts) assert.match(xml, new RegExp(`/parts/${part.slug}<`));
+    for (const part of quoteCatalog) assert.match(xml, new RegExp(`/parts/${part.slug}<`));
     assert.equal(xml.includes("/admin"), false);
     assert.equal(xml.includes("/api"), false);
     assert.ok(vehicles.length > 0);

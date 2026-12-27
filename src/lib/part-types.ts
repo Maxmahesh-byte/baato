@@ -242,8 +242,8 @@ export function vehiclesForType(type: PartType) {
 }
 
 export function priceRange(items: Part[]) {
-  if (items.length === 0) return null;
-  const prices = items.map((p) => p.price);
+  const prices = items.filter((part) => part.price > 0).map((p) => p.price);
+  if (prices.length === 0) return null;
   return { low: Math.min(...prices), high: Math.max(...prices) };
 }
 

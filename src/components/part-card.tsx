@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { Part } from "@/lib/catalog";
+import { isQuoteOnly, type Part } from "@/lib/catalog";
 import { vehicleName } from "@/lib/catalog";
 import { npr } from "@/lib/utils";
 
 export function PartCard({ part }: { part: Part }) {
+  const quoteOnly = isQuoteOnly(part);
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
       <Link to="/parts/$slug" params={{ slug: part.slug }} className="block">
@@ -25,9 +26,17 @@ export function PartCard({ part }: { part: Part }) {
         <p className="text-sm leading-relaxed text-muted">{part.lead}</p>
         <p className="text-xs text-muted">{part.vehicles.map(vehicleName).join(" · ")}</p>
         <div className="mt-auto flex items-end justify-between pt-3">
-          <p className="text-lg tabular-nums">{npr(part.price)}</p>
-          <p className={`rounded-full px-2 py-1 text-xs font-medium ${part.stock > 0 ? "bg-amber/30 text-navy" : "bg-bg text-muted"}`}>
-            {part.stock > 0 ? `${part.stock} in stock` : "Enquire"}
+          {quoteOnly ? (
+            <p className="text-base font-medium text-navy">Price on request</p>
+          ) : (
+            <p className="text-lg tabular-nums">{npr(part.price)}</p>
+          )}
+          <p
+            className={`rounded-full px-2 py-1 text-xs font-medium ${
+              quoteOnly ? "bg-bg text-navy" : part.stock > 0 ? "bg-amber/30 text-navy" : "bg-bg text-muted"
+            }`}
+          >
+            {quoteOnly ? "Ask for price" : part.stock > 0 ? `${part.stock} in stock` : "Enquire"}
           </p>
         </div>
       </div>

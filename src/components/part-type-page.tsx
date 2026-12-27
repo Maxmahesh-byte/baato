@@ -53,8 +53,9 @@ export function PartTypePage({
         </p>
       ) : (
         <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm text-muted">
-          We don't have {type.noun} in the online catalog yet, so we don't show a price here. Tell
-          us your vehicle and we'll check what we can supply.
+          {items.length
+            ? `These ${type.noun} are listed. Where a price is not shown yet, ask for the price with the vehicle name.`
+            : `We don't have ${type.noun} in the online catalog yet, so we don't show a price here. Tell us your vehicle and we'll check what we can supply.`}
         </p>
       )}
 
@@ -62,7 +63,7 @@ export function PartTypePage({
         <section className="mt-10">
           <h2 className="font-display text-3xl tracking-wide">{type.name} we stock</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((p) => (
+            {items.slice(0, 24).map((p) => (
               <PartCard key={p.slug} part={p} />
             ))}
           </div>

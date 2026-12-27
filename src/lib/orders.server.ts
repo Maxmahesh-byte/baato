@@ -247,7 +247,7 @@ async function publicIfMatch(code: string, phone: string): Promise<PublicOrder |
 function checkoutFailure(err: unknown): string | null {
   const message = err instanceof Error ? err.message : String(err ?? "");
   const match = message.match(
-    /(Your dispatch list is empty\.|A line in the dispatch list is invalid\.|Quantity for .+ is invalid\.|.+ is out of stock\.|Only \d+ of .+ are in stock\.|Order counter is missing)/,
+    /(Your dispatch list is empty\.|A line in the dispatch list is invalid\.|Quantity for .+ is invalid\.|.+ is out of stock\.|Only \d+ of .+ are in stock\.|.+ is listed for a price request and cannot be ordered yet\.|Order counter is missing)/,
   );
   return match?.[1] ?? null;
 }

@@ -54,17 +54,22 @@ async function liveSitemapPaths(): Promise<string[]> {
   const { isLiveStore } = await import("../../src/lib/store-mode.ts");
   if (!isLiveStore()) return indexablePaths();
   const { getSql } = await import("../../src/lib/db.ts");
-  const { listDbProducts } = await import("../../src/lib/products.server.ts");
+  const { listStorefrontParts } = await import("../../src/lib/storefront.server.ts");
   const { listActiveGarageSummaries } = await import("../../src/lib/garages.server.ts");
+  const { partTypes } = await import("../../src/lib/part-types.ts");
   const sql = await getSql();
-  const [products, garages] = await Promise.all([listDbProducts(sql), listActiveGarageSummaries(sql)]);
+  const [catalog, garages] = await Promise.all([listStorefrontParts(), listActiveGarageSummaries(sql)]);
   const base = indexablePaths().filter(
     (path) => !path.startsWith("/parts/") && !/^\/garages\/(?!join$)/.test(path),
   );
+  const typePaths = partTypes
+    .filter((type) => catalog.some((part) => type.match(part)))
+    .map((type) => `/parts/${type.slug}`);
   return [
     ...base,
     ...garages.map((garage) => `/garages/${garage.slug}`),
-    ...products.map((part) => `/parts/${part.slug}`),
+    ...catalog.map((part) => `/parts/${part.slug}`),
+    ...typePaths,
   ];
 }
 
