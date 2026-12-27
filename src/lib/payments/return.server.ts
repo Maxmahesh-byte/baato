@@ -1,5 +1,6 @@
 import { parseEsewaDataParam } from "./esewa";
 import { orderCodeFromCookie, verifyProviderRef, webhookSecretOk } from "../orders.server";
+import { readRuntimeEnv } from "../runtime-env";
 
 function redirect(location: string): Response {
   return new Response(null, { status: 303, headers: { location } });
@@ -59,7 +60,7 @@ export async function handleKhaltiReturn(request: Request): Promise<Response> {
 }
 
 export async function handleFonepayWebhook(request: Request): Promise<Response> {
-  const expected = process.env.FONEPAY_WEBHOOK_SECRET?.trim() ?? "";
+  const expected = readRuntimeEnv("FONEPAY_WEBHOOK_SECRET") ?? "";
   if (!expected) {
     return Response.json(
       { ok: false, error: "Set FONEPAY_WEBHOOK_SECRET before calling this route." },

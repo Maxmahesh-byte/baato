@@ -11,7 +11,16 @@ export function siteOrigin(
   env?: Record<string, string | undefined>,
 ): string {
   const source = env ?? (typeof process !== "undefined" ? process.env : {});
-  const fromEnv = typeof source.APP_ORIGIN === "string" ? source.APP_ORIGIN : "";
+  const cfEnv =
+    !env && typeof globalThis !== "undefined"
+      ? (globalThis as { __env__?: Record<string, unknown> }).__env__
+      : undefined;
+  const fromEnv =
+    typeof source.APP_ORIGIN === "string" && source.APP_ORIGIN.trim()
+      ? source.APP_ORIGIN
+      : typeof cfEnv?.APP_ORIGIN === "string"
+        ? cfEnv.APP_ORIGIN
+        : "";
   const viteOrigin =
     !env &&
     typeof import.meta !== "undefined" &&

@@ -2,6 +2,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import type { Sql } from "./db";
 import { getSql, withTransaction } from "./db";
+import { readRuntimeEnv } from "./runtime-env";
 import type { TaggedSql } from "./sql-tag";
 import {
   isInquiryStatus,
@@ -140,7 +141,7 @@ function asRaw(value: unknown): RawPayment {
 }
 
 function requestOrigin(): string {
-  const configured = process.env.APP_ORIGIN?.trim();
+  const configured = readRuntimeEnv("APP_ORIGIN");
   if (configured) return configured.replace(/\/$/, "");
   try {
     const request = getRequest();

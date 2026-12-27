@@ -1,52 +1,67 @@
 import { ESEWA_FORM_URL, ESEWA_STATUS_URL } from "./payments/esewa";
 import { FONEPAY_API } from "./payments/fonepay";
 import { KHALTI_API } from "./payments/khalti";
+import { readRuntimeEnv } from "./runtime-env";
 import { publicConfigFromEnv, type PublicShopConfig } from "./shop-config";
 import { SITE } from "./site";
 
+function shopEnv(): Record<string, string | undefined> {
+  return {
+    WHATSAPP_E164: readRuntimeEnv("WHATSAPP_E164"),
+    SELLER_PAN: readRuntimeEnv("SELLER_PAN"),
+    ESEWA_PRODUCT_CODE: readRuntimeEnv("ESEWA_PRODUCT_CODE"),
+    ESEWA_SECRET_KEY: readRuntimeEnv("ESEWA_SECRET_KEY"),
+    KHALTI_SECRET_KEY: readRuntimeEnv("KHALTI_SECRET_KEY"),
+    FONEPAY_MERCHANT_CODE: readRuntimeEnv("FONEPAY_MERCHANT_CODE"),
+    FONEPAY_USERNAME: readRuntimeEnv("FONEPAY_USERNAME"),
+    FONEPAY_PASSWORD: readRuntimeEnv("FONEPAY_PASSWORD"),
+    FONEPAY_SECRET: readRuntimeEnv("FONEPAY_SECRET"),
+  };
+}
+
 export function getPublicShopConfig(): PublicShopConfig {
-  return publicConfigFromEnv(process.env);
+  return publicConfigFromEnv(shopEnv());
 }
 
 export function sellerFromEnv() {
   return {
-    legalName: process.env.SELLER_LEGAL_NAME?.trim() || "Nepal Auto World",
-    address: process.env.SELLER_ADDRESS?.trim() || "Kathmandu, Nepal",
-    pan: process.env.SELLER_PAN?.trim() || "",
-    phone: process.env.SELLER_PHONE?.trim() || SITE.phone,
+    legalName: readRuntimeEnv("SELLER_LEGAL_NAME") || "Nepal Auto World",
+    address: readRuntimeEnv("SELLER_ADDRESS") || "Kathmandu, Nepal",
+    pan: readRuntimeEnv("SELLER_PAN") || "",
+    phone: readRuntimeEnv("SELLER_PHONE") || SITE.phone,
   };
 }
 
 export function esewaEnv() {
-  const productCode = process.env.ESEWA_PRODUCT_CODE?.trim() ?? "";
-  const secret = process.env.ESEWA_SECRET_KEY?.trim() ?? "";
-  const prod = process.env.ESEWA_ENV === "prod";
+  const productCode = readRuntimeEnv("ESEWA_PRODUCT_CODE") ?? "";
+  const secret = readRuntimeEnv("ESEWA_SECRET_KEY") ?? "";
+  const prod = readRuntimeEnv("ESEWA_ENV") === "prod";
   return {
     enabled: Boolean(productCode && secret),
     productCode,
     secret,
-    formUrl: process.env.ESEWA_FORM_URL?.trim() || (prod ? ESEWA_FORM_URL.prod : ESEWA_FORM_URL.uat),
-    statusUrl: process.env.ESEWA_STATUS_URL?.trim() || (prod ? ESEWA_STATUS_URL.prod : ESEWA_STATUS_URL.uat),
+    formUrl: readRuntimeEnv("ESEWA_FORM_URL") || (prod ? ESEWA_FORM_URL.prod : ESEWA_FORM_URL.uat),
+    statusUrl: readRuntimeEnv("ESEWA_STATUS_URL") || (prod ? ESEWA_STATUS_URL.prod : ESEWA_STATUS_URL.uat),
   };
 }
 
 export function khaltiEnv() {
-  const secret = process.env.KHALTI_SECRET_KEY?.trim() ?? "";
-  const prod = process.env.KHALTI_ENV === "prod";
+  const secret = readRuntimeEnv("KHALTI_SECRET_KEY") ?? "";
+  const prod = readRuntimeEnv("KHALTI_ENV") === "prod";
   return {
     enabled: Boolean(secret),
     secret,
-    baseUrl: process.env.KHALTI_API_URL?.trim() || (prod ? KHALTI_API.prod : KHALTI_API.uat),
+    baseUrl: readRuntimeEnv("KHALTI_API_URL") || (prod ? KHALTI_API.prod : KHALTI_API.uat),
   };
 }
 
 export function fonepayEnv() {
-  const merchantCode = process.env.FONEPAY_MERCHANT_CODE?.trim() ?? "";
-  const username = process.env.FONEPAY_USERNAME?.trim() ?? "";
-  const password = process.env.FONEPAY_PASSWORD?.trim() ?? "";
-  const secret = process.env.FONEPAY_SECRET?.trim() ?? "";
-  const prod = process.env.FONEPAY_ENV === "prod";
-  const root = process.env.FONEPAY_API_URL?.trim() || (prod ? FONEPAY_API.prod : FONEPAY_API.uat);
+  const merchantCode = readRuntimeEnv("FONEPAY_MERCHANT_CODE") ?? "";
+  const username = readRuntimeEnv("FONEPAY_USERNAME") ?? "";
+  const password = readRuntimeEnv("FONEPAY_PASSWORD") ?? "";
+  const secret = readRuntimeEnv("FONEPAY_SECRET") ?? "";
+  const prod = readRuntimeEnv("FONEPAY_ENV") === "prod";
+  const root = readRuntimeEnv("FONEPAY_API_URL") || (prod ? FONEPAY_API.prod : FONEPAY_API.uat);
   return {
     enabled: Boolean(merchantCode && username && password && secret),
     merchantCode,

@@ -9,6 +9,7 @@ import {
 } from "./admin-session";
 import { applyFulfillmentUpdate, listAdminOrders, type AdminOrder } from "./admin-store";
 import { getSql, withTransaction } from "./db";
+import { readRuntimeEnv } from "./runtime-env";
 import { isFulfillment } from "./fulfillment";
 import {
   inventoryLines,
@@ -33,7 +34,7 @@ import { isInquiryStatus, type InquiryRecord } from "./checkout";
 import { listInquiries, setInquiryStatus, invoicePdfForCode, settleCodPayment } from "./orders.server";
 
 function secureCookie(): boolean {
-  const configured = process.env.APP_ORIGIN?.trim();
+  const configured = readRuntimeEnv("APP_ORIGIN");
   if (configured) return configured.startsWith("https://");
   try {
     const request = getRequest();
