@@ -172,19 +172,36 @@ export function expandSearchQuery(query: string): ExpandedQuery {
   };
 }
 
+const SEARCH_STOP_WORDS = new Set(["a", "an", "the", "for", "and", "of", "with"]);
+
+function compactMatch(part: Part, compact: string): boolean {
+  if (compact.length < 3) return false;
+  if (compactPartNumber(part.sku).includes(compact) || compactPartNumber(part.name).includes(compact)) {
+    return true;
+  }
+  return part.specs.some((spec) => compactPartNumber(spec.value).includes(compact));
+}
+
+function termMatch(haystack: string, terms: string[]): boolean {
+  return terms.some((term) => term.length > 0 && haystack.includes(term));
+}
+
+function tokenMatches(part: Part, haystack: string, token: string): boolean {
+  if (haystack.includes(token)) return true;
+  if (compactMatch(part, compactPartNumber(token))) return true;
+  return termMatch(haystack, expandSearchQuery(token).terms);
+}
+
 export function partMatchesQuery(part: Part, query: string): boolean {
   const expanded = expandSearchQuery(query);
   if (!expanded.normalized) return true;
   const haystack = partHaystack(part);
-  const compactSku = compactPartNumber(part.sku);
-  const compactName = compactPartNumber(part.name);
-  if (expanded.compact.length >= 3) {
-    if (compactSku.includes(expanded.compact) || compactName.includes(expanded.compact)) return true;
-    for (const spec of part.specs) {
-      if (compactPartNumber(spec.value).includes(expanded.compact)) return true;
-    }
-  }
-  return expanded.terms.some((term) => haystack.includes(term));
+  if (compactMatch(part, expanded.compact)) return true;
+  if (termMatch(haystack, expanded.terms)) return true;
+
+  const tokens = expanded.normalized.split(" ").filter((token) => token && !SEARCH_STOP_WORDS.has(token));
+  if (tokens.length < 2) return false;
+  return tokens.every((token) => tokenMatches(part, haystack, token));
 }
 
 export function matchingVehicles(query: string) {

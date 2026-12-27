@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { findPart } from "./checkout.ts";
+import { quoteCatalog, quotePartBySlug } from "./quote-catalog.ts";
 import {
   compactPartNumber,
   expandSearchQuery,
@@ -36,5 +37,25 @@ describe("OEM and workshop search", () => {
   it("finds a vehicle by model name", () => {
     const hits = matchingVehicles("Alto");
     assert.ok(hits.some((vehicle) => vehicle.slug === "suzuki-alto"));
+  });
+
+  it("matches a vehicle and a part in any word order", () => {
+    const sample = findPart("pulsar-150-chain-kit");
+    const listed = quotePartBySlug("bajaj-pulsar-150-chain-quote");
+    assert.ok(sample);
+    assert.ok(listed);
+    for (const part of [sample, listed]) {
+      assert.equal(partMatchesQuery(part, "pulsar"), true, part.slug);
+      assert.equal(partMatchesQuery(part, "chain"), true, part.slug);
+      assert.equal(partMatchesQuery(part, "pulsar chain"), true, part.slug);
+      assert.equal(partMatchesQuery(part, "chain pulsar"), true, part.slug);
+    }
+    const pads = quotePartBySlug("bajaj-pulsar-150-front-pads-quote");
+    assert.ok(pads);
+    assert.equal(partMatchesQuery(pads, "pulsar chain"), false);
+    const altoOil = quoteCatalog.find((part) => part.slug === "suzuki-alto-oil-filter-quote");
+    assert.ok(altoOil);
+    assert.equal(partMatchesQuery(altoOil, "alto oil"), true);
+    assert.equal(partMatchesQuery(altoOil, "oil alto"), true);
   });
 });

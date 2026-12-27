@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" role="img" aria-label="Wiper blades">
+  <rect width="320" height="240" fill="#F4F6F8"/>
+  <path d="M52 168 L248 78" stroke="#0B1F3A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M68 176 L264 86" stroke="#E1251B" stroke-width="8" stroke-linecap="round"/>
+  <rect x="146" y="112" width="28" height="18" rx="4" fill="#0B1F3A" transform="rotate(-28 160 121)"/>
+</svg>

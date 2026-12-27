@@ -62,7 +62,7 @@ export function PartTypePage({
       {items.length > 0 ? (
         <section className="mt-10">
           <h2 className="font-display text-3xl tracking-wide">{type.name} we stock</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {items.slice(0, 24).map((p) => (
               <PartCard key={p.slug} part={p} />
             ))}

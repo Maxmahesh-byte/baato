@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" role="img" aria-label="Oil and air filters">
+  <rect width="320" height="240" fill="#F4F6F8"/>
+  <rect x="58" y="58" width="88" height="124" rx="16" fill="#0B1F3A"/>
+  <rect x="70" y="78" width="64" height="10" rx="3" fill="#E1251B"/>
+  <rect x="70" y="98" width="64" height="8" rx="3" fill="#C4A574"/>
+  <rect x="70" y="116" width="64" height="8" rx="3" fill="#C4A574"/>
+  <rect x="70" y="134" width="64" height="8" rx="3" fill="#C4A574"/>
+  <rect x="168" y="72" width="96" height="96" rx="10" fill="#FFFFFF" stroke="#0B1F3A" stroke-width="8"/>
+  <g stroke="#C4A574" stroke-width="6">
+    <path d="M184 92 H248"/>
+    <path d="M184 112 H248"/>
+    <path d="M184 132 H248"/>
+    <path d="M184 152 H248"/>
+  </g>
+</svg>

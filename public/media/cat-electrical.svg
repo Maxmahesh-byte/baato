@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" role="img" aria-label="Battery">
+  <rect width="320" height="240" fill="#F4F6F8"/>
+  <rect x="70" y="78" width="180" height="108" rx="12" fill="#0B1F3A"/>
+  <rect x="92" y="58" width="28" height="24" rx="4" fill="#E1251B"/>
+  <rect x="200" y="58" width="28" height="24" rx="4" fill="#8A93A0"/>
+  <rect x="92" y="108" width="56" height="12" rx="3" fill="#FFFFFF"/>
+  <rect x="114" y="96" width="12" height="36" rx="3" fill="#FFFFFF"/>
+  <rect x="176" y="114" width="48" height="12" rx="3" fill="#FFFFFF"/>
+</svg>

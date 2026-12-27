@@ -292,9 +292,13 @@ function Home() {
             All parts
           </Link>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {featured.length ? (
-            featured.map((part) => <PartCard key={part.slug} part={part} />)
+            featured.map((part) => (
+              <div key={part.slug} className="min-w-0">
+                <PartCard part={part} />
+              </div>
+            ))
           ) : (
             <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:col-span-2 lg:col-span-4">
               <div className="grid md:grid-cols-[220px_1fr]">

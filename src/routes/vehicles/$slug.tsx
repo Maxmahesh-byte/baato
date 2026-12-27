@@ -109,7 +109,7 @@ function VehiclePage() {
           with the year and a picture of the old part.
         </p>
       ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {paged.slice.map((p) => (
             <PartCard key={p.slug} part={p} />
           ))}

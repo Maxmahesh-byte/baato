@@ -108,8 +108,8 @@ function Catalog() {
           Showing results for {hint}.
         </p>
       ) : null}
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_280px]">
-        <div>
+      <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0">
           {ready && savedVehicle ? (
             <p className="mb-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
               Saved vehicle: <strong>{savedVehicle.name}</strong>
@@ -185,9 +185,9 @@ function Catalog() {
             </div>
           ) : (
             <>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
                 {paged.slice.map((p) => (
-                  <div key={p.slug}>
+                  <div key={p.slug} className="min-w-0">
                     <PartCard part={p} />
                     {ready && saved?.slug && partListsVehicle(p, saved.slug) ? (
                       <p className="mt-2 text-xs text-muted">Listed for your saved vehicle. Confirm the year and size before you order.</p>

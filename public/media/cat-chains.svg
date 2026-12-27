@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" role="img" aria-label="Chain and sprocket">
+  <rect width="320" height="240" fill="#F4F6F8"/>
+  <circle cx="118" cy="122" r="62" fill="none" stroke="#0B1F3A" stroke-width="10"/>
+  <circle cx="118" cy="122" r="18" fill="#E1251B"/>
+  <g fill="#0B1F3A">
+    <rect x="110" y="48" width="16" height="18" rx="3"/>
+    <rect x="110" y="178" width="16" height="18" rx="3"/>
+    <rect x="44" y="114" width="18" height="16" rx="3"/>
+    <rect x="174" y="114" width="18" height="16" rx="3"/>
+    <rect x="62" y="68" width="16" height="16" rx="3" transform="rotate(-40 70 76)"/>
+    <rect x="158" y="68" width="16" height="16" rx="3" transform="rotate(40 166 76)"/>
+    <rect x="62" y="160" width="16" height="16" rx="3" transform="rotate(40 70 168)"/>
+    <rect x="158" y="160" width="16" height="16" rx="3" transform="rotate(-40 166 168)"/>
+  </g>
+  <circle cx="214" cy="122" r="38" fill="none" stroke="#0B1F3A" stroke-width="8"/>
+  <circle cx="214" cy="122" r="12" fill="#E1251B"/>
+  <path d="M118 60 C168 42, 214 70, 214 84" fill="none" stroke="#C4A574" stroke-width="8" stroke-linecap="round"/>
+  <path d="M118 184 C168 202, 214 174, 214 160" fill="none" stroke="#C4A574" stroke-width="8" stroke-linecap="round"/>
+</svg>
