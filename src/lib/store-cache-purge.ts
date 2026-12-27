@@ -1,10 +1,8 @@
-import { clearPublicCache } from "./public-page-cache.ts";
 import { isCloudflareWorkers } from "./runtime-env.ts";
 
 /** Drop cached public HTML after stock, catalog, garage, checkout, or booking changes. */
 export async function purgePublicStoreCache(): Promise<void> {
   if (!isCloudflareWorkers()) return;
-  clearPublicCache();
   try {
     const specifier = "cloudflare:workers";
     const workers = (await import(specifier)) as {
@@ -12,6 +10,6 @@ export async function purgePublicStoreCache(): Promise<void> {
     };
     await workers.cache?.purge?.({ purgeEverything: true });
   } catch {
-    // Local Wrangler and hosts without Workers Cache keep the short TTL instead.
+    // Local Wrangler without Workers Cache just renders the next request.
   }
 }

@@ -15,7 +15,6 @@ import {
   testRobotsTxt,
 } from "../../src/lib/cloudflare-http.ts";
 import { withRequestDb } from "../../src/lib/db.ts";
-import { publicCacheKey, readPublicCache, writePublicCache } from "../../src/lib/public-page-cache.ts";
 import { withRequestHost } from "../../src/lib/request-host.server.ts";
 import { sitemapXml, robotsTxt, indexablePaths } from "../../src/lib/seo.ts";
 import { siteOrigin } from "../../src/lib/site.ts";
@@ -24,8 +23,6 @@ interface StoreEvent {
   url: URL;
   req: { method: string; headers: Headers };
 }
-
-const PUBLIC_TTL_MS = 3_600_000;
 
 function requestHost(event: StoreEvent): string {
   return (
@@ -90,23 +87,22 @@ export default async function storeRuntimeMiddleware(
   const host = requestHost(event);
   const method = (event.req.method ?? "GET").toUpperCase();
   const cacheable = isCacheablePublicGet(event.url.pathname, method);
-  const key = publicCacheKey(host, event.url.pathname + event.url.search);
 
-  if (cacheable) {
-    const cached = readPublicCache(key);
-    if (cached) {
-      cached.headers.set("x-store-cache", "isolate-hit");
-      return cached;
-    }
-  }
-
+  // Do not keep a second HTML cache inside the isolate. Workers Cache is shared
+  // and is purged after stock, price, garage, checkout, and booking writes.
+  // An isolate copy survives that purge on other isolates, then a cache miss
+  // can store the stale page again.
   return withRequestHost(host, () => withRequestDb(async () => {
     const result = await next();
     if (!(result instanceof Response)) return result;
     const headed = applyStoreHeaders(result, event);
     if (!cacheable) return headed;
-    const stored = await writePublicCache(key, headed, PUBLIC_TTL_MS);
-    stored.headers.set("x-store-cache", "miss");
-    return stored;
+    const headers = new Headers(headed.headers);
+    headers.set("x-store-cache", "miss");
+    return new Response(headed.body, {
+      status: headed.status,
+      statusText: headed.statusText,
+      headers,
+    });
   }));
 }
