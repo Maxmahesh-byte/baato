@@ -1,8 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { useState } from "react";
 import { Honeypot } from "@/components/honeypot";
 import { submitInquiry } from "@/lib/orders.functions";
-import { abs, contactEmail, SITE } from "@/lib/site";
+import { abs, SITE } from "@/lib/site";
+
+const rootRoute = getRouteApi("__root__");
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
+  const { contactEmail } = rootRoute.useLoaderData();
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,7 +32,7 @@ function Contact() {
       <h1 className="mt-2 font-display text-5xl tracking-wide">Ask before you order the wrong part.</h1>
       <p className="mt-3 text-muted">
         {SITE.operator}, {SITE.address}.
-        {contactEmail() ? ` Email ${contactEmail()}.` : ""} For a size question, include the model year and a photo of the old part.
+        {contactEmail ? ` Email ${contactEmail}.` : ""} For a size question, include the model year and a photo of the old part.
       </p>
       {sent ? (
         <p className="mt-8 rounded-2xl border border-line bg-surface p-6">

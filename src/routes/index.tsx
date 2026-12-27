@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   BatteryCharging,
@@ -87,9 +87,12 @@ const CATEGORY_TILES = [
   { label: "EV parts", to: "/vehicles/$slug" as const, slug: "byd-atto-3", icon: Zap, tone: "bg-[#0369A1]" },
 ];
 
+const rootRoute = getRouteApi("__root__");
+
 function Home() {
   const navigate = useNavigate();
   const { garages, parts: catalog } = Route.useLoaderData();
+  const { contactEmail } = rootRoute.useLoaderData();
   const [tab, setTab] = useState<FinderTab>("bike");
   const options = useMemo(() => finderVehicles(tab), [tab]);
   const [vehicle, setVehicle] = useState(options[0]?.slug ?? vehicles[0].slug);
@@ -108,7 +111,7 @@ function Home() {
 
   return (
     <main className="pb-20 lg:pb-0">
-      <JsonLd data={homeJsonLd(faqs)} />
+      <JsonLd data={homeJsonLd(faqs, contactEmail)} />
       <section className="bg-white">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
           <div>

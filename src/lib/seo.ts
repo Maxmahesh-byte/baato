@@ -18,13 +18,13 @@ export function breadcrumbNode(crumbs: Crumb[]) {
   };
 }
 
-export function organizationNode() {
+export function organizationNode(email = contactEmail()) {
   return {
     "@type": ["Organization", "AutoPartsStore"],
     name: SITE.legal,
     url: SITE.url,
     description: SITE.description,
-    email: contactEmail() || undefined,
+    email: email || undefined,
     currenciesAccepted: "NPR",
     paymentAccepted: "Cash on delivery",
     areaServed: { "@type": "Country", name: "Nepal" },
@@ -105,11 +105,11 @@ export function partTypeJsonLd(type: PartType, items: Part[]) {
   };
 }
 
-export function homeJsonLd(faqs: { q: string; a: string }[]) {
+export function homeJsonLd(faqs: { q: string; a: string }[], email?: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      organizationNode(),
+      organizationNode(email),
       {
         "@type": "WebSite",
         name: SITE.name,

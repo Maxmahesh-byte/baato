@@ -480,7 +480,8 @@ function ProductDesk({ products }: { products: import("@/lib/products.server").A
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     setBusy(true);
     setMessage("");
     const result = await adminSaveProduct({
@@ -502,7 +503,7 @@ function ProductDesk({ products }: { products: import("@/lib/products.server").A
       return;
     }
     setMessage(`Saved ${result.product.name}. Selling price NPR ${Math.round(result.product.pricePaisa / 100)}.`);
-    event.currentTarget.reset();
+    formElement.reset();
     await router.invalidate();
   }
 
