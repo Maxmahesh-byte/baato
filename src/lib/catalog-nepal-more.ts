@@ -250,4 +250,72 @@ export const moreNepalVehicles: Vehicle[] = [
       "High-voltage work goes through the authorised dealer.",
     ],
   },
+  {
+    slug: "byd-dolphin",
+    name: "BYD Dolphin",
+    kind: "Car",
+    ev: true,
+    image: "/media/filter.jpg",
+    intro:
+      "The BYD Dolphin is a compact electric hatchback now seen in Kathmandu traffic. Routine parts are the cabin filter, wipers, tyres, brake pads, and the 12 V battery.",
+    notes: [
+      "Battery electric: no engine oil, oil filter, spark plugs, or clutch.",
+      "Do not use an Atto 3 pad or filter listing for a Dolphin without checking the size.",
+      "High-voltage battery work goes through the authorised dealer; we do not sell traction batteries.",
+    ],
+  },
+  {
+    slug: "tata-tiago-ev",
+    name: "Tata Tiago EV",
+    kind: "Car",
+    ev: true,
+    image: "/media/brake.jpg",
+    intro:
+      "The Tiago EV is a small electric hatch used for city trips. Service parts are brakes, the cabin filter, tyres, and the 12 V battery — not the petrol Tiago filter list.",
+    notes: [
+      "Battery electric: no engine oil, oil filter, or clutch.",
+      "Do not order a petrol Tiago oil filter or clutch for this car.",
+      "Confirm the Tiago EV version before ordering pads or lights.",
+    ],
+  },
+  {
+    slug: "suzuki-brezza",
+    name: "Maruti Suzuki Brezza",
+    kind: "Car",
+    ev: false,
+    image: "/media/brake.jpg",
+    intro:
+      "The Brezza is a compact SUV used on Valley roads and the highway. Cabin filters, air filters, oil filters, and front pads are the usual service items.",
+    notes: [
+      "Petrol and older diesel Brezza engines use different filters. Write the engine from the Bluebook.",
+      "Front pads are an axle set. Rear drums or discs depend on the version.",
+      "If the listing is not in the catalog yet, send the model year and a photo of the old part.",
+    ],
+  },
+  {
+    slug: "tata-nexon",
+    name: "Tata Nexon",
+    kind: "Car",
+    image: "/media/filter.jpg",
+    intro:
+      "The petrol and diesel Nexon is a common compact SUV. It is not the Nexon EV — filters, pads, and clutch parts follow the engine, not the badge.",
+    notes: [
+      "Petrol and diesel Nexon engines use different oil and fuel filters.",
+      "Do not use a Nexon EV parts list for a petrol or diesel car.",
+      "Send the engine and year if you are not sure which filter is listed.",
+    ],
+  },
+  {
+    slug: "tata-tiago",
+    name: "Tata Tiago",
+    kind: "Car",
+    image: "/media/filter.jpg",
+    intro:
+      "The petrol Tiago is a small city car. Oil filter, air filter, and front pads are the usual workshop requests. The Tiago EV is a different car.",
+    notes: [
+      "Petrol Tiago service uses engine filters and a clutch. The Tiago EV does not.",
+      "Front pads are an axle set.",
+      "Ask with a photo if the catalog does not list the part yet.",
+    ],
+  },
 ];

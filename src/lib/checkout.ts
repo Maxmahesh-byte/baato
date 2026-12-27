@@ -124,21 +124,6 @@ export function pricedFromCatalog(slug: string): PricedPart | undefined {
   };
 }
 
-export function partHaystack(part: Part): string {
-  return [
-    part.name,
-    part.sku,
-    part.lead,
-    part.body,
-    part.quality,
-    part.category,
-    ...part.specs.flatMap((spec) => [spec.label, spec.value]),
-    ...part.vehicles.map((id) => vehicleName(id)),
-  ]
-    .join(" ")
-    .toLowerCase();
-}
-
 export function catalogHeading(opts: {
   query?: string;
   vehicleName?: string;
@@ -256,6 +241,8 @@ export function fitmentMessage(partName: string, sku: string): string {
 export function orderMessage(code: string): string {
   return `Namaste, this is Nepal Auto World order ${code}. I want to confirm dispatch.`;
 }
+
+export { partHaystack } from "./part-search.ts";
 
 /** Used by tests and the catalog page. */
 export function findPart(slug: string): Part | undefined {

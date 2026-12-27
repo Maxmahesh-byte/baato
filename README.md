@@ -99,7 +99,7 @@ Set these in the host environment. Names and purpose are listed in `.env.example
 - `CONTACT_EMAIL` — public contact email. Leave blank until mail delivery exists.
 - `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_REGISTRATION`, `SELLER_PAN` — printed on every bill. PAN is 9 digits. Leave `SELLER_PHONE` blank.
 - Apply `migrations/0007_products.sql` before adding products from the desk.
-- `WHATSAPP_E164` — Nepal mobile for the fitment and order buttons
+- `WHATSAPP_E164` — Nepal mobile for WhatsApp buttons. Production should set `9779849044030`. If unset, the store uses that published number.
 - `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_ENV` (`uat` or `prod`)
 - `KHALTI_SECRET_KEY`, `KHALTI_ENV`
 - `FONEPAY_MERCHANT_CODE`, `FONEPAY_USERNAME`, `FONEPAY_PASSWORD`, `FONEPAY_SECRET`, `FONEPAY_ENV`

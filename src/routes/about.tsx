@@ -8,7 +8,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Nepal Auto World sells motorcycle and car parts by model, delivers across Nepal, and lists partner garages that can fit them.",
+          "Nepal Auto World sells motorcycle, car, and EV parts by model and delivers across Nepal. Garages can apply to join.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/about") }],

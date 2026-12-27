@@ -1,4 +1,5 @@
 import { categories, indexableVehicles, parts, type Part } from "./catalog.ts";
+import { guides } from "./guides.ts";
 import { seededGarageSlugs } from "./garages.ts";
 import { towns } from "./nepal.ts";
 import { indexablePartTypes, type PartType } from "./part-types.ts";
@@ -139,6 +140,10 @@ export function indexablePaths(): string[] {
     "/faq",
     "/about",
     "/contact",
+    "/quote",
+    "/ev-parts",
+    "/guides",
+    ...guides.map((guide) => `/guides/${guide.slug}`),
     "/garages",
     "/garages/join",
     ...seededGarageSlugs.map((slug) => `/garages/${slug}`),

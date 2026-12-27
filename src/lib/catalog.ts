@@ -469,11 +469,11 @@ export function kindPlural(kind: Vehicle["kind"]) {
 export const MIN_PARTS_FOR_INDEX = 2;
 
 export function vehicleIsIndexable(slug: string) {
-  return partsForVehicle(slug).length >= MIN_PARTS_FOR_INDEX;
+  return Boolean(vehicleBySlug(slug));
 }
 
 export function indexableVehicles() {
-  return vehicles.filter((v) => vehicleIsIndexable(v.slug));
+  return vehicles;
 }
 
 export type FinderTab = "bike" | "scooter" | "car" | "ev";

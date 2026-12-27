@@ -16,6 +16,7 @@ import { useMemo, useState } from "react";
 import { BayPhoto } from "@/components/bay-photo";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
+import { SavedVehicleForm } from "@/components/saved-vehicle";
 import {
   finderVehicles,
   HOME_BRANDS,
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Find motorcycle and car parts by vehicle. Quality aftermarket parts, cash on delivery, and partner garages in Kathmandu, Pokhara, and Butwal.",
+          "Find motorcycle, car, and EV parts by vehicle. Cash on delivery across Nepal. Ask on WhatsApp or send a photo quote if the listing is not in the catalog yet.",
       },
       { name: "robots", content: seoRobots("index,follow") },
     ],
@@ -84,7 +85,7 @@ const CATEGORY_TILES = [
   { label: "Batteries", to: "/parts" as const, search: { q: "battery" }, icon: BatteryCharging, tone: "bg-[#0F766E]" },
   { label: "Lights", to: "/parts/$slug" as const, slug: "headlight-price-in-nepal", icon: Lightbulb, tone: "bg-[#C2410C]" },
   { label: "Chains", to: "/category/$slug" as const, slug: "chains", icon: Wrench, tone: "bg-[#9F1239]" },
-  { label: "EV parts", to: "/vehicles/$slug" as const, slug: "byd-atto-3", icon: Zap, tone: "bg-[#0369A1]" },
+  { label: "EV parts", to: "/ev-parts" as const, icon: Zap, tone: "bg-[#0369A1]" },
 ];
 
 const rootRoute = getRouteApi("__root__");
@@ -116,13 +117,14 @@ function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
           <div>
             <p className="inline-flex rounded-full bg-amber px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy">
-              Parts and garages
+              Parts desk in Kathmandu
             </p>
             <h1 className="mt-4 max-w-xl font-display text-5xl leading-[0.95] tracking-wide text-navy sm:text-6xl">
               Parts for every bike, scooter, car and EV in Nepal
             </h1>
             <p className="mt-4 max-w-lg text-base text-muted">
-              Choose your vehicle and see the parts listed for it. Pay cash on delivery.
+              Choose your vehicle and see the parts listed for it. Pay cash on delivery. Search by
+              OEM number or a workshop name such as shocker or clutch plate.
             </p>
             <form
               id="find-parts"
@@ -208,9 +210,9 @@ function Home() {
                 </Link>
               );
             }
-            if (tile.to === "/vehicles/$slug") {
+            if (tile.to === "/ev-parts") {
               return (
-                <Link key={tile.label} to="/vehicles/$slug" params={{ slug: tile.slug }} className={className}>
+                <Link key={tile.label} to="/ev-parts" className={className}>
                   {inner}
                 </Link>
               );
@@ -247,12 +249,38 @@ function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
+            <p className="text-xs uppercase tracking-[0.18em] text-copper">Need a part that is not listed?</p>
+            <h2 className="mt-2 font-display text-3xl tracking-wide">Send a photo quote</h2>
+            <p className="mt-2 text-sm text-muted">
+              WhatsApp cannot attach the photo for you. Fill in the vehicle, open the chat, then
+              attach the picture. Cover personal details on a Bluebook.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link to="/quote" className="inline-flex h-11 items-center rounded-full bg-copper px-4 text-sm font-semibold text-white">
+                Photo quote
+              </Link>
+              <Link to="/ev-parts" className="inline-flex h-11 items-center rounded-full border border-line px-4 text-sm">
+                EV parts
+              </Link>
+              <Link to="/guides" className="inline-flex h-11 items-center text-sm text-copper">
+                Maintenance guides
+              </Link>
+            </div>
+          </div>
+          <SavedVehicleForm />
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 py-12">
         <div className="flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-4xl tracking-wide">Popular parts</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted">
-              Chains, brakes, filters, lights, and batteries with NPR prices, vehicle fitment, and stock.
+              Listings appear here when a supplier price is on the desk. If the catalog is empty,
+              send the model and a photo.
             </p>
           </div>
           <Link to="/parts" search={{}} className="text-sm font-medium text-copper">
@@ -264,8 +292,11 @@ function Home() {
             featured.map((part) => <PartCard key={part.slug} part={part} />)
           ) : (
             <p className="text-sm text-muted sm:col-span-2 lg:col-span-4">
-              New parts are being added from supplier lists. Browse the catalog, or write to us with
-              the model and the part you need.
+              New parts are being added from supplier lists. Browse the catalog, or{" "}
+              <Link to="/quote" className="text-copper">
+                send a photo quote
+              </Link>{" "}
+              with the model and the part you need.
             </p>
           )}
         </div>
@@ -275,8 +306,8 @@ function Home() {
         <div className="mx-auto max-w-6xl px-4 py-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-copper">Partner Garages</p>
-              <h2 className="mt-2 font-display text-4xl tracking-wide">Buy the part. Get it fitted.</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-copper">Garages</p>
+              <h2 className="mt-2 font-display text-4xl tracking-wide">Workshops can apply to join.</h2>
               <p className="mt-2 max-w-2xl text-sm text-muted">
                 Garages are listed here after they join. Labour prices are on the garage page. Parts
                 are billed separately.
@@ -371,13 +402,13 @@ function Home() {
           },
           {
             icon: BatteryCharging,
-            t: "eSewa, Khalti, Fonepay",
-            d: "These methods appear at checkout when they are switched on.",
+            t: "WhatsApp and photo quotes",
+            d: "Send the model and a photo of the old part if you are not sure of the size.",
           },
           {
             icon: Wrench,
-            t: "Listed labour prices",
-            d: "Garage labour prices are on each garage page. Parts are extra.",
+            t: "Workshop names welcome",
+            d: "Search shocker, clutch plate, head gasket, or an OEM number with or without hyphens.",
           },
         ].map((item) => (
           <div key={item.t} className="rounded-2xl border border-line bg-surface p-5 shadow-sm">

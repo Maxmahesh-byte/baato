@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { WhatsappFloat } from "@/components/whatsapp-float";
 import { getPublicContact } from "@/lib/orders.functions";
 import { SITE } from "@/lib/site";
 import appCss from "../styles.css?url";
@@ -36,7 +37,7 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
-  const { contactEmail: email } = Route.useLoaderData();
+  const { contactEmail: email, whatsappE164 } = Route.useLoaderData();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -47,7 +48,8 @@ function RootDocument() {
         <AuthProvider>
           <SiteHeader />
           <Outlet />
-          <SiteFooter contactEmail={email} />
+          <SiteFooter contactEmail={email} whatsappE164={whatsappE164} />
+          <WhatsappFloat whatsappE164={whatsappE164} />
         </AuthProvider>
         <Scripts />
       </body>

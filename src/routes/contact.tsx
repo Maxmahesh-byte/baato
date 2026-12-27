@@ -1,8 +1,10 @@
-import { createFileRoute, getRouteApi } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Honeypot } from "@/components/honeypot";
+import { whatsappHref } from "@/lib/checkout";
 import { submitInquiry } from "@/lib/orders.functions";
 import { abs, SITE } from "@/lib/site";
+import { formatWhatsappDisplay, generalWhatsappMessage } from "@/lib/whatsapp";
 
 const rootRoute = getRouteApi("__root__");
 
@@ -13,7 +15,7 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Write to Nepal Auto World in Kathmandu about a part, a delivery, or a garage application.",
+          "WhatsApp, email, or write to Nepal Auto World in Kathmandu about a part, a delivery, or a garage application.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/contact") }],
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
-  const { contactEmail } = rootRoute.useLoaderData();
+  const { contactEmail, whatsappE164 } = rootRoute.useLoaderData();
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,9 +33,24 @@ function Contact() {
       <p className="text-xs uppercase tracking-[0.18em] text-copper">Contact</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">Ask before you order the wrong part.</h1>
       <p className="mt-3 text-muted">
-        {SITE.operator}, {SITE.address}.
-        {contactEmail ? ` Email ${contactEmail}.` : ""} For a size question, include the model year and a photo of the old part.
+        {SITE.operator}, {SITE.address}. WhatsApp {formatWhatsappDisplay(whatsappE164)}.
+        {contactEmail ? ` Email ${contactEmail}.` : ""} For a size question, include the model year
+        and a photo of the old part.
       </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <a
+          href={whatsappHref(whatsappE164, generalWhatsappMessage())}
+          className="inline-flex h-12 items-center rounded-full bg-[#128C7E] px-5 text-sm font-semibold text-white"
+        >
+          WhatsApp {formatWhatsappDisplay(whatsappE164)}
+        </a>
+        <Link
+          to="/quote"
+          className="inline-flex h-12 items-center rounded-full border border-line px-5 text-sm font-medium"
+        >
+          Photo quote
+        </Link>
+      </div>
       {sent ? (
         <p className="mt-8 rounded-2xl border border-line bg-surface p-6">
           We have your note. We will reply by email.
