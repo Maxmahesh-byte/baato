@@ -39,6 +39,7 @@ describe("JSON-LD", () => {
     const data = productPageJsonLd({ ...part, stock: 4 });
     const product = data["@graph"].find((node) => node["@type"] === "Product");
     assert.ok(product && "offers" in product);
+    assert.equal("brand" in product, false);
     const offer = product.offers as {
       priceCurrency: string;
       price: number;
@@ -66,6 +67,20 @@ describe("JSON-LD", () => {
     );
     assert.equal(items[2].name, part.name);
     assert.ok(items[2].item.endsWith(`/parts/${part.slug}`));
+  });
+
+  it("does not claim a price, stock, or preorder for a quote-only part", async () => {
+    const { quotePartBySlug } = await import("./quote-catalog.ts");
+    const part = quotePartBySlug("honda-xr150l-clutch-quote");
+    assert.ok(part);
+    const data = productPageJsonLd(part);
+    const product = data["@graph"].find((node) => node["@type"] === "Product") as Record<string, unknown>;
+    assert.equal("offers" in product, false);
+    assert.equal("brand" in product, false);
+    assert.match(String(product.image), /cat-engine\.svg$/);
+    const { partShareMeta } = await import("./seo.ts");
+    const meta = partShareMeta(part);
+    assert.match(String(meta.find((item) => "title" in item)?.title), /Honda XR150L clutch plate set in Nepal/);
   });
 });
 

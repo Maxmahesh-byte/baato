@@ -28,13 +28,13 @@ type VehiclePlan = {
 };
 
 const IMAGE: Record<string, string> = {
-  chains: "/media/chain.jpg",
-  brakes: "/media/brake.jpg",
-  filters: "/media/filter.jpg",
-  electrical: "/media/filter.jpg",
-  engine: "/media/filter.jpg",
-  suspension: "/media/brake.jpg",
-  body: "/media/chain.jpg",
+  chains: "/media/cat-chains.svg",
+  brakes: "/media/cat-brakes.svg",
+  filters: "/media/cat-filters.svg",
+  electrical: "/media/cat-electrical.svg",
+  engine: "/media/cat-engine.svg",
+  suspension: "/media/cat-suspension.svg",
+  body: "/media/cat-body.svg",
 };
 
 const BIKE_CHAIN: Kind[] = [

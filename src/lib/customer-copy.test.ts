@@ -18,6 +18,7 @@ const COPY_FILES = [
   "src/lib/catalog-nepal.ts",
   "src/lib/catalog-nepal-more.ts",
   "src/lib/quote-catalog.ts",
+  "src/lib/part-content.ts",
   "src/lib/nepal.ts",
   "src/lib/part-types.ts",
   "src/lib/site.ts",
