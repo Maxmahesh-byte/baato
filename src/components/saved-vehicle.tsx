@@ -6,6 +6,7 @@ import {
   writeSavedVehicle,
   type SavedVehicle,
 } from "@/lib/saved-vehicle";
+import { trackDemand } from "@/lib/demand";
 
 export function useSavedVehicle() {
   const [saved, setSaved] = useState<SavedVehicle | null>(null);
@@ -47,10 +48,15 @@ export function SavedVehicleForm({
 
   return (
     <form
-      className={compact ? "grid gap-2" : "grid gap-3 rounded-2xl border border-line bg-surface p-4"}
+      className={
+        compact
+          ? "grid content-start gap-3 self-start rounded-2xl border border-line bg-surface p-4"
+          : "grid content-start gap-3 rounded-2xl border border-line bg-surface p-4"
+      }
       onSubmit={(event) => {
         event.preventDefault();
         writeSavedVehicle({ slug, year: year.trim() });
+        trackDemand("vehicle", slug);
         onSaved?.(slug);
       }}
     >

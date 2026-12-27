@@ -1,4 +1,6 @@
-import { categories, indexableVehicles, parts, type Part } from "./catalog.ts";
+import { categories, indexableVehicles, isQuoteOnly, parts, type Part } from "./catalog.ts";
+import { enrichPart } from "./part-content.ts";
+import { quoteCatalog } from "./quote-catalog.ts";
 import { guides } from "./guides.ts";
 import { seededGarageSlugs } from "./garages.ts";
 import { towns } from "./nepal.ts";
@@ -39,26 +41,30 @@ export function organizationNode(email = contactEmail()) {
 }
 
 export function productNode(part: Part) {
-  return {
+  const content = enrichPart(part);
+  const node: Record<string, unknown> = {
     "@type": "Product",
     name: part.name,
     sku: part.sku,
-    image: abs(part.image),
-    description: part.lead,
-    brand: { "@type": "Brand", name: SITE.name },
+    image: abs(content.image),
+    description: content.description,
     category: part.category,
-    offers: {
+  };
+  if (!isQuoteOnly(part)) {
+    node.offers = {
       "@type": "Offer",
       url: abs(`/parts/${part.slug}`),
       priceCurrency: "NPR",
       price: part.price,
       availability: part.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: SITE.legal },
-    },
-  };
+    };
+  }
+  return node;
 }
 
 export function productPageJsonLd(part: Part) {
+  const content = enrichPart(part);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -68,8 +74,34 @@ export function productPageJsonLd(part: Part) {
         { name: part.name, path: `/parts/${part.slug}` },
       ]),
       productNode(part),
+      {
+        "@type": "FAQPage",
+        mainEntity: content.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a },
+        })),
+      },
     ],
   };
+}
+
+export function partShareMeta(part: Part) {
+  const content = enrichPart(part);
+  const image = abs(content.image);
+  return [
+    { title: content.title },
+    { name: "description", content: content.description },
+    { property: "og:title", content: content.title },
+    { property: "og:description", content: content.description },
+    { property: "og:type", content: "product" },
+    { property: "og:url", content: abs(`/parts/${part.slug}`) },
+    { property: "og:image", content: image },
+    { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:title", content: content.title },
+    { name: "twitter:description", content: content.description },
+    { name: "twitter:image", content: image },
+  ];
 }
 
 export function partTypeJsonLd(type: PartType, items: Part[]) {
@@ -141,6 +173,7 @@ export function indexablePaths(): string[] {
     "/about",
     "/contact",
     "/quote",
+    "/privacy",
     "/ev-parts",
     "/vehicles",
     "/guides",
@@ -154,6 +187,7 @@ export function indexablePaths(): string[] {
     ...categories.map((category) => `/category/${category.slug}`),
     ...indexableVehicles().map((vehicle) => `/vehicles/${vehicle.slug}`),
     ...parts.map((part) => `/parts/${part.slug}`),
+    ...quoteCatalog.map((part) => `/parts/${part.slug}`),
     ...indexablePartTypes().map((type) => `/parts/${type.slug}`),
   ];
 }

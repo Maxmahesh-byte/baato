@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { paginate } from "@/components/catalog-pager";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { kindPlural, vehicleBySlug, vehicles } from "@/lib/catalog";
@@ -44,6 +45,8 @@ export const Route = createFileRoute("/vehicles/$slug")({
 
 function VehiclePage() {
   const { vehicle, items, related } = Route.useLoaderData();
+  const page = (Route.useSearch() as { page?: string }).page;
+  const paged = paginate(items, Number(page) || 1);
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <JsonLd
@@ -106,12 +109,26 @@ function VehiclePage() {
           with the year and a picture of the old part.
         </p>
       ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((p) => (
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          {paged.slice.map((p) => (
             <PartCard key={p.slug} part={p} />
           ))}
         </div>
       )}
+      {paged.pages > 1 ? (
+        <p className="mt-6 text-sm text-muted">
+          Page {paged.page} of {paged.pages}.{" "}
+          {paged.page < paged.pages ? (
+            <Link to="/vehicles/$slug" params={{ slug: vehicle.slug }} search={{ page: String(paged.page + 1) } as never} className="text-copper">
+              Next page
+            </Link>
+          ) : (
+            <Link to="/vehicles/$slug" params={{ slug: vehicle.slug }} search={{ page: String(paged.page - 1) } as never} className="text-copper">
+              Previous page
+            </Link>
+          )}
+        </p>
+      ) : null}
       {(() => {
         const types = indexablePartTypes().filter((t) => items.some((p) => t.match(p)));
         return types.length ? (

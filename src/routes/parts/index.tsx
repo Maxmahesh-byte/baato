@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CatalogPager, paginate } from "@/components/catalog-pager";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { SavedVehicleForm, useSavedVehicle } from "@/components/saved-vehicle";
-import { categories, vehicleName, vehicles } from "@/lib/catalog";
+import { categories, isQuoteOnly, vehicleName, vehicles } from "@/lib/catalog";
 import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { catalogHeading } from "@/lib/checkout";
 import { withSellableStock } from "@/lib/inventory";
@@ -13,14 +14,17 @@ import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
+import { useEffect } from "react";
+import { trackDemand, trackOnce } from "@/lib/demand";
 
-type PartSearch = { q?: string; vehicle?: string; cat?: string };
+type PartSearch = { q?: string; vehicle?: string; cat?: string; page?: string };
 
 export const Route = createFileRoute("/parts/")({
   validateSearch: (search: Record<string, unknown>): PartSearch => ({
     q: typeof search.q === "string" && search.q ? search.q : undefined,
     vehicle: typeof search.vehicle === "string" && search.vehicle ? search.vehicle : undefined,
     cat: typeof search.cat === "string" && search.cat ? search.cat : undefined,
+    page: typeof search.page === "string" && search.page ? search.page : undefined,
   }),
   loader: async () => ({ stock: await getPublicStock(), parts: await getStorefrontCatalog() }),
   head: () => ({
@@ -39,22 +43,36 @@ export const Route = createFileRoute("/parts/")({
 });
 
 function Catalog() {
-  const { q, vehicle, cat } = Route.useSearch();
+  const { q, vehicle, cat, page } = Route.useSearch();
   const { stock, parts } = Route.useLoaderData();
   const { saved, ready, vehicle: savedVehicle } = useSavedVehicle();
   const query = (q ?? "").trim();
   const activeVehicle =
     vehicle === "all" ? undefined : (vehicle ?? (ready ? saved?.slug : undefined));
   const categoryName = cat ? categories.find((c) => c.slug === cat)?.name : undefined;
-  const priced = parts.map((part) => withSellableStock(part, stock[part.slug]));
+  const priced = parts.map((part) =>
+    isQuoteOnly(part) ? part : withSellableStock(part, stock[part.slug]),
+  );
   const list = priced.filter((p) => {
     if (activeVehicle && !p.vehicles.includes(activeVehicle)) return false;
     if (cat && p.category !== cat) return false;
     if (!query) return true;
     return partMatchesQuery(p, query);
   });
+  const paged = paginate(list, Number(page) || 1);
   const hint = query ? searchHint(query) : null;
   const vehicleHits = query ? matchingVehicles(query) : [];
+
+  useEffect(() => {
+    if (!query) return;
+    trackOnce(
+      `search:${query}:${activeVehicle ?? "all"}:${cat ?? ""}`,
+      "search",
+      query,
+      String(list.length),
+      list.length,
+    );
+  }, [query, activeVehicle, cat, list.length]);
 
   const title = catalogHeading({
     query: q,
@@ -75,7 +93,7 @@ function Catalog() {
             {
               "@type": "ItemList",
               name: title,
-              itemListElement: list.map((p, i) => ({
+              itemListElement: paged.slice.map((p, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
                 url: abs(`/parts/${p.slug}`),
@@ -103,8 +121,8 @@ function Catalog() {
           Showing results for {hint}.
         </p>
       ) : null}
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_280px]">
-        <div>
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0">
           {ready && savedVehicle ? (
             <p className="mb-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
               Saved vehicle: <strong>{savedVehicle.name}</strong>
@@ -115,11 +133,11 @@ function Catalog() {
               </Link>
             </p>
           ) : null}
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
             <Link
               to="/parts"
               search={{ q, vehicle: "all", cat }}
-              className={`rounded-full border px-3 py-2 text-sm ${!activeVehicle ? "border-copper text-copper" : "border-line text-muted"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${!activeVehicle ? "border-copper text-copper" : "border-line text-muted"}`}
             >
               All vehicles
             </Link>
@@ -129,16 +147,17 @@ function Catalog() {
                 to="/parts"
                 search={{ q, cat, vehicle: v.slug }}
                 className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${activeVehicle === v.slug ? "border-copper text-copper" : "border-line text-muted"}`}
+                onClick={() => trackDemand("vehicle", v.slug)}
               >
                 {v.name}
               </Link>
             ))}
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-nowrap gap-2 overflow-x-auto pb-1">
             <Link
               to="/parts"
               search={{ q, vehicle: activeVehicle, cat: undefined }}
-              className={`rounded-full border px-3 py-2 text-sm ${!cat ? "border-copper text-copper" : "border-line text-muted"}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${!cat ? "border-copper text-copper" : "border-line text-muted"}`}
             >
               All systems
             </Link>
@@ -147,7 +166,7 @@ function Catalog() {
                 key={c.slug}
                 to="/parts"
                 search={{ q, vehicle: activeVehicle, cat: c.slug }}
-                className={`rounded-full border px-3 py-2 text-sm ${cat === c.slug ? "border-copper text-copper" : "border-line text-muted"}`}
+                className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-2 text-sm ${cat === c.slug ? "border-copper text-copper" : "border-line text-muted"}`}
               >
                 {c.name}
               </Link>
@@ -179,19 +198,28 @@ function Catalog() {
               </Link>
             </div>
           ) : (
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {list.map((p) => (
-                <div key={p.slug}>
-                  <PartCard part={p} />
-                  {ready && saved?.slug && partListsVehicle(p, saved.slug) ? (
-                    <p className="mt-2 text-xs text-muted">Listed for your saved vehicle. Confirm the year and size before you order.</p>
-                  ) : null}
-                </div>
-              ))}
-            </div>
+            <>
+              <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
+                {paged.slice.map((p) => (
+                  <div key={p.slug} className="min-w-0">
+                    <PartCard part={p} />
+                    {ready && saved?.slug && partListsVehicle(p, saved.slug) ? (
+                      <p className="mt-2 text-xs text-muted">Listed for your saved vehicle. Confirm the year and size before you order.</p>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+              <CatalogPager
+                page={paged.page}
+                pages={paged.pages}
+                search={{ q, vehicle: activeVehicle ?? "all", cat }}
+              />
+            </>
           )}
         </div>
-        <SavedVehicleForm compact />
+        <div className="lg:sticky lg:top-24">
+          <SavedVehicleForm compact />
+        </div>
       </div>
       <section className="mt-14">
         <h2 className="font-display text-3xl tracking-wide">Part prices in Nepal</h2>

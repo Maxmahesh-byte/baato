@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" role="img" aria-label="Shock absorber">
+  <rect width="320" height="240" fill="#F4F6F8"/>
+  <rect x="148" y="36" width="24" height="28" rx="6" fill="#0B1F3A"/>
+  <rect x="154" y="64" width="12" height="112" fill="#8A93A0"/>
+  <path d="M118 78 C118 78, 202 78, 202 98 C202 118, 118 118, 118 138 C118 158, 202 158, 202 178" fill="none" stroke="#E1251B" stroke-width="10" stroke-linecap="round"/>
+  <rect x="140" y="176" width="40" height="28" rx="6" fill="#0B1F3A"/>
+</svg>

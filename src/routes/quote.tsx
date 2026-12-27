@@ -1,6 +1,7 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { vehicles } from "@/lib/catalog";
+import { vehicleBySlug, vehicles } from "@/lib/catalog";
+import { trackDemand } from "@/lib/demand";
 import { whatsappHref } from "@/lib/checkout";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
@@ -31,13 +32,24 @@ export const Route = createFileRoute("/quote")({
 
 function QuotePage() {
   const { contactEmail, whatsappE164 } = rootRoute.useLoaderData();
+  const search = Route.useSearch() as {
+    part?: string;
+    vehicle?: string;
+    sku?: string;
+  };
+  const listedVehicle = search.vehicle ? vehicleBySlug(search.vehicle)?.name ?? search.vehicle : "";
+  const listedPart = [search.part, search.sku ? `part number ${search.sku}` : ""].filter(Boolean).join(", ");
   const [draft, setDraft] = useState<QuoteDraft>({
-    vehicle: vehicles[0]?.name ?? "",
+    vehicle: listedVehicle || vehicles[0]?.name || "",
     year: "",
-    part: "",
+    part: listedPart,
     photoKind: "part",
   });
   const message = useMemo(() => quoteWhatsappMessage(draft), [draft]);
+  const vehicleSlug =
+    vehicles.find((vehicle) => vehicle.name === draft.vehicle)?.slug ??
+    search.vehicle ??
+    "general";
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
@@ -108,6 +120,10 @@ function QuotePage() {
         <a
           href={whatsappHref(whatsappE164, message)}
           className="inline-flex h-12 items-center rounded-full bg-[#128C7E] px-5 text-sm font-semibold text-white"
+          onClick={() => {
+            trackDemand("quote_request", vehicleSlug, "whatsapp");
+            trackDemand("wa_click", "general", "whatsapp");
+          }}
         >
           Open WhatsApp {formatWhatsappDisplay(whatsappE164)}
         </a>
@@ -115,6 +131,10 @@ function QuotePage() {
           <a
             href={quoteMailto(contactEmail, draft)}
             className="inline-flex h-12 items-center rounded-full border border-line px-5 text-sm font-medium"
+            onClick={() => {
+              trackDemand("quote_request", vehicleSlug, "email");
+              trackDemand("email_click", "general", "email");
+            }}
           >
             Email {contactEmail}
           </a>

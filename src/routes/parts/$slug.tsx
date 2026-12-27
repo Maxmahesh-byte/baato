@@ -1,19 +1,22 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, getRouteApi, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { vehicleName } from "@/lib/catalog";
+import { isQuoteOnly, vehicleName } from "@/lib/catalog";
 import { getStorefrontCatalog, getStorefrontPart } from "@/lib/storefront.functions";
 import { whatsappHref } from "@/lib/checkout";
-import { productWhatsappMessage } from "@/lib/whatsapp";
+import { productWhatsappMessage, quotePriceMailto, quotePriceWhatsappMessage } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart";
 import { getShopConfig } from "@/lib/orders.functions";
-import { productPageJsonLd } from "@/lib/seo";
+import { categoryBySlug } from "@/lib/catalog";
+import { enrichPart } from "@/lib/part-content";
+import { partShareMeta, productPageJsonLd } from "@/lib/seo";
 import { PartTypePage } from "@/components/part-type-page";
 import { partTypeBySlug, priceRange } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 import { npr } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackDemand, trackOnce } from "@/lib/demand";
 
 export const Route = createFileRoute("/parts/$slug")({
   loader: async ({ params }) => {
@@ -31,6 +34,9 @@ export const Route = createFileRoute("/parts/$slug")({
       part: found,
       config,
       items: catalog.filter((item) => item.slug !== found.slug && item.category === found.category).slice(0, 3),
+      siblings: catalog
+        .filter((item) => item.slug !== found.slug && item.vehicles.some((id) => found.vehicles.includes(id)))
+        .slice(0, 4),
     };
   },
   head: ({ loaderData }) => {
@@ -56,11 +62,7 @@ export const Route = createFileRoute("/parts/$slug")({
     const part = loaderData?.part;
     if (!part) return { meta: [{ title: "Part not found — Nepal Auto World" }] };
     return {
-      meta: [
-        { title: `${part.name} — ${npr(part.price)} | Nepal Auto World` },
-        { name: "description", content: part.lead },
-        { name: "robots", content: seoRobots("index,follow") },
-      ],
+      meta: [...partShareMeta(part), { name: "robots", content: seoRobots("index,follow") }],
       links: [{ rel: "canonical", href: abs(`/parts/${part.slug}`) }],
     };
   },
@@ -89,14 +91,26 @@ function PartsSlugPage() {
   return <Product />;
 }
 
+const rootRoute = getRouteApi("__root__");
+
 function Product() {
   const data = Route.useLoaderData();
   const { config } = data;
+  const { contactEmail } = rootRoute.useLoaderData();
   const part = data.part!;
+  const quoteOnly = isQuoteOnly(part);
+  const vehicleLabel = part.vehicles.map((id) => vehicleName(id)).join(", ");
   const add = useCart((s) => s.add);
   const inCart = useCart((s) => s.lines.find((line) => line.slug === part.slug)?.qty ?? 0);
   const [added, setAdded] = useState(false);
   const related = data.items;
+  const siblings = data.siblings ?? [];
+  const content = enrichPart(part);
+  const category = categoryBySlug(part.category);
+
+  useEffect(() => {
+    trackOnce(`view:${part.slug}`, "part_view", part.slug);
+  }, [part.slug]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
@@ -114,44 +128,76 @@ function Product() {
       </nav>
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
         <img
-          src={part.image}
+          src={content.image}
           alt={part.name}
           width={800}
           height={600}
-          className="w-full rounded-2xl border border-line object-cover"
+          className="w-full rounded-2xl border border-line bg-[#F4F6F8] object-contain p-6"
         />
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-copper">{part.quality}</p>
           <h1 className="mt-2 font-display text-5xl leading-none tracking-wide">{part.name}</h1>
-          <p className="mt-3 text-muted">{part.lead}</p>
-          <p className="mt-4 font-display text-4xl">{npr(part.price)}</p>
+          <p className="mt-3 text-muted">{content.description}</p>
+          {quoteOnly ? (
+            <p className="mt-4 font-display text-4xl">Price on request</p>
+          ) : (
+            <p className="mt-4 font-display text-4xl">{npr(part.price)}</p>
+          )}
           <p className="mt-1 text-sm text-muted">
-            Part number {part.sku} · {part.stock} in stock
+            Part number {part.sku}
+            {quoteOnly ? " · Price is available on request" : ` · ${part.stock} in stock`}
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <button
-              type="button"
-              disabled={part.stock <= 0 || inCart >= part.stock}
-              className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-white disabled:opacity-60"
-              onClick={() => {
-                add(part.slug, 1, part.stock);
-                setAdded(true);
-              }}
-            >
-              {part.stock <= 0
-                ? "Out of stock"
-                : inCart >= part.stock
-                  ? "Cage limit reached"
-                  : added
-                    ? "Added — add another"
-                    : "Add to dispatch list"}
-            </button>
+            {quoteOnly ? null : (
+              <button
+                type="button"
+                disabled={part.stock <= 0 || inCart >= part.stock}
+                className="h-12 rounded-full bg-copper px-8 text-sm font-medium text-white disabled:opacity-60"
+                onClick={() => {
+                  add(part.slug, 1, part.stock);
+                  trackDemand("cart_add", part.slug);
+                  setAdded(true);
+                }}
+              >
+                {part.stock <= 0
+                  ? "Out of stock"
+                  : inCart >= part.stock
+                    ? "Cage limit reached"
+                    : added
+                      ? "Added — add another"
+                      : "Add to dispatch list"}
+              </button>
+            )}
             {config.whatsappE164 ? (
               <a
-                href={whatsappHref(config.whatsappE164, productWhatsappMessage(part.name, part.sku))}
+                href={whatsappHref(
+                  config.whatsappE164,
+                  quoteOnly
+                    ? quotePriceWhatsappMessage(part.name, part.sku, vehicleLabel)
+                    : productWhatsappMessage(part.name, part.sku, vehicleLabel),
+                )}
+                className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
+                onClick={() => trackDemand("wa_click", part.slug, "whatsapp")}
+              >
+                {quoteOnly ? "Ask for price on WhatsApp" : "Ask on WhatsApp"}
+              </a>
+            ) : null}
+            {quoteOnly ? (
+              <Link
+                to="/quote"
+                search={{ part: part.name, vehicle: part.vehicles[0] ?? "", sku: part.sku } as never}
                 className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
               >
-                Ask on WhatsApp
+                Request a price
+              </Link>
+            ) : null}
+            {quoteOnly && contactEmail ? (
+              <a
+                href={quotePriceMailto(contactEmail, part.name, part.sku, vehicleLabel)}
+                className="inline-flex h-12 items-center justify-center rounded-full border border-line px-5 text-sm"
+                onClick={() => trackDemand("email_click", part.slug, "email")}
+              >
+                Email {contactEmail}
               </a>
             ) : null}
           </div>
@@ -181,13 +227,91 @@ function Product() {
         </div>
       </div>
       <article className="mt-10 max-w-3xl">
-        <h2 className="font-display text-3xl tracking-wide">Why this SKU exists</h2>
-        <p className="mt-3 text-base leading-relaxed text-muted">{part.body}</p>
+        <h2 className="font-display text-3xl tracking-wide">About this listing</h2>
+        {content.sections.map((section) => (
+          <section key={section.heading} className="mt-6">
+            <h3 className="font-display text-2xl tracking-wide">{section.heading}</h3>
+            <p className="mt-2 text-base leading-relaxed text-muted">{section.body}</p>
+          </section>
+        ))}
+        {content.shopNote ? (
+          <section className="mt-6">
+            <h3 className="font-display text-2xl tracking-wide">Listing note</h3>
+            <p className="mt-2 text-base leading-relaxed text-muted">{content.shopNote}</p>
+          </section>
+        ) : null}
+        {content.localTerms.length ? (
+          <p className="mt-6 text-sm text-muted">
+            Workshop names: {content.localTerms.join(" · ")}
+          </p>
+        ) : null}
       </article>
+      <section className="mt-10 max-w-3xl">
+        <h2 className="font-display text-3xl tracking-wide">Questions</h2>
+        <div className="mt-4 space-y-3">
+          {content.faqs.map((faq) => (
+            <details key={faq.q} className="rounded-2xl border border-line bg-surface p-4">
+              <summary className="cursor-pointer font-medium">{faq.q}</summary>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section className="mt-10">
+        <h2 className="font-display text-3xl tracking-wide">Related pages</h2>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {part.vehicles.map((slug) => (
+            <li key={slug}>
+              <Link
+                to="/vehicles/$slug"
+                params={{ slug }}
+                className="inline-flex rounded-full border border-line px-3 py-2 text-sm hover:border-copper"
+              >
+                {vehicleName(slug)} parts
+              </Link>
+            </li>
+          ))}
+          {category ? (
+            <li>
+              <Link
+                to="/category/$slug"
+                params={{ slug: category.slug }}
+                className="inline-flex rounded-full border border-line px-3 py-2 text-sm hover:border-copper"
+              >
+                {category.name}
+              </Link>
+            </li>
+          ) : null}
+          <li>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: content.guideSlug }}
+              className="inline-flex rounded-full border border-line px-3 py-2 text-sm hover:border-copper"
+            >
+              Related guide
+            </Link>
+          </li>
+          <li>
+            <Link to="/parts" search={{ q: content.searchName }} className="inline-flex rounded-full border border-line px-3 py-2 text-sm hover:border-copper">
+              Search {content.searchName}
+            </Link>
+          </li>
+        </ul>
+      </section>
+      {siblings.length > 0 && (
+        <section className="mt-14">
+          <h2 className="font-display text-3xl tracking-wide">Other parts for this vehicle</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {siblings.map((p) => (
+              <PartCard key={p.slug} part={p} />
+            ))}
+          </div>
+        </section>
+      )}
       {related.length > 0 && (
         <section className="mt-14">
           <h2 className="font-display text-3xl tracking-wide">Same system</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {related.map((p) => (
               <PartCard key={p.slug} part={p} />
             ))}

@@ -9,6 +9,7 @@ export type Part = {
   name: string;
   category: string;
   vehicles: string[];
+  /** Selling price in rupees. Zero when the listing is quote-only. */
   price: number;
   stock: number;
   quality: Quality;
@@ -17,7 +18,14 @@ export type Part = {
   body: string;
   specs: { label: string; value: string }[];
   eta: string;
+  /** True when the part is listed but not yet purchasable. */
+  quoteOnly?: boolean;
 };
+
+/** Quote-only listings must never be sold, and must never show Rs. 0. */
+export function isQuoteOnly(part: Pick<Part, "quoteOnly" | "price">): boolean {
+  return part.quoteOnly === true || !(part.price > 0);
+}
 
 export type Category = {
   slug: string;
@@ -66,6 +74,27 @@ export const categories: Category[] = [
     image: "/media/filter.jpg",
     blurb: "Batteries, bulbs, and charging parts.",
     copy: "Battery pages list the voltage, the case size, and which way the terminals face. If you are not sure, measure the old battery or send a photo on WhatsApp before you order.",
+  },
+  {
+    slug: "engine",
+    name: "Engine & clutch",
+    image: "/media/filter.jpg",
+    blurb: "Spark plugs, clutch plates, and related engine parts.",
+    copy: "These listings name the vehicle and the part. Spark plug heat range and clutch plate count can differ by year, so check the old part or send a photo if you are not sure. Electric cars and hub-motor scooters do not use these parts.",
+  },
+  {
+    slug: "suspension",
+    name: "Suspension",
+    image: "/media/brake.jpg",
+    blurb: "Shock absorbers listed by vehicle.",
+    copy: "A shock absorber is listed for the vehicle on that page. Front and rear units are different parts. If the vehicle has been lowered or fitted with a different shock, send a photo before you ask for a price.",
+  },
+  {
+    slug: "body",
+    name: "Wipers & body",
+    image: "/media/chain.jpg",
+    blurb: "Wiper blades and similar body service parts.",
+    copy: "Wiper blades are listed by vehicle. Blade length can differ between the driver and passenger side. Measure the old blade if the listing does not yet show a length.",
   },
 ];
 

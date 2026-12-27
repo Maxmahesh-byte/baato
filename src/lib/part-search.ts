@@ -172,19 +172,63 @@ export function expandSearchQuery(query: string): ExpandedQuery {
   };
 }
 
+const SEARCH_STOP_WORDS = new Set(["a", "an", "the", "for", "and", "of", "with"]);
+
+type SearchRequirement = { terms: string[] };
+
+function compactMatch(part: Part, compact: string): boolean {
+  if (compact.length < 3) return false;
+  if (compactPartNumber(part.sku).includes(compact) || compactPartNumber(part.name).includes(compact)) {
+    return true;
+  }
+  return part.specs.some((spec) => compactPartNumber(spec.value).includes(compact));
+}
+
+function termMatch(haystack: string, terms: string[]): boolean {
+  return terms.some((term) => term.length > 0 && haystack.includes(term));
+}
+
+function tokenMatches(part: Part, haystack: string, token: string): boolean {
+  if (haystack.includes(token)) return true;
+  if (compactMatch(part, compactPartNumber(token))) return true;
+  return termMatch(haystack, expandSearchQuery(token).terms);
+}
+
+function aliasPhrases(): { phrase: string; terms: string[] }[] {
+  const phrases: { phrase: string; terms: string[] }[] = [];
+  for (const alias of SEARCH_ALIASES) {
+    const terms = [alias.official, ...alias.terms].map(normalizeSearchText).filter(Boolean);
+    for (const phrase of terms) phrases.push({ phrase, terms });
+  }
+  return phrases.sort((a, b) => b.phrase.length - a.phrase.length);
+}
+
+const ALIAS_PHRASES = aliasPhrases();
+
+/** Split a query into required vehicle, part, and alias groups. Every group must match. */
+export function searchRequirements(query: string): SearchRequirement[] {
+  let rest = ` ${normalizeSearchText(query)} `;
+  const requirements: SearchRequirement[] = [];
+  for (const item of ALIAS_PHRASES) {
+    const needle = ` ${item.phrase} `;
+    if (!item.phrase || !rest.includes(needle)) continue;
+    requirements.push({ terms: item.terms });
+    rest = rest.replace(needle, " ");
+  }
+  for (const token of rest.split(" ").filter((part) => part && !SEARCH_STOP_WORDS.has(part))) {
+    requirements.push({ terms: expandSearchQuery(token).terms });
+  }
+  return requirements;
+}
+
 export function partMatchesQuery(part: Part, query: string): boolean {
   const expanded = expandSearchQuery(query);
   if (!expanded.normalized) return true;
   const haystack = partHaystack(part);
-  const compactSku = compactPartNumber(part.sku);
-  const compactName = compactPartNumber(part.name);
-  if (expanded.compact.length >= 3) {
-    if (compactSku.includes(expanded.compact) || compactName.includes(expanded.compact)) return true;
-    for (const spec of part.specs) {
-      if (compactPartNumber(spec.value).includes(expanded.compact)) return true;
-    }
-  }
-  return expanded.terms.some((term) => haystack.includes(term));
+  if (compactMatch(part, expanded.compact)) return true;
+  const requirements = searchRequirements(query);
+  if (!requirements.length) return true;
+  return requirements.every((requirement) => termMatch(haystack, requirement.terms) || requirement.terms.some((term) => tokenMatches(part, haystack, term)));
 }
 
 export function matchingVehicles(query: string) {

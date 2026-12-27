@@ -83,8 +83,39 @@ export const adminSaveProduct = createServerFn({ method: "POST" })
   });
 
 export const adminImportCatalogue = createServerFn({ method: "POST" })
-  .validator((data: { csv: string }) => data)
+  .validator((data: { csv: string; mode?: string }) => data)
   .handler(async ({ data }) => {
     const { importCatalogueAdmin } = await import("./admin.server");
-    return importCatalogueAdmin(data?.csv ?? "");
+    return importCatalogueAdmin(data?.csv ?? "", undefined, data?.mode);
+  });
+
+export const adminPreviewCatalogue = createServerFn({ method: "POST" })
+  .validator((data: { csv: string; mode?: string }) => data)
+  .handler(async ({ data }) => {
+    const { previewCatalogueAdmin } = await import("./admin.server");
+    return previewCatalogueAdmin(data?.csv ?? "", undefined, data?.mode);
+  });
+
+export const adminExportCatalogue = createServerFn({ method: "GET" }).handler(async () => {
+  const { exportCatalogueAdmin } = await import("./admin.server");
+  return exportCatalogueAdmin();
+});
+
+export const adminSeedCatalogue = createServerFn({ method: "POST" }).handler(async () => {
+  const { seedCatalogueAdmin } = await import("./admin.server");
+  return seedCatalogueAdmin();
+});
+
+export const adminDemandReport = createServerFn({ method: "GET" })
+  .validator((data: { days?: number }) => data)
+  .handler(async ({ data }) => {
+    const { demandReportAdmin } = await import("./admin.server");
+    return demandReportAdmin(data?.days);
+  });
+
+export const adminDemandCsv = createServerFn({ method: "GET" })
+  .validator((data: { days?: number }) => data)
+  .handler(async ({ data }) => {
+    const { demandCsvAdmin } = await import("./admin.server");
+    return demandCsvAdmin(data?.days);
   });

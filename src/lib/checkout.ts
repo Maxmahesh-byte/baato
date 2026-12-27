@@ -86,6 +86,9 @@ export function quoteLines(
     }
     const part = lookup(row.slug);
     if (!part) return { ok: false, error: "A part in your list is no longer stocked." };
+    if (!(part.priceRupees > 0)) {
+      return { ok: false, error: `${part.name} is listed for a price request and cannot be ordered yet.` };
+    }
     const asked = Math.floor(Number(row.qty));
     if (!Number.isFinite(asked) || asked <= 0) {
       return { ok: false, error: `Quantity for ${part.name} is invalid.` };
