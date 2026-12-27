@@ -103,9 +103,7 @@ function VehiclePage() {
           <Link to="/quote" className="text-copper">
             send a photo quote
           </Link>{" "}
-          with the year and a picture of the old part. We add a listing when we can name the correct
-          size. Compatibility is shown only when a catalog row names this model, and that is not a
-          guarantee.
+          with the year and a picture of the old part.
         </p>
       ) : (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,7 +144,7 @@ function VehiclePage() {
       {related.length > 0 ? (
         <section className="mt-12">
           <h2 className="font-display text-3xl tracking-wide">
-            Other {kindPlural(vehicle.kind)} we stock
+            Other {kindPlural(vehicle.kind)}
           </h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {related.map((item) => (

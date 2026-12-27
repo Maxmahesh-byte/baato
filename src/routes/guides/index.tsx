@@ -25,8 +25,8 @@ function GuidesIndex() {
       <p className="text-xs uppercase tracking-[0.18em] text-copper">Guides</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">Maintenance notes</h1>
       <p className="mt-3 text-muted">
-        Original notes for owners and workshops. English and Nepali are on each page. These pages do
-        not replace a workshop inspection.
+        Short notes for owners and workshops, in English and Nepali. Ask a workshop to inspect the
+        vehicle before you order.
       </p>
       <ul className="mt-8 grid gap-4">
         {guides.map((guide) => (

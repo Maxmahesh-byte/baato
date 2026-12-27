@@ -80,6 +80,7 @@ describe("sitemap and robots", () => {
     for (const vehicle of indexableVehicles())
       assert.match(xml, new RegExp(`/vehicles/${vehicle.slug}<`));
     assert.match(xml, /\/ev-parts</);
+    assert.match(xml, /\/vehicles</);
     assert.match(xml, /\/quote</);
     assert.match(xml, /\/guides</);
     assert.match(xml, /\/guides\/ask-with-a-photo</);

@@ -494,6 +494,21 @@ export function finderVehicles(tab: FinderTab) {
   });
 }
 
+export const HOME_VEHICLE_SLUGS = [
+  "suzuki-alto",
+  "suzuki-swift",
+  "suzuki-wagon-r",
+  "suzuki-brezza",
+  "hyundai-i10",
+  "hyundai-creta",
+  "tata-nexon",
+  "mahindra-scorpio",
+  "toyota-hilux",
+  "bajaj-pulsar-150",
+  "honda-shine",
+  "byd-atto-3",
+] as const;
+
 export const HOME_BRANDS = [
   "Bajaj",
   "Honda",

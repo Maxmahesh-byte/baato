@@ -142,6 +142,7 @@ export function indexablePaths(): string[] {
     "/contact",
     "/quote",
     "/ev-parts",
+    "/vehicles",
     "/guides",
     ...guides.map((guide) => `/guides/${guide.slug}`),
     "/garages",

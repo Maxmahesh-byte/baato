@@ -42,21 +42,24 @@ export type QuoteDraft = {
 export function quoteWhatsappMessage(draft: QuoteDraft): string {
   const photo =
     draft.photoKind === "bluebook"
-      ? "Bluebook / registration page"
+      ? "the Bluebook vehicle page"
       : draft.photoKind === "chassis"
-        ? "chassis / VIN plate"
+        ? "the chassis plate"
         : "the old part";
-  return [
-    "Namaste Nepal Auto World, I need a quote.",
-    `Vehicle: ${draft.vehicle || "(make and model)"}`,
-    `Year: ${draft.year || "(year)"}`,
-    `Part needed: ${draft.part || "(part name or workshop name)"}`,
-    `I will attach a photo of ${photo} in this chat.`,
-    "I have covered personal details on any document.",
-  ].join("\n");
+  const lines = ["Namaste Nepal Auto World, I need a quote."];
+  if (draft.vehicle.trim()) lines.push(`Vehicle: ${draft.vehicle.trim()}`);
+  if (draft.year.trim()) lines.push(`Year: ${draft.year.trim()}`);
+  if (draft.part.trim()) lines.push(`Part: ${draft.part.trim()}`);
+  lines.push(`I will attach a photo of ${photo}.`);
+  if (draft.photoKind === "bluebook") {
+    lines.push("Personal details on the Bluebook are covered.");
+  }
+  return lines.join("\n");
 }
 
 export function quoteMailto(email: string, draft: QuoteDraft): string {
-  const subject = `Quote request: ${draft.part || "part"} for ${draft.vehicle || "vehicle"}`;
+  const subject = draft.part.trim()
+    ? `Quote request: ${draft.part.trim()}`
+    : "Quote request";
   return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(quoteWhatsappMessage(draft))}`;
 }

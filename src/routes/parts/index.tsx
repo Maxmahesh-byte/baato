@@ -95,12 +95,12 @@ function Catalog() {
       <p className="mt-6 text-xs uppercase tracking-[0.18em] text-copper">Catalog</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">{title}</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted">
-        {list.length} parts. Search an OEM number with or without spaces and hyphens, an official
-        name, or a workshop word such as shocker, chimta bush, or clutch plate.
+        {list.length} parts. Search by OEM number, part name, or a workshop word such as shocker,
+        chimta bush, or clutch plate.
       </p>
       {hint ? (
         <p className="mt-2 text-sm text-navy">
-          Workshop search: <strong>{query}</strong> is matched as {hint}.
+          Showing results for {hint}.
         </p>
       ) : null}
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_280px]">
@@ -109,7 +109,7 @@ function Catalog() {
             <p className="mb-4 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
               Saved vehicle: <strong>{savedVehicle.name}</strong>
               {saved?.year ? ` (${saved.year})` : ""}. The catalog is filtered to parts listed for
-              that model. This is not a fitment guarantee.{" "}
+              that model.{" "}
               <Link to="/parts" search={{ q, vehicle: "all", cat }} className="text-copper">
                 Show all vehicles
               </Link>

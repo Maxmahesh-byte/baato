@@ -20,6 +20,8 @@ import { SavedVehicleForm } from "@/components/saved-vehicle";
 import {
   finderVehicles,
   HOME_BRANDS,
+  HOME_VEHICLE_SLUGS,
+  vehicleBySlug,
   vehicles,
   type FinderTab,
 } from "@/lib/catalog";
@@ -66,7 +68,7 @@ const faqs = [
   },
   {
     q: "Are these genuine parts?",
-    a: "These are quality aftermarket parts. Road Spec is the standard line, in the correct size for the model. Workshop Spec is the harder-wearing line that workshops reorder. We do not sell them as genuine manufacturer parts.",
+    a: "We sell quality aftermarket parts in the correct size for the model. They are not sold as genuine manufacturer parts.",
   },
 ];
 
@@ -98,6 +100,9 @@ function Home() {
   const options = useMemo(() => finderVehicles(tab), [tab]);
   const [vehicle, setVehicle] = useState(options[0]?.slug ?? vehicles[0].slug);
   const featured = catalog.slice(0, 4);
+  const homeVehicles = HOME_VEHICLE_SLUGS.map((slug) => vehicleBySlug(slug)).filter(
+    (vehicle): vehicle is NonNullable<typeof vehicle> => Boolean(vehicle),
+  );
   const partnerGarages = [...garages].sort((a, b) => {
     const left = HOME_GARAGE_ORDER.indexOf(a.slug);
     const right = HOME_GARAGE_ORDER.indexOf(b.slug);
@@ -113,28 +118,28 @@ function Home() {
   return (
     <main className="pb-20 lg:pb-0">
       <JsonLd data={homeJsonLd(faqs, contactEmail)} />
-      <section className="bg-white">
+      <section className="bg-navy text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:py-14">
           <div>
             <p className="inline-flex rounded-full bg-amber px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy">
-              Parts desk in Kathmandu
+              Kathmandu parts shop
             </p>
-            <h1 className="mt-4 max-w-xl font-display text-5xl leading-[0.95] tracking-wide text-navy sm:text-6xl">
-              Parts for every bike, scooter, car and EV in Nepal
+            <h1 className="mt-4 max-w-xl font-display text-5xl leading-[0.95] tracking-wide text-white sm:text-6xl">
+              Parts for bikes, scooters, cars and EVs in Nepal
             </h1>
-            <p className="mt-4 max-w-lg text-base text-muted">
+            <p className="mt-4 max-w-lg text-base text-white/80">
               Choose your vehicle and see the parts listed for it. Pay cash on delivery. Search by
               OEM number or a workshop name such as shocker or clutch plate.
             </p>
             <form
               id="find-parts"
-              className="mt-6 rounded-2xl border border-line bg-bg p-4 shadow-sm"
+              className="mt-6 rounded-2xl border border-white/10 bg-white p-4 text-navy shadow-sm"
               onSubmit={(e) => {
                 e.preventDefault();
                 void navigate({ to: "/parts", search: { vehicle, q: undefined, cat: undefined } });
               }}
             >
-              <div className="grid grid-cols-4 gap-1 rounded-xl bg-white p-1" role="tablist" aria-label="Vehicle type">
+              <div className="grid grid-cols-4 gap-1 rounded-xl bg-bg p-1" role="tablist" aria-label="Vehicle type">
                 {TABS.map((item) => (
                   <button
                     key={item.id}
@@ -175,7 +180,7 @@ function Home() {
               </div>
             </form>
           </div>
-          <div className="overflow-hidden rounded-3xl border border-line bg-bg shadow-sm">
+          <div className="overflow-hidden rounded-3xl border border-white/10 shadow-sm">
             <BayPhoto photo={HERO_BAY} />
           </div>
         </div>
@@ -251,21 +256,21 @@ function Home() {
 
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-2xl border border-line bg-surface p-6 shadow-sm">
-            <p className="text-xs uppercase tracking-[0.18em] text-copper">Need a part that is not listed?</p>
+          <div className="rounded-2xl bg-navy p-6 text-white shadow-sm">
+            <p className="text-xs uppercase tracking-[0.18em] text-amber">Need a part?</p>
             <h2 className="mt-2 font-display text-3xl tracking-wide">Send a photo quote</h2>
-            <p className="mt-2 text-sm text-muted">
-              WhatsApp cannot attach the photo for you. Fill in the vehicle, open the chat, then
-              attach the picture. Cover personal details on a Bluebook.
+            <p className="mt-2 text-sm text-white/80">
+              Tell us the vehicle and the part, then attach a photo of the old part in WhatsApp or
+              email.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link to="/quote" className="inline-flex h-11 items-center rounded-full bg-copper px-4 text-sm font-semibold text-white">
                 Photo quote
               </Link>
-              <Link to="/ev-parts" className="inline-flex h-11 items-center rounded-full border border-line px-4 text-sm">
+              <Link to="/ev-parts" className="inline-flex h-11 items-center rounded-full border border-white/20 px-4 text-sm text-white">
                 EV parts
               </Link>
-              <Link to="/guides" className="inline-flex h-11 items-center text-sm text-copper">
+              <Link to="/guides" className="inline-flex h-11 items-center text-sm text-amber">
                 Maintenance guides
               </Link>
             </div>
@@ -279,8 +284,7 @@ function Home() {
           <div>
             <h2 className="font-display text-4xl tracking-wide">Popular parts</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted">
-              Listings appear here when a supplier price is on the desk. If the catalog is empty,
-              send the model and a photo.
+              Browse the catalog, or send the model and a photo if you do not see the part yet.
             </p>
           </div>
           <Link to="/parts" search={{}} className="text-sm font-medium text-copper">
@@ -291,13 +295,26 @@ function Home() {
           {featured.length ? (
             featured.map((part) => <PartCard key={part.slug} part={part} />)
           ) : (
-            <p className="text-sm text-muted sm:col-span-2 lg:col-span-4">
-              New parts are being added from supplier lists. Browse the catalog, or{" "}
-              <Link to="/quote" className="text-copper">
-                send a photo quote
-              </Link>{" "}
-              with the model and the part you need.
-            </p>
+            <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm sm:col-span-2 lg:col-span-4">
+              <div className="grid md:grid-cols-[220px_1fr]">
+                <img src="/media/chain.jpg" alt="" width={440} height={330} className="h-40 w-full object-cover md:h-full" />
+                <div className="p-6">
+                  <h3 className="font-display text-3xl tracking-wide">Looking for a part?</h3>
+                  <p className="mt-2 text-sm text-muted">
+                    Search the catalog by model or part number. If you do not see it, send a photo
+                    quote with the vehicle and the part you need.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <Link to="/parts" search={{}} className="inline-flex h-11 items-center rounded-full bg-copper px-4 text-sm font-semibold text-white">
+                      Open catalog
+                    </Link>
+                    <Link to="/quote" className="inline-flex h-11 items-center rounded-full border border-line px-4 text-sm">
+                      Photo quote
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
         </div>
       </section>
@@ -420,22 +437,27 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="font-display text-4xl tracking-wide">Parts by vehicle</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="font-display text-4xl tracking-wide">Parts by vehicle</h2>
+          <Link to="/vehicles" className="text-sm font-medium text-copper">
+            See all vehicles
+          </Link>
+        </div>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map((v) => (
+          {homeVehicles.map((v) => (
             <li key={v.slug}>
               <Link
                 to="/vehicles/$slug"
                 params={{ slug: v.slug }}
-                className="flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-4 hover:border-copper"
+                className="flex items-center gap-3 overflow-hidden rounded-2xl border border-line bg-surface hover:border-copper"
               >
-                <span>
+                <img src={v.image} alt="" width={160} height={120} className="h-20 w-24 object-cover" />
+                <span className="pr-4">
                   <span className="block text-xs uppercase tracking-[0.16em] text-muted">
                     {v.ev ? "EV" : v.kind}
                   </span>
                   <span className="font-display text-2xl tracking-wide">{v.name}</span>
                 </span>
-                <ArrowRight className="size-4 text-copper" />
               </Link>
             </li>
           ))}

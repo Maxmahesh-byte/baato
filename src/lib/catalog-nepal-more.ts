@@ -201,11 +201,11 @@ export const moreNepalVehicles: Vehicle[] = [
     ev: true,
     image: "/media/brake.jpg",
     intro:
-      "The BYD Atto 3 is one of the electric SUVs that made EVs mainstream in Nepal. Without an engine, service is mostly brakes, cabin filter, tyres and wipers.",
+      "The BYD Atto 3 is a common electric SUV in Nepal. Routine parts are brakes, the cabin filter, tyres, and wipers.",
     notes: [
-      "Battery electric: no engine oil, oil filter, spark plugs or clutch.",
-      "Regenerative braking reduces pad wear, but discs can rust if the car sits for weeks — check them at service.",
-      "High-voltage battery work goes through the authorised dealer; we do not sell traction batteries.",
+      "This car does not use engine oil, an oil filter, spark plugs, or a clutch.",
+      "Ask a workshop to check the brake discs at service.",
+      "We do not sell traction batteries.",
     ],
   },
   {
@@ -217,7 +217,7 @@ export const moreNepalVehicles: Vehicle[] = [
     intro:
       "The Nexon EV is a common electric compact SUV in Nepal. Its routine parts are brake pads, the cabin filter, tyres and the 12 V auxiliary battery.",
     notes: [
-      "Battery electric: no engine oil, oil filter or clutch.",
+      "This car does not use engine oil, an oil filter, or a clutch.",
       "Several Nexon EV versions exist (Prime, Max and later updates). Confirm your version before ordering.",
       "Do not use a petrol or diesel Nexon part list for the EV.",
     ],
@@ -231,9 +231,9 @@ export const moreNepalVehicles: Vehicle[] = [
     intro:
       "The MG ZS EV is a common electric SUV in Kathmandu. Like other EVs, its service list is short: brakes, cabin filter, tyres and wipers.",
     notes: [
-      "Battery electric: no engine oil, oil filter or spark plugs.",
-      "Pre-facelift and facelift models may use different lights.",
-      "High-voltage work goes through the authorised dealer.",
+      "This car does not use engine oil, an oil filter, or spark plugs.",
+      "Confirm the model year before ordering lights.",
+      "We do not sell traction batteries.",
     ],
   },
   {
@@ -245,9 +245,9 @@ export const moreNepalVehicles: Vehicle[] = [
     intro:
       "The Kona Electric was one of the first widely sold EVs in Nepal. Brakes, the cabin filter and the 12 V battery are its routine parts.",
     notes: [
-      "Battery electric: no engine oil, oil filter or clutch.",
+      "This car does not use engine oil, an oil filter, or a clutch.",
       "Do not use the petrol Kona parts list.",
-      "High-voltage work goes through the authorised dealer.",
+      "We do not sell traction batteries.",
     ],
   },
   {
@@ -257,11 +257,11 @@ export const moreNepalVehicles: Vehicle[] = [
     ev: true,
     image: "/media/filter.jpg",
     intro:
-      "The BYD Dolphin is a compact electric hatchback now seen in Kathmandu traffic. Routine parts are the cabin filter, wipers, tyres, brake pads, and the 12 V battery.",
+      "The BYD Dolphin is a compact electric hatchback used for city driving. Common parts are the cabin filter, wipers, tyres, brake pads, and the 12 V battery.",
     notes: [
-      "Battery electric: no engine oil, oil filter, spark plugs, or clutch.",
-      "Do not use an Atto 3 pad or filter listing for a Dolphin without checking the size.",
-      "High-voltage battery work goes through the authorised dealer; we do not sell traction batteries.",
+      "This car does not use engine oil, an oil filter, spark plugs, or a clutch.",
+      "Check the pad and filter size for the Dolphin. Do not assume an Atto 3 part is the same.",
+      "We do not sell traction batteries.",
     ],
   },
   {
@@ -271,10 +271,10 @@ export const moreNepalVehicles: Vehicle[] = [
     ev: true,
     image: "/media/brake.jpg",
     intro:
-      "The Tiago EV is a small electric hatch used for city trips. Service parts are brakes, the cabin filter, tyres, and the 12 V battery — not the petrol Tiago filter list.",
+      "The Tiago EV is a small electric hatch used for city trips. Common parts are brakes, the cabin filter, tyres, and the 12 V battery.",
     notes: [
-      "Battery electric: no engine oil, oil filter, or clutch.",
-      "Do not order a petrol Tiago oil filter or clutch for this car.",
+      "This car does not use engine oil, an oil filter, or a clutch.",
+      "A petrol Tiago oil filter or clutch is not the right part for the Tiago EV.",
       "Confirm the Tiago EV version before ordering pads or lights.",
     ],
   },
@@ -289,7 +289,7 @@ export const moreNepalVehicles: Vehicle[] = [
     notes: [
       "Petrol and older diesel Brezza engines use different filters. Write the engine from the Bluebook.",
       "Front pads are an axle set. Rear drums or discs depend on the version.",
-      "If the listing is not in the catalog yet, send the model year and a photo of the old part.",
+      "If the part is not in the catalog yet, send the model year and a photo of the old part.",
     ],
   },
   {
@@ -298,7 +298,7 @@ export const moreNepalVehicles: Vehicle[] = [
     kind: "Car",
     image: "/media/filter.jpg",
     intro:
-      "The petrol and diesel Nexon is a common compact SUV. It is not the Nexon EV — filters, pads, and clutch parts follow the engine, not the badge.",
+      "The petrol and diesel Nexon is a common compact SUV. Filters, pads, and clutch parts follow the engine. The Nexon EV uses a different parts list.",
     notes: [
       "Petrol and diesel Nexon engines use different oil and fuel filters.",
       "Do not use a Nexon EV parts list for a petrol or diesel car.",

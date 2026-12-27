@@ -58,8 +58,7 @@ export function SavedVehicleForm({
         <div>
           <p className="text-xs uppercase tracking-[0.16em] text-copper">Saved vehicle</p>
           <p className="mt-1 text-sm text-muted">
-            Stored only in this browser. The catalog can then show parts listed for that model. This
-            is not a fitment guarantee.
+            Saved on this device. The catalog can then show parts listed for that model.
           </p>
         </div>
       )}

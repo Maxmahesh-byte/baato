@@ -29,6 +29,7 @@ import { Route as OrdersCodeRouteImport } from './routes/orders/$code'
 import { Route as OrdersLookupRouteImport } from './routes/orders/lookup'
 import { Route as PartsIndexRouteImport } from './routes/parts/index'
 import { Route as PartsSlugRouteImport } from './routes/parts/$slug'
+import { Route as VehiclesIndexRouteImport } from './routes/vehicles/index'
 import { Route as VehiclesSlugRouteImport } from './routes/vehicles/$slug'
 import { Route as ApiPaymentsEsewaRouteImport } from './routes/api/payments/esewa'
 import { Route as ApiPaymentsFonepayRouteImport } from './routes/api/payments/fonepay'
@@ -134,6 +135,11 @@ const PartsSlugRoute = PartsSlugRouteImport.update({
   path: '/parts/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VehiclesIndexRoute = VehiclesIndexRouteImport.update({
+  id: '/vehicles/',
+  path: '/vehicles/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VehiclesSlugRoute = VehiclesSlugRouteImport.update({
   id: '/vehicles/$slug',
   path: '/vehicles/$slug',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/guides/': typeof GuidesIndexRoute
   '/nepal/': typeof NepalIndexRoute
   '/parts/': typeof PartsIndexRoute
+  '/vehicles/': typeof VehiclesIndexRoute
   '/api/payments/esewa': typeof ApiPaymentsEsewaRoute
   '/api/payments/fonepay': typeof ApiPaymentsFonepayRoute
   '/api/payments/khalti': typeof ApiPaymentsKhaltiRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/guides': typeof GuidesIndexRoute
   '/nepal': typeof NepalIndexRoute
   '/parts': typeof PartsIndexRoute
+  '/vehicles': typeof VehiclesIndexRoute
   '/api/payments/esewa': typeof ApiPaymentsEsewaRoute
   '/api/payments/fonepay': typeof ApiPaymentsFonepayRoute
   '/api/payments/khalti': typeof ApiPaymentsKhaltiRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/guides/': typeof GuidesIndexRoute
   '/nepal/': typeof NepalIndexRoute
   '/parts/': typeof PartsIndexRoute
+  '/vehicles/': typeof VehiclesIndexRoute
   '/api/payments/esewa': typeof ApiPaymentsEsewaRoute
   '/api/payments/fonepay': typeof ApiPaymentsFonepayRoute
   '/api/payments/khalti': typeof ApiPaymentsKhaltiRoute
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/nepal/'
     | '/parts/'
+    | '/vehicles/'
     | '/api/payments/esewa'
     | '/api/payments/fonepay'
     | '/api/payments/khalti'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/guides'
     | '/nepal'
     | '/parts'
+    | '/vehicles'
     | '/api/payments/esewa'
     | '/api/payments/fonepay'
     | '/api/payments/khalti'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/guides/'
     | '/nepal/'
     | '/parts/'
+    | '/vehicles/'
     | '/api/payments/esewa'
     | '/api/payments/fonepay'
     | '/api/payments/khalti'
@@ -337,6 +349,7 @@ export interface RootRouteChildren {
   GuidesIndexRoute: typeof GuidesIndexRoute
   NepalIndexRoute: typeof NepalIndexRoute
   PartsIndexRoute: typeof PartsIndexRoute
+  VehiclesIndexRoute: typeof VehiclesIndexRoute
   ApiPaymentsEsewaRoute: typeof ApiPaymentsEsewaRoute
   ApiPaymentsFonepayRoute: typeof ApiPaymentsFonepayRoute
   ApiPaymentsKhaltiRoute: typeof ApiPaymentsKhaltiRoute
@@ -484,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vehicles/': {
+      id: '/vehicles/'
+      path: '/vehicles'
+      fullPath: '/vehicles/'
+      preLoaderRoute: typeof VehiclesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vehicles/$slug': {
       id: '/vehicles/$slug'
       path: '/vehicles/$slug'
@@ -537,6 +557,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesIndexRoute: GuidesIndexRoute,
   NepalIndexRoute: NepalIndexRoute,
   PartsIndexRoute: PartsIndexRoute,
+  VehiclesIndexRoute: VehiclesIndexRoute,
   ApiPaymentsEsewaRoute: ApiPaymentsEsewaRoute,
   ApiPaymentsFonepayRoute: ApiPaymentsFonepayRoute,
   ApiPaymentsKhaltiRoute: ApiPaymentsKhaltiRoute,
