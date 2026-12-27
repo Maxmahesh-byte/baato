@@ -10,6 +10,7 @@ import {
 import { applyFulfillmentUpdate, listAdminOrders, type AdminOrder } from "./admin-store";
 import { getSql, withTransaction } from "./db";
 import { readRuntimeEnv } from "./runtime-env";
+import { purgePublicStoreCache } from "./store-cache-purge";
 import { isFulfillment } from "./fulfillment";
 import {
   inventoryLines,
@@ -152,6 +153,7 @@ export async function updateStock(input: unknown, cookie?: string | null) {
   if (!parsed.ok) return parsed;
   const sql = await getSql();
   await upsertInventory(sql, parsed.slug, parsed.stock, parsed.available);
+  await purgePublicStoreCache();
   return { ok: true as const };
 }
 
@@ -165,14 +167,18 @@ export async function saveGarageAdmin(input: unknown, cookie?: string | null) {
   const denied = gate(cookie);
   if (denied) return denied;
   const sql = await getSql();
-  return saveGarageRecord(sql, input);
+  const saved = await saveGarageRecord(sql, input);
+  if (saved.ok) await purgePublicStoreCache();
+  return saved;
 }
 
 export async function deleteGarageAdmin(slug: string, cookie?: string | null) {
   const denied = gate(cookie);
   if (denied) return denied;
   const sql = await getSql();
-  return deleteGarageRecord(sql, typeof slug === "string" ? slug : "");
+  const deleted = await deleteGarageRecord(sql, typeof slug === "string" ? slug : "");
+  await purgePublicStoreCache();
+  return deleted;
 }
 
 export async function setBookingStatusAdmin(
@@ -220,6 +226,7 @@ export async function importCatalogueAdmin(csv: string, cookie?: string | null) 
   if (!parsed.ok) return parsed;
   const sql = await getSql();
   const applied = await applyCatalogueRows(sql, parsed.rows);
+  await purgePublicStoreCache();
   return {
     ok: true as const,
     updated: applied.updated.length,

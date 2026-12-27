@@ -76,14 +76,17 @@ npx wrangler deploy --config .output/server/wrangler.json
 
 ### What the test host does
 
-- `*.workers.dev` responses send `X-Robots-Tag: noindex, nofollow`, and `robots.txt` is `Disallow: /`.
-- The production domain keeps the existing sitemap and robots rules.
+- `*.workers.dev` responses send `X-Robots-Tag: noindex, nofollow`, `robots.txt` is `Disallow: /`, and the HTML robots meta is rewritten to `noindex,nofollow`.
+- The production domain keeps the existing sitemap, robots rules, and `index,follow` meta.
 - `/admin`, `/cart`, `/orders`, and `/api` send `Cache-Control: private, no-store`.
+- Public GET pages send `Cache-Control: public, max-age=0, s-maxage=15` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build.
+- An admin stock, CSV, or garage save purges that Worker cache so the next public request rebuilds the page.
+- Neon reads use the Neon HTTP driver. Checkout and other transactions still use a per-request Postgres session.
 - eSewa and Khalti return URLs use `APP_ORIGIN` when it is set, otherwise the request origin.
 
 ### Free-plan limits to watch
 
-Workers Free allows 10 ms CPU per request, 50 subrequests, 100,000 requests/day, and a 64 MiB Worker. Catalog HTML is server-rendered, so CPU is the tight limit. Measure again on the real workers.dev host after deploy. Neon free-plan compute can also suspend when idle; the first request after that is slower.
+Workers Free allows 10 ms CPU per request, 50 subrequests, 100,000 requests/day, and a 64 MiB Worker. A cache hit does not run the Worker, so repeat visits should stay well under 10 ms CPU. A first visit still server-renders the page and can exceed 10 ms until that URL is cached. Neon free-plan compute can also suspend when idle; the first request after that is slower. Redeploy after this change so the Worker is built with `"cache": { "enabled": true }`.
 
 ## Before going live
 

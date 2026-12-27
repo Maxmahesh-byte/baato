@@ -1,4 +1,5 @@
 import { pendingMigrations } from "../../scripts/migration-plan.mjs";
+import { isNeonDatabaseUrl } from "./cloudflare-http.ts";
 import { isCloudflareWorkers, readRuntimeEnv } from "./runtime-env.ts";
 
 /** Which database backend is active. */
@@ -59,8 +60,9 @@ const globalRef = globalThis as typeof globalThis & {
 };
 
 type WorkerDbStore = {
-  pool: import("pg").Pool;
-  sql: Sql;
+  pool?: import("pg").Pool;
+  sql?: Sql;
+  neonSql?: Sql;
 };
 
 /**
@@ -152,9 +154,39 @@ async function openWorkerPool(): Promise<WorkerDbStore> {
   return { pool, sql };
 }
 
+async function neonHttpSql(): Promise<Sql> {
+  const { neon } = await import("@neondatabase/serverless");
+  const query = neon(requireDatabaseUrl());
+  return toSql(async <T>(text: string, params: unknown[]) => {
+    const rows = await query.query(text, params);
+    return rows as T[];
+  });
+}
+
+async function workerStore(): Promise<WorkerDbStore> {
+  const als = await workerAls();
+  const store = als.getStore();
+  if (!store) {
+    throw new Error(
+      "Cloudflare Workers needs a request-scoped database handle. DATABASE_URL must be set, and queries must run inside the request middleware.",
+    );
+  }
+  return store;
+}
+
+async function ensureWorkerPg(store: WorkerDbStore): Promise<WorkerDbStore> {
+  if (store.pool && store.sql) return store;
+  const opened = await openWorkerPool();
+  store.pool = opened.pool;
+  store.sql = opened.sql;
+  return store;
+}
+
 /**
- * Run `fn` with a request-scoped Postgres pool on Cloudflare Workers.
+ * Run `fn` with a request-scoped database handle on Cloudflare Workers.
  * Node / Vercel keep the process-wide pool and ignore this wrapper.
+ * Neon reads use HTTP and do not open a TCP pool. The pool is opened only
+ * when a transaction needs a session, then closed at the end of the request.
  */
 export async function withRequestDb<T>(fn: () => Promise<T>): Promise<T> {
   if (!isCloudflareWorkers()) return fn();
@@ -163,21 +195,23 @@ export async function withRequestDb<T>(fn: () => Promise<T>): Promise<T> {
   // Pages that never touch Postgres should still render when DATABASE_URL is
   // missing; the first query then throws a clear configuration error.
   if (!databaseUrl()) return fn();
-  const store = await openWorkerPool();
+  const store: WorkerDbStore = {};
   try {
     return await als.run(store, fn);
   } finally {
-    await store.pool.end().catch(() => undefined);
+    await store.pool?.end().catch(() => undefined);
   }
 }
 
 async function createWorkerSql(): Promise<Sql> {
-  const als = await workerAls();
-  const store = als.getStore();
-  if (store) return store.sql;
-  throw new Error(
-    "Cloudflare Workers needs a request-scoped Postgres pool. DATABASE_URL must be set, and queries must run inside the request middleware.",
-  );
+  const store = await workerStore();
+  const url = requireDatabaseUrl();
+  if (isNeonDatabaseUrl(url)) {
+    store.neonSql ??= await neonHttpSql();
+    return store.neonSql;
+  }
+  const ready = await ensureWorkerPg(store);
+  return ready.sql!;
 }
 
 async function createPgliteSql(): Promise<Sql> {
@@ -269,8 +303,8 @@ export async function withTransaction<T>(fn: (sql: Sql) => Promise<T>): Promise<
   if (isCloudflareWorkers()) {
     const als = await workerAls();
     const existing = als.getStore();
-    const store = existing ?? (await openWorkerPool());
-    const client = await store.pool.connect();
+    const store = await ensureWorkerPg(existing ?? (await openWorkerPool()));
+    const client = await store.pool!.connect();
     const sql = toSql(async <TRow>(text: string, params: unknown[]) => {
       const res = await client.query(text, params);
       return res.rows as TRow[];
@@ -289,7 +323,7 @@ export async function withTransaction<T>(fn: (sql: Sql) => Promise<T>): Promise<
       throw err;
     } finally {
       client.release();
-      if (!existing) await store.pool.end().catch(() => undefined);
+      if (!existing) await store.pool?.end().catch(() => undefined);
     }
   }
   await getSql();

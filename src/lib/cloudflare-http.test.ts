@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   cacheControlFor,
+  isNeonDatabaseUrl,
   isPrivateStorePath,
   isWorkersDevHost,
+  rewriteTestHostRobots,
   testRobotsTxt,
 } from "./cloudflare-http.ts";
 
@@ -22,8 +24,18 @@ describe("Cloudflare test-host SEO and cache headers", () => {
       assert.equal(cacheControlFor(path, "GET"), "private, no-store", path);
     }
     assert.equal(cacheControlFor("/parts", "POST"), "private, no-store");
-    assert.match(cacheControlFor("/parts", "GET"), /^public,/);
-    assert.match(cacheControlFor("/", "GET"), /^public,/);
+    assert.equal(cacheControlFor("/parts", "GET"), "public, max-age=0, s-maxage=15");
+    assert.equal(cacheControlFor("/", "GET"), "public, max-age=0, s-maxage=15");
+  });
+
+  it("rewrites indexable robots meta on a test host and recognizes Neon URLs", () => {
+    const html = '<meta name="robots" content="index,follow"/>';
+    assert.equal(rewriteTestHostRobots(html), '<meta name="robots" content="noindex,nofollow"/>');
+    assert.equal(
+      isNeonDatabaseUrl("postgresql://u:p@ep-cool-darkness-123456-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require"),
+      true,
+    );
+    assert.equal(isNeonDatabaseUrl("postgresql://baato:baato@127.0.0.1:5432/baato"), false);
   });
 
   it("asks crawlers to leave a workers.dev test host alone", () => {

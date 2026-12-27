@@ -200,6 +200,9 @@ export default defineConfig(({ command, isPreview }) => {
                     cloudflare: {
                       deployConfig: true,
                       nodeCompat: true,
+                      wrangler: {
+                        cache: { enabled: true },
+                      },
                     },
                   }
                 : {
