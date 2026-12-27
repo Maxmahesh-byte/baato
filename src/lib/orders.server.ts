@@ -10,7 +10,9 @@ import {
   normalizeNepalPhone,
   parseCheckoutInput,
   parseInquiry,
+  pricedFromCatalog,
   quoteLines,
+  type DeliveryZone,
   type InquiryRecord,
   type InquiryStatus,
   type OrderLine,
@@ -18,11 +20,11 @@ import {
 } from "./checkout";
 import { allowSubmission } from "./spam";
 import { fulfillmentForOrderStatus, isFulfillment, type Fulfillment } from "./fulfillment";
-import { quoteAndReserve, StockError } from "./inventory";
+import { StockError } from "./inventory";
+import { partBySlug } from "./catalog";
 import { buildInvoiceView, type InvoiceView } from "./invoice-view";
 import {
   formatFiscalInvoiceNumber,
-  formatOrderCode,
   nepalFiscalYear,
   paisaToDecimal,
 } from "./money";
@@ -242,43 +244,124 @@ async function publicIfMatch(code: string, phone: string): Promise<PublicOrder |
   return toPublic(sql, order);
 }
 
-async function nextOrderCode(sql: Sql): Promise<string> {
-  const rows = await sql<{ last_number: number }>`
-    update order_counter set last_number = last_number + 1 where id = 1 returning last_number
-  `;
-  const sequence = asNumber(rows[0]?.last_number);
-  if (!sequence) throw new Error("Order counter is missing");
-  return formatOrderCode(sequence);
+function checkoutFailure(err: unknown): string | null {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  const match = message.match(
+    /(Your dispatch list is empty\.|A line in the dispatch list is invalid\.|Quantity for .+ is invalid\.|.+ is out of stock\.|Only \d+ of .+ are in stock\.|Order counter is missing)/,
+  );
+  return match?.[1] ?? null;
 }
 
-async function insertOrder(
-  sql: Sql,
-  input: {
-    id: string;
-    code: string;
-    status: PublicOrder["status"];
-    paymentMethod: PaymentMethod;
-    paymentStatus: PublicOrder["paymentStatus"];
-    name: string;
-    phone: string;
-    address: string;
-    zone: PublicOrder["zone"];
-    pan: string | null;
-    quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
-  },
-) {
-  await sql`
-    insert into orders (
-      id, code, status, fulfillment, payment_method, payment_status, customer_name, phone, address, zone, buyer_pan,
-      subtotal_paisa, shipping_paisa, taxable_paisa, vat_paisa, total_paisa, lines
-    ) values (
-      ${input.id}, ${input.code}, ${input.status}, ${fulfillmentForOrderStatus(input.status)},
-      ${input.paymentMethod}, ${input.paymentStatus},
-      ${input.name}, ${input.phone}, ${input.address}, ${input.zone}, ${input.pan},
-      ${input.quote.subtotalPaisa}, ${input.quote.shippingPaisa}, ${input.quote.taxablePaisa},
-      ${input.quote.vatPaisa}, ${input.quote.totalPaisa}, ${JSON.stringify(input.quote.lines)}::jsonb
-    )
-  `;
+async function reserveAndInsertOrder(input: {
+  id: string;
+  isCod: boolean;
+  method: PaymentMethod;
+  name: string;
+  phone: string;
+  address: string;
+  zone: DeliveryZone;
+  pan: string | null;
+  quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
+}): Promise<{ code: string; createdAt: string; invoiceNumber: string | null }> {
+  const needed = new Map<string, { qty: number; name: string; catalogStock: number }>();
+  for (const line of input.quote.lines) {
+    const part = partBySlug(line.slug);
+    if (!part) throw new StockError("A part in your list is no longer stocked.");
+    const current = needed.get(line.slug);
+    needed.set(line.slug, {
+      qty: (current?.qty ?? 0) + line.qty,
+      name: line.name,
+      catalogStock: part.stock,
+    });
+  }
+  const slugs = [...needed.keys()];
+  const status = input.isCod ? "cod_confirmed" : "pending_payment";
+  const seller = sellerFromEnv();
+  const sql = await getSql();
+  try {
+    const rows = await sql<{ code: string; created_at: unknown; invoice_number: string | null }>`
+      select code, created_at, invoice_number
+      from place_shop_order(
+        ${input.id},
+        ${status},
+        ${fulfillmentForOrderStatus(status)},
+        ${input.method},
+        ${input.isCod ? "unpaid" : "pending"},
+        ${input.name},
+        ${input.phone},
+        ${input.address},
+        ${input.zone},
+        ${input.pan},
+        ${input.quote.subtotalPaisa},
+        ${input.quote.shippingPaisa},
+        ${input.quote.taxablePaisa},
+        ${input.quote.vatPaisa},
+        ${input.quote.totalPaisa},
+        ${JSON.stringify(input.quote.lines)}::jsonb,
+        ${slugs},
+        ${slugs.map((slug) => needed.get(slug)!.qty)},
+        ${slugs.map((slug) => needed.get(slug)!.catalogStock)},
+        ${slugs.map((slug) => needed.get(slug)!.name)},
+        ${input.isCod},
+        ${randomUUID()},
+        ${randomUUID()},
+        ${seller.legalName},
+        ${seller.address},
+        ${seller.pan},
+        ${nepalFiscalYear(new Date())}
+      )
+    `;
+    const row = rows[0];
+    if (!row?.code) throw new Error("The order was not saved.");
+    return {
+      code: row.code,
+      createdAt: asDate(row.created_at).toISOString(),
+      invoiceNumber: row.invoice_number,
+    };
+  } catch (err) {
+    const message = checkoutFailure(err);
+    if (message) throw new StockError(message);
+    throw err;
+  }
+}
+
+function placedPublicOrder(input: {
+  code: string;
+  createdAt: string;
+  invoiceNumber: string | null;
+  method: PaymentMethod;
+  name: string;
+  phone: string;
+  address: string;
+  zone: DeliveryZone;
+  pan: string | null;
+  quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
+}): PublicOrder {
+  return {
+    code: input.code,
+    fulfillment: fulfillmentForOrderStatus("cod_confirmed"),
+    status: "cod_confirmed",
+    paymentMethod: input.method,
+    paymentStatus: "unpaid",
+    customerName: input.name,
+    phone: input.phone,
+    address: input.address,
+    zone: input.zone,
+    buyerPan: input.pan,
+    subtotalPaisa: input.quote.subtotalPaisa,
+    shippingPaisa: input.quote.shippingPaisa,
+    taxablePaisa: input.quote.taxablePaisa,
+    vatPaisa: input.quote.vatPaisa,
+    totalPaisa: input.quote.totalPaisa,
+    lines: input.quote.lines,
+    createdAt: input.createdAt,
+    paidAt: null,
+    invoice: input.invoiceNumber ? { number: input.invoiceNumber, kind: "proforma" } : null,
+    fonepayQrSvg: null,
+    fonepaySocketUrl: null,
+    khaltiUrl: null,
+    esewa: null,
+  };
 }
 
 async function issueInvoice(sql: Sql, order: OrderRow, kind: "proforma" | "tax"): Promise<void> {
@@ -335,40 +418,40 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   }
   const id = randomUUID();
   const isCod = value.method === "cod";
+  // Price from the catalog on the server. Live stock is checked and reserved
+  // inside place_shop_order, in the same transaction as the order insert.
+  const quote = quoteLines(
+    value.lines,
+    (slug) => {
+      const base = pricedFromCatalog(slug);
+      if (!base) return undefined;
+      return { ...base, stock: 100000 };
+    },
+    value.zone,
+  );
+  if (!quote.ok) return quote;
+  if (value.method === "khalti" && quote.totalPaisa < KHALTI_MIN_PAISA) {
+    return { ok: false, error: "Khalti requires a total of at least NPR 10." };
+  }
+
   let code: string;
-  let quote: Extract<ReturnType<typeof quoteLines>, { ok: true }>;
+  let createdAt: string;
+  let invoiceNumber: string | null;
   try {
-    const placed = await withTransaction(async (sql) => {
-      const reserved = await quoteAndReserve(sql, value.lines, value.zone);
-      if (value.method === "khalti" && reserved.totalPaisa < KHALTI_MIN_PAISA) {
-        throw new StockError("Khalti requires a total of at least NPR 10.");
-      }
-      const next = await nextOrderCode(sql);
-      await insertOrder(sql, {
-        id,
-        code: next,
-        status: isCod ? "cod_confirmed" : "pending_payment",
-        paymentMethod: value.method,
-        paymentStatus: isCod ? "unpaid" : "pending",
-        name: value.name,
-        phone: value.phone,
-        address: value.address,
-        zone: value.zone,
-        pan: value.pan,
-        quote: reserved,
-      });
-      if (isCod) {
-        const row = await sql<OrderRow>`select * from orders where id = ${id}`;
-        await sql`
-          insert into payments (id, order_id, provider, provider_ref, amount_paisa, status)
-          values (${randomUUID()}, ${id}, 'cod', ${next}, ${reserved.totalPaisa}, 'initiated')
-        `;
-        if (row[0]) await issueInvoice(sql, row[0], "proforma");
-      }
-      return { code: next, quote: reserved };
+    const placed = await reserveAndInsertOrder({
+      id,
+      isCod,
+      method: value.method,
+      name: value.name,
+      phone: value.phone,
+      address: value.address,
+      zone: value.zone,
+      pan: value.pan,
+      quote,
     });
     code = placed.code;
-    quote = placed.quote;
+    createdAt = placed.createdAt;
+    invoiceNumber = placed.invoiceNumber;
   } catch (err) {
     if (err instanceof StockError) return { ok: false, error: err.message };
     throw err;
@@ -378,9 +461,21 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   await purgePublicStoreCache();
 
   if (value.method === "cod") {
-    const order = await publicIfMatch(code, value.phone);
-    if (!order) return { ok: false, error: "The order was saved but could not be read back." };
-    return { ok: true, order };
+    return {
+      ok: true,
+      order: placedPublicOrder({
+        code,
+        createdAt,
+        invoiceNumber,
+        method: value.method,
+        name: value.name,
+        phone: value.phone,
+        address: value.address,
+        zone: value.zone,
+        pan: value.pan,
+        quote,
+      }),
+    };
   }
 
   try {

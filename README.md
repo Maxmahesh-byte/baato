@@ -82,7 +82,7 @@ npx wrangler deploy --config .output/server/wrangler.json
 - Public GET pages send `Cache-Control: public, max-age=0, s-maxage=3600` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build.
 - Admin stock, CSV, and garage saves, plus checkout and garage bookings, purge that Worker cache so the next public request rebuilds the page.
 - Invoice PDF code loads only when a bill is downloaded, so checkout does not pay that startup cost.
-- Neon reads use the Neon HTTP driver. Checkout and other transactions still use a per-request Postgres session.
+- Neon reads use the Neon HTTP driver. Checkout reserves stock and writes the order in one `place_shop_order` call, so it does not open a Postgres session or wait on each statement. Apply `migrations/0006_place_order.sql` with `npm run db:migrate` before deploying a Worker that places orders. Other transactions, such as marking an online payment paid, still use a per-request Postgres session.
 - eSewa and Khalti return URLs use `APP_ORIGIN` when it is set, otherwise the request origin.
 
 ### Free-plan limits to watch
