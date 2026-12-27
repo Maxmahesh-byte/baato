@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Honeypot } from "@/components/honeypot";
 import { submitInquiry } from "@/lib/orders.functions";
-import { abs, SITE } from "@/lib/site";
+import { abs, contactEmail, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/contact")({
       {
         name: "description",
         content:
-          "Call or write Nepal Auto World in Kathmandu about a part, a delivery, or a garage booking.",
+          "Write to Nepal Auto World in Kathmandu about a part, a delivery, or a garage application.",
       },
     ],
     links: [{ rel: "canonical", href: abs("/contact") }],
@@ -28,11 +28,12 @@ function Contact() {
       <p className="text-xs uppercase tracking-[0.18em] text-copper">Contact</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">Ask before you order the wrong part.</h1>
       <p className="mt-3 text-muted">
-        {SITE.phone} · {SITE.email} · {SITE.city}. For a size question, include the model year and a photo of the old part.
+        {SITE.operator}, {SITE.address}.
+        {contactEmail() ? ` Email ${contactEmail()}.` : ""} For a size question, include the model year and a photo of the old part.
       </p>
       {sent ? (
         <p className="mt-8 rounded-2xl border border-line bg-surface p-6">
-          We have your note. If the bike or car is already apart, call as well.
+          We have your note. We will reply by email.
         </p>
       ) : (
         <form

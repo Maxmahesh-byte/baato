@@ -10,7 +10,6 @@ import {
   normalizeNepalPhone,
   parseCheckoutInput,
   parseInquiry,
-  pricedFromCatalog,
   quoteLines,
   type DeliveryZone,
   type InquiryRecord,
@@ -21,7 +20,8 @@ import {
 import { allowSubmission } from "./spam";
 import { fulfillmentForOrderStatus, isFulfillment, type Fulfillment } from "./fulfillment";
 import { StockError } from "./inventory";
-import { partBySlug } from "./catalog";
+import { checkoutPart } from "./products.server";
+import { isLiveStore } from "./store-mode";
 import { buildInvoiceView, type InvoiceView } from "./invoice-view";
 import {
   formatFiscalInvoiceNumber,
@@ -265,7 +265,8 @@ async function reserveAndInsertOrder(input: {
 }): Promise<{ code: string; createdAt: string; invoiceNumber: string | null }> {
   const needed = new Map<string, { qty: number; name: string; catalogStock: number }>();
   for (const line of input.quote.lines) {
-    const part = partBySlug(line.slug);
+    const sql = await getSql();
+    const part = await checkoutPart(sql, line.slug);
     if (!part) throw new StockError("A part in your list is no longer stocked.");
     const current = needed.get(line.slug);
     needed.set(line.slug, {
@@ -410,6 +411,9 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   const parsed = parseCheckoutInput(input);
   if (!parsed.ok) return parsed;
   const value = parsed.value;
+  if (isLiveStore() && value.method !== "cod") {
+    return { ok: false, error: "Cash on delivery is the payment method for this order." };
+  }
   if (!methodEnabled(value.method)) {
     return {
       ok: false,
@@ -418,14 +422,29 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   }
   const id = randomUUID();
   const isCod = value.method === "cod";
-  // Price from the catalog on the server. Live stock is checked and reserved
-  // inside place_shop_order, in the same transaction as the order insert.
+  const sql = await getSql();
+  const priced = new Map<string, { sku: string; name: string; pricePaisa: number; fitment: string }>();
+  for (const line of value.lines) {
+    if (priced.has(line.slug)) continue;
+    const part = await checkoutPart(sql, line.slug);
+    if (!part) return { ok: false, error: "A part in your list is no longer stocked." };
+    priced.set(line.slug, part);
+  }
+  // Price from the server catalog or the stored product price. Live stock is
+  // checked and reserved inside place_shop_order, in the same transaction.
   const quote = quoteLines(
     value.lines,
     (slug) => {
-      const base = pricedFromCatalog(slug);
-      if (!base) return undefined;
-      return { ...base, stock: 100000 };
+      const part = priced.get(slug);
+      if (!part) return undefined;
+      return {
+        slug,
+        sku: part.sku,
+        name: part.name,
+        priceRupees: Math.round(part.pricePaisa / 100),
+        stock: 100000,
+        fitment: part.fitment,
+      };
     },
     value.zone,
   );
@@ -829,6 +848,7 @@ async function renderStoredInvoice(
     sellerAddress: invoice.seller_address,
     sellerPan: invoice.seller_pan,
     sellerPhone: seller.phone,
+    sellerRegistration: seller.registration,
     buyerName: invoice.buyer_name,
     buyerPhone: invoice.buyer_phone,
     buyerAddress: invoice.buyer_address,

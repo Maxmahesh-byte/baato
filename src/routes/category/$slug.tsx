@@ -1,9 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
-import { categoryBySlug, partsInCategory } from "@/lib/catalog";
-import { withSellableStock } from "@/lib/inventory";
-import { getPublicStock } from "@/lib/orders.functions";
+import { categoryBySlug } from "@/lib/catalog";
+import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
@@ -12,10 +11,8 @@ export const Route = createFileRoute("/category/$slug")({
   loader: async ({ params }) => {
     const category = categoryBySlug(params.slug);
     if (!category) throw notFound();
-    const stock = await getPublicStock();
-    const items = partsInCategory(params.slug).map((part) =>
-      withSellableStock(part, stock[part.slug]),
-    );
+    const catalog = await getStorefrontCatalog();
+    const items = catalog.filter((part) => part.category === params.slug);
     return { category, items };
   },
   head: ({ loaderData }) => {
@@ -74,11 +71,15 @@ function CategoryPage() {
       <p className="mt-6 text-xs uppercase tracking-[0.18em] text-copper">Parts</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">{category.name}</h1>
       <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">{category.copy}</p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((p) => (
-          <PartCard key={p.slug} part={p} />
-        ))}
-      </div>
+      {items.length ? (
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((p) => (
+            <PartCard key={p.slug} part={p} />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-8 text-muted">No parts are listed in this system yet.</p>
+      )}
       <p className="mt-8 text-sm">
         <Link to="/parts" search={{ cat: category.slug }} className="text-copper">
           Open this system in the full catalog

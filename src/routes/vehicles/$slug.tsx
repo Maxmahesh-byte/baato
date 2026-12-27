@@ -4,12 +4,10 @@ import { PartCard } from "@/components/part-card";
 import {
   kindPlural,
   MIN_PARTS_FOR_INDEX,
-  partsForVehicle,
   vehicleBySlug,
   vehicles,
 } from "@/lib/catalog";
-import { withSellableStock } from "@/lib/inventory";
-import { getPublicStock } from "@/lib/orders.functions";
+import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
@@ -19,10 +17,8 @@ export const Route = createFileRoute("/vehicles/$slug")({
   loader: async ({ params }) => {
     const vehicle = vehicleBySlug(params.slug);
     if (!vehicle) throw notFound();
-    const stock = await getPublicStock();
-    const items = partsForVehicle(params.slug).map((part) =>
-      withSellableStock(part, stock[part.slug]),
-    );
+    const catalog = await getStorefrontCatalog();
+    const items = catalog.filter((part) => part.vehicles.includes(params.slug));
     const related = vehicles
       .filter((item) => item.kind === vehicle.kind && item.slug !== vehicle.slug)
       .slice(0, 6);
@@ -53,7 +49,7 @@ export const Route = createFileRoute("/vehicles/$slug")({
     <main className="mx-auto max-w-6xl px-4 py-16">
       <h1 className="font-display text-4xl">Vehicle not listed yet</h1>
       <p className="mt-3 text-muted">
-        We start with the models that generate the most downtime, then add depth.
+        Parts are listed by model. If a model is not listed yet, ask before you order.
       </p>
     </main>
   ),

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { categories } from "@/lib/catalog";
 import { cartCount, useCart } from "@/lib/cart";
-import { SITE } from "@/lib/site";
+import { contactEmail, SITE } from "@/lib/site";
 
 export function SiteHeader() {
   const lines = useCart((s) => s.lines);
@@ -138,9 +138,9 @@ export function SiteFooter() {
         </div>
         <div className="text-sm">
           <p className="text-xs uppercase tracking-[0.18em] text-white/55">Shop</p>
-          <p className="mt-3">{SITE.city}, Nepal</p>
-          <p className="mt-1">{SITE.phone}</p>
-          <p className="mt-1">{SITE.email}</p>
+          <p className="mt-3">{SITE.operator}</p>
+          <p className="mt-1">{SITE.address}</p>
+          {contactEmail() ? <p className="mt-1">{contactEmail()}</p> : null}
         </div>
         <div className="flex flex-col gap-2 text-sm">
           <Link to="/about" className="hover:text-amber">

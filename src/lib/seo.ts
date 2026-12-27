@@ -2,7 +2,7 @@ import { categories, indexableVehicles, parts, type Part } from "./catalog.ts";
 import { seededGarageSlugs } from "./garages.ts";
 import { towns } from "./nepal.ts";
 import { indexablePartTypes, type PartType } from "./part-types.ts";
-import { abs, siteOrigin, SITE } from "./site.ts";
+import { abs, contactEmail, siteOrigin, SITE } from "./site.ts";
 
 export type Crumb = { name: string; path: string };
 
@@ -24,13 +24,13 @@ export function organizationNode() {
     name: SITE.legal,
     url: SITE.url,
     description: SITE.description,
-    telephone: SITE.phone,
-    email: SITE.email,
+    email: contactEmail() || undefined,
     currenciesAccepted: "NPR",
-    paymentAccepted: "Cash, eSewa, Khalti, Fonepay",
+    paymentAccepted: "Cash on delivery",
     areaServed: { "@type": "Country", name: "Nepal" },
     address: {
       "@type": "PostalAddress",
+      streetAddress: "Ward 7, Pannahiti Marg",
       addressLocality: SITE.city,
       addressCountry: SITE.country,
     },

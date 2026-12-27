@@ -15,6 +15,7 @@ export type InvoiceView = {
   sellerAddress: string;
   sellerPan: string;
   sellerPhone: string;
+  sellerRegistration?: string;
   buyerName: string;
   buyerPhone: string;
   buyerAddress: string;
@@ -55,6 +56,7 @@ export function buildInvoiceView(input: {
   sellerAddress: string;
   sellerPan: string;
   sellerPhone: string;
+  sellerRegistration?: string;
   buyerName: string;
   buyerPhone: string;
   buyerAddress: string;

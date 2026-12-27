@@ -50,7 +50,25 @@ function applyStoreHeaders(response: Response, event: StoreEvent): Response {
   });
 }
 
-function seoFile(event: StoreEvent): Response | null {
+async function liveSitemapPaths(): Promise<string[]> {
+  const { isLiveStore } = await import("../../src/lib/store-mode.ts");
+  if (!isLiveStore()) return indexablePaths();
+  const { getSql } = await import("../../src/lib/db.ts");
+  const { listDbProducts } = await import("../../src/lib/products.server.ts");
+  const { listActiveGarageSummaries } = await import("../../src/lib/garages.server.ts");
+  const sql = await getSql();
+  const [products, garages] = await Promise.all([listDbProducts(sql), listActiveGarageSummaries(sql)]);
+  const base = indexablePaths().filter(
+    (path) => !path.startsWith("/parts/") && !/^\/garages\/(?!join$)/.test(path),
+  );
+  return [
+    ...base,
+    ...garages.map((garage) => `/garages/${garage.slug}`),
+    ...products.map((part) => `/parts/${part.slug}`),
+  ];
+}
+
+async function seoFile(event: StoreEvent): Promise<Response | null> {
   const path = event.url.pathname;
   if (path !== "/robots.txt" && path !== "/sitemap.xml") return null;
   const host = requestHost(event);
@@ -66,7 +84,7 @@ function seoFile(event: StoreEvent): Response | null {
       },
     });
   }
-  const body = sitemapXml(indexablePaths(), siteOrigin());
+  const body = sitemapXml(await liveSitemapPaths(), siteOrigin());
   return new Response(body, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
@@ -81,7 +99,7 @@ export default async function storeRuntimeMiddleware(
   event: StoreEvent,
   next: () => unknown | Promise<unknown>,
 ): Promise<unknown> {
-  const seo = seoFile(event);
+  const seo = await withRequestDb(() => seoFile(event));
   if (seo) return seo;
 
   const host = requestHost(event);

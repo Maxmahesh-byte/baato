@@ -3,12 +3,16 @@ import { FONEPAY_API } from "./payments/fonepay";
 import { KHALTI_API } from "./payments/khalti";
 import { readRuntimeEnv } from "./runtime-env";
 import { publicConfigFromEnv, type PublicShopConfig } from "./shop-config";
-import { SITE } from "./site";
+import { contactEmail, SITE } from "./site";
+import { isLiveStore } from "./store-mode";
 
 function shopEnv(): Record<string, string | undefined> {
   return {
     WHATSAPP_E164: readRuntimeEnv("WHATSAPP_E164"),
     SELLER_PAN: readRuntimeEnv("SELLER_PAN"),
+    CONTACT_EMAIL: contactEmail(),
+    STORE_MODE: isLiveStore() ? "live" : "test",
+    ESEWA_ENV: readRuntimeEnv("ESEWA_ENV"),
     ESEWA_PRODUCT_CODE: readRuntimeEnv("ESEWA_PRODUCT_CODE"),
     ESEWA_SECRET_KEY: readRuntimeEnv("ESEWA_SECRET_KEY"),
     KHALTI_SECRET_KEY: readRuntimeEnv("KHALTI_SECRET_KEY"),
@@ -25,10 +29,11 @@ export function getPublicShopConfig(): PublicShopConfig {
 
 export function sellerFromEnv() {
   return {
-    legalName: readRuntimeEnv("SELLER_LEGAL_NAME") || "Nepal Auto World",
-    address: readRuntimeEnv("SELLER_ADDRESS") || "Kathmandu, Nepal",
+    legalName: readRuntimeEnv("SELLER_LEGAL_NAME") || SITE.operator,
+    address: readRuntimeEnv("SELLER_ADDRESS") || SITE.address,
     pan: readRuntimeEnv("SELLER_PAN") || "",
-    phone: readRuntimeEnv("SELLER_PHONE") || SITE.phone,
+    phone: readRuntimeEnv("SELLER_PHONE") || "",
+    registration: readRuntimeEnv("SELLER_REGISTRATION") || SITE.registration,
   };
 }
 
@@ -36,8 +41,9 @@ export function esewaEnv() {
   const productCode = readRuntimeEnv("ESEWA_PRODUCT_CODE") ?? "";
   const secret = readRuntimeEnv("ESEWA_SECRET_KEY") ?? "";
   const prod = readRuntimeEnv("ESEWA_ENV") === "prod";
+  const sandboxBlocked = isLiveStore() && !prod;
   return {
-    enabled: Boolean(productCode && secret),
+    enabled: Boolean(productCode && secret) && !sandboxBlocked && !isLiveStore(),
     productCode,
     secret,
     formUrl: readRuntimeEnv("ESEWA_FORM_URL") || (prod ? ESEWA_FORM_URL.prod : ESEWA_FORM_URL.uat),

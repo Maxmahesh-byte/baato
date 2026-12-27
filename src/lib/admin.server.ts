@@ -20,6 +20,7 @@ import {
   type InventoryLine,
 } from "./inventory";
 import { applyCatalogueRows, parseCatalogueCsv } from "./catalogue-import";
+import { listAdminProducts, parseProductInput, saveProduct, type AdminProduct } from "./products.server";
 import {
   deleteGarageRecord,
   listApplications,
@@ -61,6 +62,7 @@ export type AdminPage =
       authed: true;
       orders: AdminOrder[];
       inventory: InventoryLine[];
+      products: AdminProduct[];
       garages: GarageRecord[];
       bookings: BookingRecord[];
       applications: ApplicationRecord[];
@@ -113,6 +115,7 @@ export async function loadAdminPage(cookie?: string | null): Promise<AdminPage> 
     authed: true,
     orders,
     inventory: inventoryLines(map),
+    products: await listAdminProducts(sql),
     garages,
     bookings,
     applications,
@@ -217,6 +220,17 @@ export async function setInquiryStatusAdmin(
   if (!isInquiryStatus(status)) return { ok: false as const, error: "Unknown note status." };
   const sql = await getSql();
   return setInquiryStatus(sql, id, status);
+}
+
+export async function saveProductAdmin(input: unknown, cookie?: string | null) {
+  const denied = gate(cookie);
+  if (denied) return denied;
+  const parsed = parseProductInput(input);
+  if (!parsed.ok) return parsed;
+  const sql = await getSql();
+  const product = await saveProduct(sql, parsed.value);
+  await purgePublicStoreCache();
+  return { ok: true as const, product };
 }
 
 export async function importCatalogueAdmin(csv: string, cookie?: string | null) {

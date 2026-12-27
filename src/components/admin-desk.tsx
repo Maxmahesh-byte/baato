@@ -4,9 +4,11 @@ import {
   adminDownloadInvoice,
   adminLogin,
   adminLogout,
+  adminSaveProduct,
   adminSetFulfillment,
   adminSetStock,
 } from "@/lib/admin.functions";
+import { categories } from "@/lib/catalog";
 import type { AdminOrder } from "@/lib/admin-store";
 import {
   allowedNext,
@@ -118,6 +120,7 @@ export function AdminLogin() {
 const DESK_TABS = [
   ["orders", "Orders"],
   ["stock", "Cage"],
+  ["products", "Products"],
   ["garages", "Garages"],
   ["bookings", "Bookings"],
   ["applications", "Applications"],
@@ -130,6 +133,7 @@ type DeskTab = (typeof DESK_TABS)[number][0];
 export function AdminDesk({
   orders,
   inventory,
+  products,
   garages,
   bookings,
   applications,
@@ -137,6 +141,7 @@ export function AdminDesk({
 }: {
   orders: AdminOrder[];
   inventory: InventoryLine[];
+  products: import("@/lib/products.server").AdminProduct[];
   garages: GarageRecord[];
   bookings: BookingRecord[];
   applications: ApplicationRecord[];
@@ -321,6 +326,8 @@ export function AdminDesk({
       </section>
       ) : null}
 
+      {tab === "products" ? <ProductDesk products={products} /> : null}
+
       {tab === "stock" ? (
       <section className="mt-8">
         <h2 className="font-display text-3xl tracking-wide">Cage</h2>
@@ -463,5 +470,78 @@ function StockRow({ row, onError }: { row: InventoryLine; onError: (message: str
         {busy ? "Saving…" : "Save"}
       </button>
     </form>
+  );
+}
+
+function ProductDesk({ products }: { products: import("@/lib/products.server").AdminProduct[] }) {
+  const router = useRouter();
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setMessage("");
+    const result = await adminSaveProduct({
+      data: {
+        name: String(form.get("name") ?? ""),
+        sku: String(form.get("sku") ?? ""),
+        category: String(form.get("category") ?? ""),
+        vehicles: String(form.get("vehicles") ?? ""),
+        description: String(form.get("description") ?? ""),
+        stock: Number(form.get("stock") ?? 0),
+        costRupees: String(form.get("cost") ?? ""),
+        priceRupees: String(form.get("price") ?? ""),
+        available: true,
+      },
+    });
+    setBusy(false);
+    if (!result.ok) {
+      setMessage(result.error);
+      return;
+    }
+    setMessage(`Saved ${result.product.name}. Selling price NPR ${Math.round(result.product.pricePaisa / 100)}.`);
+    event.currentTarget.reset();
+    await router.invalidate();
+  }
+
+  return (
+    <section className="mt-8">
+      <h2 className="font-display text-3xl tracking-wide">Products</h2>
+      <p className="mt-2 max-w-2xl text-sm text-muted">
+        Add a part from a supplier list. Enter the supplier cost or the selling price. The shelf
+        price is the cost plus 20 percent. Cost stays on this desk.
+      </p>
+      <form onSubmit={(event) => void onSubmit(event)} className="mt-4 grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2">
+        <input name="name" required placeholder="Name" className="h-11 rounded-full border border-line px-3" />
+        <input name="sku" required placeholder="SKU" className="h-11 rounded-full border border-line px-3" />
+        <select name="category" required className="h-11 rounded-full border border-line px-3" defaultValue="chains">
+          {categories.map((category) => (
+            <option key={category.slug} value={category.slug}>{category.name}</option>
+          ))}
+        </select>
+        <input name="vehicles" required placeholder="Vehicle slugs, comma separated" className="h-11 rounded-full border border-line px-3" />
+        <input name="stock" required inputMode="numeric" placeholder="Stock" className="h-11 rounded-full border border-line px-3" />
+        <input name="cost" inputMode="decimal" placeholder="Supplier cost NPR" className="h-11 rounded-full border border-line px-3" />
+        <input name="price" inputMode="decimal" placeholder="Or selling price NPR" className="h-11 rounded-full border border-line px-3" />
+        <textarea name="description" placeholder="Description" className="rounded-2xl border border-line px-3 py-2 sm:col-span-2" />
+        <button type="submit" disabled={busy} className="h-11 rounded-full bg-copper px-5 text-sm text-white sm:col-span-2">
+          {busy ? "Saving…" : "Save product"}
+        </button>
+        {message ? <p className="text-sm sm:col-span-2">{message}</p> : null}
+      </form>
+      <ul className="mt-4 grid gap-2">
+        {products.map((product) => (
+          <li key={product.slug} className="rounded-2xl border border-line bg-surface p-4 text-sm">
+            <p className="font-medium">{product.name}</p>
+            <p className="text-muted">
+              {product.sku} · NPR {Math.round(product.pricePaisa / 100)} · stock {product.stock}
+              {product.costPaisa != null ? ` · cost NPR ${Math.round(product.costPaisa / 100)}` : ""}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

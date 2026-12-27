@@ -95,7 +95,10 @@ Set these in the host environment. Names and purpose are listed in `.env.example
 
 - `DATABASE_URL` — Postgres connection string
 - `APP_ORIGIN` — public `https` origin, no trailing slash (canonical URLs, sitemap, payment returns). Unset, the site uses `https://nepalautoworld.com`
-- `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_PAN`, `SELLER_PHONE` — printed on every bill. PAN is 9 digits
+- `STORE_MODE=live` on the production Worker. Leave it unset on the workers.dev test store.
+- `CONTACT_EMAIL` — public contact email. Leave blank until mail delivery exists.
+- `SELLER_LEGAL_NAME`, `SELLER_ADDRESS`, `SELLER_REGISTRATION`, `SELLER_PAN` — printed on every bill. PAN is 9 digits. Leave `SELLER_PHONE` blank.
+- Apply `migrations/0007_products.sql` before adding products from the desk.
 - `WHATSAPP_E164` — Nepal mobile for the fitment and order buttons
 - `ESEWA_PRODUCT_CODE`, `ESEWA_SECRET_KEY`, `ESEWA_ENV` (`uat` or `prod`)
 - `KHALTI_SECRET_KEY`, `KHALTI_ENV`

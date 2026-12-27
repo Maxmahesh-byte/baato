@@ -43,6 +43,7 @@ export async function renderInvoicePdf(view: InvoiceView): Promise<Uint8Array> {
   line(view.sellerName, 10, font);
   line(view.sellerAddress, 10, font);
   line(`PAN ${view.sellerPan}`, 10, font);
+  if (view.sellerRegistration) line(`Registration ${view.sellerRegistration}`, 10, font);
   if (view.sellerPhone) line(view.sellerPhone, 10, font);
   y -= 4;
   line("Buyer", 11, bold);

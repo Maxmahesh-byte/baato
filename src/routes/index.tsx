@@ -19,12 +19,11 @@ import { PartCard } from "@/components/part-card";
 import {
   finderVehicles,
   HOME_BRANDS,
-  HOME_PART_SLUGS,
-  partBySlug,
   vehicles,
   type FinderTab,
 } from "@/lib/catalog";
 import { listGarageIndex } from "@/lib/garage.functions";
+import { getStorefrontCatalog } from "@/lib/storefront.functions";
 import { garagePhoto, HERO_BAY } from "@/lib/garage-photos";
 import { seoRobots } from "@/lib/request-host";
 import { homeJsonLd } from "@/lib/seo";
@@ -44,7 +43,7 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: abs("/") }],
   }),
-  loader: () => listGarageIndex(),
+  loader: async () => ({ garages: await listGarageIndex(), parts: await getStorefrontCatalog() }),
   component: Home,
 });
 
@@ -90,11 +89,11 @@ const CATEGORY_TILES = [
 
 function Home() {
   const navigate = useNavigate();
-  const garages = Route.useLoaderData();
+  const { garages, parts: catalog } = Route.useLoaderData();
   const [tab, setTab] = useState<FinderTab>("bike");
   const options = useMemo(() => finderVehicles(tab), [tab]);
   const [vehicle, setVehicle] = useState(options[0]?.slug ?? vehicles[0].slug);
-  const featured = HOME_PART_SLUGS.map((slug) => partBySlug(slug)).filter((part) => part != null);
+  const featured = catalog.slice(0, 4);
   const partnerGarages = [...garages].sort((a, b) => {
     const left = HOME_GARAGE_ORDER.indexOf(a.slug);
     const right = HOME_GARAGE_ORDER.indexOf(b.slug);
@@ -120,8 +119,7 @@ function Home() {
               Parts for every bike, scooter, car and EV in Nepal
             </h1>
             <p className="mt-4 max-w-lg text-base text-muted">
-              Choose your vehicle and see the parts listed for it. Cash on delivery, with partner
-              garages in Kathmandu, Pokhara, and Butwal.
+              Choose your vehicle and see the parts listed for it. Pay cash on delivery.
             </p>
             <form
               id="find-parts"
@@ -259,9 +257,14 @@ function Home() {
           </Link>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((part) => (
-            <PartCard key={part.slug} part={part} />
-          ))}
+          {featured.length ? (
+            featured.map((part) => <PartCard key={part.slug} part={part} />)
+          ) : (
+            <p className="text-sm text-muted sm:col-span-2 lg:col-span-4">
+              New parts are being added from supplier lists. Browse the catalog, or write to us with
+              the model and the part you need.
+            </p>
+          )}
         </div>
       </section>
 
@@ -272,8 +275,8 @@ function Home() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-copper">Partner Garages</p>
               <h2 className="mt-2 font-display text-4xl tracking-wide">Buy the part. Get it fitted.</h2>
               <p className="mt-2 max-w-2xl text-sm text-muted">
-                Nepal Auto World Garage branches in Kathmandu, Pokhara, and Butwal. Labour prices are
-                listed. Parts are billed separately.
+                Garages are listed here after they join. Labour prices are on the garage page. Parts
+                are billed separately.
               </p>
             </div>
             <Link to="/garages" className="text-sm font-medium text-copper">
