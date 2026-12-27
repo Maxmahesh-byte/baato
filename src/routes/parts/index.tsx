@@ -7,6 +7,7 @@ import { withSellableStock } from "@/lib/inventory";
 import { getPublicStock } from "@/lib/orders.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
+import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 type PartSearch = { q?: string; vehicle?: string; cat?: string };
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/parts/")({
         content:
           "Motorcycle and car parts in Nepal: chains, brakes, filters, and batteries, listed by model, with prices in NPR.",
       },
-      { name: "robots", content: "index,follow" },
+      { name: "robots", content: seoRobots("index,follow") },
     ],
     links: [{ rel: "canonical", href: abs("/parts") }],
   }),

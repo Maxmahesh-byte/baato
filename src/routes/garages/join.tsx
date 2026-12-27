@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Honeypot } from "@/components/honeypot";
 import { submitApplication } from "@/lib/garage.functions";
 import { brandSteps } from "@/lib/garages";
+import { seoRobots } from "@/lib/request-host";
 import { abs, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/garages/join")({
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/garages/join")({
         content:
           "Workshops can apply to use the Nepal Auto World Garage name: listed labour prices, named parts, a written job, posted hours, one phone number, and the sign.",
       },
-      { name: "robots", content: "index,follow" },
+      { name: "robots", content: seoRobots("index,follow") },
     ],
     links: [{ rel: "canonical", href: abs("/garages/join") }],
   }),

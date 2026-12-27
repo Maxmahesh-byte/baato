@@ -1,7 +1,7 @@
 import { clearPublicCache } from "./public-page-cache.ts";
 import { isCloudflareWorkers } from "./runtime-env.ts";
 
-/** Drop cached public HTML after an admin catalog, stock, or garage change. */
+/** Drop cached public HTML after stock, catalog, garage, checkout, or booking changes. */
 export async function purgePublicStoreCache(): Promise<void> {
   if (!isCloudflareWorkers()) return;
   clearPublicCache();

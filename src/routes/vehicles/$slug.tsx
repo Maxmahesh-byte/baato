@@ -12,6 +12,7 @@ import { withSellableStock } from "@/lib/inventory";
 import { getPublicStock } from "@/lib/orders.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { indexablePartTypes } from "@/lib/part-types";
+import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/vehicles/$slug")({
@@ -38,9 +39,11 @@ export const Route = createFileRoute("/vehicles/$slug")({
         {
           name: "robots",
           content:
-            (loaderData?.items.length ?? 0) >= MIN_PARTS_FOR_INDEX
-              ? "index,follow"
-              : "noindex,follow",
+            seoRobots(
+              (loaderData?.items.length ?? 0) >= MIN_PARTS_FOR_INDEX
+                ? "index,follow"
+                : "noindex,follow",
+            ),
         },
       ],
       links: [{ rel: "canonical", href: abs(`/vehicles/${v.slug}`) }],

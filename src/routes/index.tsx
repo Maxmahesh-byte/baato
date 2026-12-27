@@ -26,6 +26,7 @@ import {
 } from "@/lib/catalog";
 import { listGarageIndex } from "@/lib/garage.functions";
 import { garagePhoto, HERO_BAY } from "@/lib/garage-photos";
+import { seoRobots } from "@/lib/request-host";
 import { homeJsonLd } from "@/lib/seo";
 import { abs, SITE } from "@/lib/site";
 import { npr } from "@/lib/utils";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/")({
         content:
           "Find motorcycle and car parts by vehicle. Quality aftermarket parts, cash on delivery, and partner garages in Kathmandu, Pokhara, and Butwal.",
       },
-      { name: "robots", content: "index,follow" },
+      { name: "robots", content: seoRobots("index,follow") },
     ],
     links: [{ rel: "canonical", href: abs("/") }],
   }),

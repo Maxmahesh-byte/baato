@@ -76,11 +76,12 @@ npx wrangler deploy --config .output/server/wrangler.json
 
 ### What the test host does
 
-- `*.workers.dev` responses send `X-Robots-Tag: noindex, nofollow`, `robots.txt` is `Disallow: /`, and the HTML robots meta is rewritten to `noindex,nofollow`.
+- `*.workers.dev` responses send `X-Robots-Tag: noindex, nofollow`, `robots.txt` is `Disallow: /`, and the HTML robots meta stays `noindex,nofollow` after the page loads.
 - The production domain keeps the existing sitemap, robots rules, and `index,follow` meta.
 - `/admin`, `/cart`, `/orders`, and `/api` send `Cache-Control: private, no-store`.
-- Public GET pages send `Cache-Control: public, max-age=0, s-maxage=15` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build.
-- An admin stock, CSV, or garage save purges that Worker cache so the next public request rebuilds the page.
+- Public GET pages send `Cache-Control: public, max-age=0, s-maxage=3600` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build.
+- Admin stock, CSV, and garage saves, plus checkout and garage bookings, purge that Worker cache so the next public request rebuilds the page.
+- Invoice PDF code loads only when a bill is downloaded, so checkout does not pay that startup cost.
 - Neon reads use the Neon HTTP driver. Checkout and other transactions still use a per-request Postgres session.
 - eSewa and Khalti return URLs use `APP_ORIGIN` when it is set, otherwise the request origin.
 

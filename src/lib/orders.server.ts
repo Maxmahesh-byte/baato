@@ -3,6 +3,7 @@ import { getCookie, getRequest, setCookie } from "@tanstack/react-start/server";
 import type { Sql } from "./db";
 import { getSql, withTransaction } from "./db";
 import { readRuntimeEnv } from "./runtime-env";
+import { purgePublicStoreCache } from "./store-cache-purge";
 import type { TaggedSql } from "./sql-tag";
 import {
   isInquiryStatus,
@@ -19,7 +20,6 @@ import { allowSubmission } from "./spam";
 import { fulfillmentForOrderStatus, isFulfillment, type Fulfillment } from "./fulfillment";
 import { quoteAndReserve, StockError } from "./inventory";
 import { buildInvoiceView, type InvoiceView } from "./invoice-view";
-import { renderInvoicePdf } from "./invoice-pdf.server";
 import {
   formatFiscalInvoiceNumber,
   formatOrderCode,
@@ -375,6 +375,7 @@ export async function placeOrderRecord(input: unknown): Promise<PlaceOrderResult
   }
 
   rememberCustomer(value.phone, code);
+  await purgePublicStoreCache();
 
   if (value.method === "cod") {
     const order = await publicIfMatch(code, value.phone);
@@ -747,6 +748,7 @@ async function renderStoredInvoice(
     paymentMethod: order.payment_method,
     paymentStatus: invoice.kind === "tax" ? "paid" : "unpaid — cash on delivery",
   });
+  const { renderInvoicePdf } = await import("./invoice-pdf.server");
   const bytes = await renderInvoicePdf(view);
   return {
     ok: true,

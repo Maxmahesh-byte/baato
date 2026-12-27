@@ -243,6 +243,8 @@ export async function saveBookingRecord(
     }
     throw err;
   }
+  const { purgePublicStoreCache } = await import("./store-cache-purge");
+  await purgePublicStoreCache();
   return { ok: true, id, whenLabel, garageName: garage.name };
 }
 

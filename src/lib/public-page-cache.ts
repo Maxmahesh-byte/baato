@@ -12,10 +12,20 @@ type CachedPage = {
 };
 
 const MAX_ENTRIES = 48;
-const store = new Map<string, CachedPage>();
+
+// The Worker bundle can evaluate this module more than once. Keep one map so
+// an admin, checkout, or booking purge clears the same entries middleware reads.
+const globalRef = globalThis as typeof globalThis & {
+  __storePublicCache__?: Map<string, CachedPage>;
+};
+
+function cacheStore(): Map<string, CachedPage> {
+  globalRef.__storePublicCache__ ??= new Map();
+  return globalRef.__storePublicCache__;
+}
 
 export function clearPublicCache(): void {
-  store.clear();
+  cacheStore().clear();
 }
 
 export function publicCacheKey(host: string, url: string): string {
@@ -23,6 +33,7 @@ export function publicCacheKey(host: string, url: string): string {
 }
 
 export function readPublicCache(key: string): Response | null {
+  const store = cacheStore();
   const hit = store.get(key);
   if (!hit) return null;
   if (hit.expires <= Date.now()) {
@@ -41,6 +52,7 @@ export async function writePublicCache(key: string, response: Response, ttlMs: n
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("text/html")) return response;
   const body = await response.arrayBuffer();
+  const store = cacheStore();
   if (store.size >= MAX_ENTRIES) {
     const oldest = store.keys().next().value;
     if (oldest) store.delete(oldest);

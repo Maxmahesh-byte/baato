@@ -5,6 +5,7 @@ import { categoryBySlug, partsInCategory } from "@/lib/catalog";
 import { withSellableStock } from "@/lib/inventory";
 import { getPublicStock } from "@/lib/orders.functions";
 import { breadcrumbNode } from "@/lib/seo";
+import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/category/$slug")({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/category/$slug")({
       meta: [
         { title: `${c.name} in Nepal — Nepal Auto World` },
         { name: "description", content: c.blurb + " " + c.copy.slice(0, 140) },
-        { name: "robots", content: "index,follow" },
+        { name: "robots", content: seoRobots("index,follow") },
       ],
       links: [{ rel: "canonical", href: abs(`/category/${c.slug}`) }],
     };

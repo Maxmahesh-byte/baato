@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { towns, usePlace } from "@/lib/nepal";
+import { seoRobots } from "@/lib/request-host";
 import { abs, SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/nepal/")({
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/nepal/")({
         content:
           "Nepal Auto World delivers parts to towns across Nepal. We confirm the delivery time by phone when you order.",
       },
-      { name: "robots", content: "index,follow" },
+      { name: "robots", content: seoRobots("index,follow") },
     ],
     links: [{ rel: "canonical", href: abs("/nepal") }],
   }),

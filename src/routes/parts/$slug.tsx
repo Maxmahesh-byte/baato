@@ -9,6 +9,7 @@ import { getPublicStock, getShopConfig } from "@/lib/orders.functions";
 import { productPageJsonLd } from "@/lib/seo";
 import { PartTypePage } from "@/components/part-type-page";
 import { partsOfType, partTypeBySlug, priceRange } from "@/lib/part-types";
+import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 import { npr } from "@/lib/utils";
 import { useState } from "react";
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/parts/$slug")({
           { title: `${type.name} price in Nepal${priceText} | Nepal Auto World` },
           { name: "description", content: type.intro },
           // Guide-only pages (no SKUs yet) stay out of the index until stock exists.
-          { name: "robots", content: loaderData.items.length ? "index,follow" : "noindex,follow" },
+          { name: "robots", content: seoRobots(loaderData.items.length ? "index,follow" : "noindex,follow") },
         ],
         links: [{ rel: "canonical", href: abs(`/parts/${type.slug}`) }],
       };
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/parts/$slug")({
       meta: [
         { title: `${part.name} — ${npr(part.price)} | Nepal Auto World` },
         { name: "description", content: part.lead },
-        { name: "robots", content: "index,follow" },
+        { name: "robots", content: seoRobots("index,follow") },
       ],
       links: [{ rel: "canonical", href: abs(`/parts/${part.slug}`) }],
     };

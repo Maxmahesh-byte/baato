@@ -21,23 +21,15 @@ export function isCacheablePublicGet(pathname: string, method: string): boolean 
 
 export function cacheControlFor(pathname: string, method: string): string {
   if (!isCacheablePublicGet(pathname, method)) return "private, no-store";
-  // Short shared TTL so admin stock and garage edits show up promptly.
-  // Workers Cache keys include the Worker version, so a new deploy starts cold.
-  return "public, max-age=0, s-maxage=15";
+  // Admin, checkout, and booking writes purge this cache. The TTL is only a
+  // safety net if a purge is missed. A new Worker version starts cold.
+  return "public, max-age=0, s-maxage=3600";
 }
 
 export function testRobotsTxt(): string {
   return `User-agent: *
 Disallow: /
 `;
-}
-
-/** Make the HTML robots meta match the test-host noindex header. */
-export function rewriteTestHostRobots(html: string): string {
-  return html.replace(
-    /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/gi,
-    '<meta name="robots" content="noindex,nofollow"/>',
-  );
 }
 
 export function isNeonDatabaseUrl(url: string): boolean {

@@ -2,7 +2,8 @@
  * Per-request headers, public HTML cache, and database scope.
  *
  * - workers.dev responses are noindex, including the HTML robots meta.
- * - Public GET HTML can be reused for a few seconds. Cart, checkout, orders,
+ * - Public GET HTML can be reused for an hour unless a stock, garage, checkout,
+ *   or booking write purges it. Cart, checkout, orders,
  *   admin, and API responses are never stored.
  * - On Workers, Neon reads go over HTTP. A pg pool is opened only when a
  *   transaction needs one, and it is closed at the end of the request.
@@ -11,11 +12,11 @@ import {
   cacheControlFor,
   isCacheablePublicGet,
   isWorkersDevHost,
-  rewriteTestHostRobots,
   testRobotsTxt,
 } from "../../src/lib/cloudflare-http.ts";
 import { withRequestDb } from "../../src/lib/db.ts";
 import { publicCacheKey, readPublicCache, writePublicCache } from "../../src/lib/public-page-cache.ts";
+import { withRequestHost } from "../../src/lib/request-host.server.ts";
 import { sitemapXml, robotsTxt, indexablePaths } from "../../src/lib/seo.ts";
 import { siteOrigin } from "../../src/lib/site.ts";
 
@@ -24,7 +25,7 @@ interface StoreEvent {
   req: { method: string; headers: Headers };
 }
 
-const PUBLIC_TTL_MS = 15_000;
+const PUBLIC_TTL_MS = 3_600_000;
 
 function requestHost(event: StoreEvent): string {
   return (
@@ -46,20 +47,6 @@ function applyStoreHeaders(response: Response, event: StoreEvent): Response {
     headers.set("x-robots-tag", "noindex, nofollow");
   }
   return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
-async function rewriteHtmlIfNeeded(response: Response, host: string): Promise<Response> {
-  if (!isWorkersDevHost(host)) return response;
-  const type = response.headers.get("content-type") ?? "";
-  if (!type.includes("text/html")) return response;
-  const html = rewriteTestHostRobots(await response.text());
-  const headers = new Headers(response.headers);
-  headers.delete("content-length");
-  return new Response(html, {
     status: response.status,
     statusText: response.statusText,
     headers,
@@ -113,14 +100,13 @@ export default async function storeRuntimeMiddleware(
     }
   }
 
-  return withRequestDb(async () => {
+  return withRequestHost(host, () => withRequestDb(async () => {
     const result = await next();
     if (!(result instanceof Response)) return result;
-    const rewritten = await rewriteHtmlIfNeeded(result, host);
-    const headed = applyStoreHeaders(rewritten, event);
+    const headed = applyStoreHeaders(result, event);
     if (!cacheable) return headed;
     const stored = await writePublicCache(key, headed, PUBLIC_TTL_MS);
     stored.headers.set("x-store-cache", "miss");
     return stored;
-  });
+  }));
 }
