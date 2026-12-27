@@ -87,7 +87,7 @@ export const categories: Category[] = [
     name: "Suspension",
     image: "/media/brake.jpg",
     blurb: "Shock absorbers listed by vehicle.",
-    copy: "A shock absorber is listed for the named model. Front and rear units are different parts. If the vehicle has been lowered or fitted with a different shock, send a photo before you ask for a price.",
+    copy: "A shock absorber is listed for the vehicle on that page. Front and rear units are different parts. If the vehicle has been lowered or fitted with a different shock, send a photo before you ask for a price.",
   },
   {
     slug: "body",

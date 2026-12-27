@@ -208,31 +208,31 @@ function leadFor(vehicle: string, kind: Kind): string {
   const name = vehicleName(vehicle);
   switch (kind) {
     case "chain":
-      return `Chain and sprocket kit listed for the ${name}. Price is available on request.`;
+      return `Chain and sprocket kit for the ${name}.`;
     case "belt":
-      return `CVT drive belt listed for the ${name}. Price is available on request.`;
+      return `CVT drive belt for the ${name}.`;
     case "front-pads":
-      return `Front brake pads listed for the ${name}. Price is available on request.`;
+      return `Front brake pads for the ${name}.`;
     case "rear-shoes":
-      return `Rear brake shoes listed for the ${name}. Price is available on request.`;
+      return `Rear brake shoes for the ${name}.`;
     case "oil-filter":
-      return `Oil filter listed for the ${name}. Price is available on request.`;
+      return `Oil filter for the ${name}.`;
     case "air-filter":
-      return `Air filter listed for the ${name}. Price is available on request.`;
+      return `Air filter for the ${name}.`;
     case "cabin-filter":
-      return `Cabin filter listed for the ${name}. Price is available on request.`;
+      return `Cabin filter for the ${name}.`;
     case "fuel-filter":
-      return `Fuel filter listed for the ${name}. Price is available on request.`;
+      return `Fuel filter for the ${name}.`;
     case "spark-plug":
-      return `Spark plug listed for the ${name}. Price is available on request.`;
+      return `Spark plug for the ${name}.`;
     case "clutch":
-      return `Clutch plate set listed for the ${name}. Price is available on request.`;
+      return `Clutch plate set for the ${name}.`;
     case "battery":
-      return `12V battery listed for the ${name}. Price is available on request.`;
+      return `12V battery for the ${name}.`;
     case "wipers":
-      return `Wiper blades listed for the ${name}. Price is available on request.`;
+      return `Wiper blades for the ${name}.`;
     case "shock":
-      return `Shock absorber listed for the ${name}. Price is available on request.`;
+      return `Shock absorber for the ${name}.`;
   }
 }
 
@@ -241,7 +241,7 @@ function bodyFor(vehicle: string, kind: Kind): string {
   const ev = Boolean(vehicleBySlug(vehicle)?.ev);
   const common =
     `This is an aftermarket listing for the ${name}. It is not sold as a genuine manufacturer part. ` +
-    `The price is available on request. Ask on WhatsApp or send a quote with the model year and a photo of the old part if you want the size checked.`;
+    `Ask on WhatsApp or send a quote with the model year and a photo of the old part if you want the size checked.`;
   switch (kind) {
     case "chain":
       return `A chain kit for the ${name} is the chain and the sprockets for that bike. Pitch and tooth count can differ between models that look similar, so match the old chain before you order. ${common}`;

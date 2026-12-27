@@ -18,6 +18,24 @@ describe("part page content", () => {
     assert.equal(descriptions.size, quoteCatalog.length);
   });
 
+  it("does not leave placeholder wording or repeat price-on-request copy", () => {
+    const banned = [/named vehicle/i, /named model/i, /named bike/i, /named car/i, /listed vehicle/i];
+    for (const part of quoteCatalog) {
+      const content = enrichPart(part);
+      const text = [
+        content.title,
+        content.description,
+        content.shopNote,
+        ...content.sections.map((section) => `${section.heading} ${section.body}`),
+        ...content.faqs.map((faq) => `${faq.q} ${faq.a}`),
+      ].join("\n");
+      for (const pattern of banned) assert.equal(pattern.test(text), false, `${part.slug}: ${pattern}`);
+      const priceMentions = text.match(/price on request|price is available on request/gi) ?? [];
+      assert.ok(priceMentions.length <= 1, `${part.slug}: ${priceMentions.join(", ")}`);
+      assert.match(text, new RegExp(part.vehicles[0] ? content.searchName.split(" ")[0] : "Nepal"));
+    }
+  });
+
   it("keeps chain and clutch pages on the matching illustration", () => {
     const chain = quotePartBySlug("bajaj-pulsar-150-chain-quote");
     const clutch = quotePartBySlug("honda-xr150l-clutch-quote");

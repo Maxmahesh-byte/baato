@@ -47,7 +47,7 @@ const KIND_COPY: Record<
     searchName: "chain kit",
     does: [
       "A chain kit is the chain and the sprockets that turn the rear wheel.",
-      "This listing is the drive kit for the named bike: chain plus the matching sprockets.",
+      "The drive kit is the chain and both sprockets.",
     ],
     check: [
       "Count the teeth on the old sprockets and read the pitch stamped on the chain before you ask for a price.",
@@ -89,7 +89,7 @@ const KIND_COPY: Record<
     searchName: "brake pads",
     does: [
       "Brake pads press on the disc to slow the wheel.",
-      "This listing is the pad set for the named vehicle, not a drum shoe.",
+      "This is a disc pad set, not a drum shoe.",
     ],
     check: [
       "Front and rear pads are often different shapes. Say which axle you need.",
@@ -99,7 +99,7 @@ const KIND_COPY: Record<
     faqs: [
       {
         q: "Are car pads sold for one wheel?",
-        a: "Car front pads are listed as the axle set. Bike pads are listed for the named model.",
+        a: "Car front pads are listed as the axle set. Bike pads are listed for the model on this page.",
       },
     ],
     guideSlug: "car-service-kit",
@@ -108,7 +108,7 @@ const KIND_COPY: Record<
     searchName: "brake shoes",
     does: [
       "Brake shoes press inside a drum to slow the wheel.",
-      "This listing is the drum shoe pair for the named vehicle.",
+      "Drum shoes are listed as a pair for that brake.",
     ],
     check: [
       "Some years of the same model use a rear disc instead of a drum. Check the wheel before you ask.",
@@ -127,7 +127,7 @@ const KIND_COPY: Record<
     searchName: "oil filter",
     does: [
       "The oil filter cleans engine oil as it circulates.",
-      "This listing is the oil filter for the named vehicle.",
+      "The oil filter is changed with the engine oil on most services.",
     ],
     check: [
       "Engines that share a model name do not always share a filter. Check the engine, not only the badge.",
@@ -146,7 +146,7 @@ const KIND_COPY: Record<
     searchName: "air filter",
     does: [
       "The air filter keeps dust out of the engine intake.",
-      "This listing is the air filter element for the stock airbox on the named vehicle.",
+      "The air filter is the element that sits in the stock airbox.",
     ],
     check: [
       "This is the stock airbox element, not a cone filter.",
@@ -165,7 +165,7 @@ const KIND_COPY: Record<
     searchName: "cabin filter",
     does: [
       "The cabin filter cleans air coming into the passenger compartment.",
-      "This listing is the pollen filter for the named car.",
+      "The cabin filter is the pollen filter for the passenger compartment.",
     ],
     check: [
       "The filter sits behind the glove box or under the scuttle, depending on the car.",
@@ -184,7 +184,7 @@ const KIND_COPY: Record<
     searchName: "fuel filter",
     does: [
       "The fuel filter catches dirt before fuel reaches the engine.",
-      "This listing is the fuel filter for the named vehicle.",
+      "The fuel filter sits in the fuel line or housing, depending on the engine.",
     ],
     check: [
       "Petrol and diesel versions of some models use different fuel filters.",
@@ -203,7 +203,7 @@ const KIND_COPY: Record<
     searchName: "spark plug",
     does: [
       "The spark plug ignites the air and fuel mix in a petrol engine.",
-      "This listing is the spark plug for the named vehicle.",
+      "A petrol engine uses a spark plug to ignite the mixture.",
     ],
     check: [
       "Heat range and thread reach should match the plug you take out.",
@@ -222,7 +222,7 @@ const KIND_COPY: Record<
     searchName: "clutch plate set",
     does: [
       "Clutch plates connect engine power to the gearbox when you release the lever or pedal.",
-      "This listing is the clutch plate set for the named vehicle.",
+      "Clutch plates are listed as a set for that gearbox.",
     ],
     check: [
       "Plate count and diameter should match the old pack.",
@@ -232,7 +232,7 @@ const KIND_COPY: Record<
     faqs: [
       {
         q: "Are clutch plates sold one at a time?",
-        a: "This listing is the set for the named vehicle. Ask if you only need part of the pack.",
+        a: "This page is the clutch plate set. Ask if you only need part of the pack.",
       },
     ],
     guideSlug: "bike-chain-and-brakes",
@@ -241,7 +241,7 @@ const KIND_COPY: Record<
     searchName: "12V battery",
     does: [
       "The 12V battery starts the vehicle and runs the lights and horn.",
-      "This listing is the 12V battery for the named vehicle.",
+      "The 12V battery is the starting and lighting battery.",
     ],
     check: [
       "Case size and which side the terminals face should match the old battery.",
@@ -260,7 +260,7 @@ const KIND_COPY: Record<
     searchName: "wiper blades",
     does: [
       "Wiper blades clear rain from the windscreen.",
-      "This listing is the wiper blades for the named car.",
+      "Wiper blades are the rubber strips that clear the windscreen.",
     ],
     check: [
       "Driver and passenger blades can be different lengths. Measure the old blades.",
@@ -279,7 +279,7 @@ const KIND_COPY: Record<
     searchName: "shock absorber",
     does: [
       "A shock absorber damps suspension movement over bumps.",
-      "This listing is the shock absorber for the named vehicle.",
+      "The shock absorber, often called a shocker, controls bounce after a bump.",
     ],
     check: [
       "Front and rear shocks are different parts. Say which one you need.",
@@ -296,7 +296,7 @@ const KIND_COPY: Record<
   },
   general: {
     searchName: "part",
-    does: ["This listing is an aftermarket part for the named vehicle."],
+    does: ["This is an aftermarket part listed for the vehicle on this page."],
     check: ["Compare the old part, the model, and the year before you ask for a price."],
     terms: [],
     faqs: [
@@ -357,13 +357,13 @@ export function enrichPart(part: Part): PartContent {
     ? `${searchName} in Nepal | Nepal Auto World`
     : `${searchName} in Nepal — NPR ${part.price} | Nepal Auto World`;
   const description = quoteOnly
-    ? `${searchName} from Nepal Auto World. Aftermarket listing for ${vehicle}. Price on request. Ask with the model year if you want the size checked.`
-    : `${searchName} from Nepal Auto World. Aftermarket listing for ${vehicle}. ${priceBit} Cash on delivery.`;
+    ? `${searchName} from Nepal Auto World. Aftermarket part for ${vehicle}. Send the model year or a photo of the old part if you want the size checked.`
+    : `${searchName} from Nepal Auto World. Aftermarket part for ${vehicle}. ${priceBit} Cash on delivery.`;
   const ev = part.vehicles.some((id) => vehicleBySlug(id)?.ev);
   const sections = [
     {
       heading: "What this part does",
-      body: `${pick(part.slug, copy.does)} This page is for ${vehicle}.`,
+      body: `${pick(part.slug, copy.does)} This page is the ${copy.searchName} for ${vehicle}.`,
     },
     {
       heading: "What to check",
@@ -372,8 +372,8 @@ export function enrichPart(part: Part): PartContent {
     {
       heading: "How this listing is sold",
       body: quoteOnly
-        ? `Nepal Auto World lists this as an aftermarket part for ${vehicle}. It is not sold as a genuine manufacturer part. The price is available on request. Cash on delivery applies after a price is confirmed and you place an order.`
-        : `Nepal Auto World lists this as an aftermarket part for ${vehicle}. It is not sold as a genuine manufacturer part. The listed price is NPR ${part.price}. Payment is cash on delivery.`,
+        ? `Nepal Auto World sells this as an aftermarket part for ${vehicle}, not as a genuine manufacturer part. Ask on WhatsApp or send a quote when you want the current price. Cash on delivery applies after you place an order.`
+        : `Nepal Auto World sells this as an aftermarket part for ${vehicle}, not as a genuine manufacturer part. The listed price is NPR ${part.price}. Payment is cash on delivery.`,
     },
   ];
   if (ev && (kind === "battery" || kind === "pads" || kind === "cabin-filter" || kind === "wipers")) {
@@ -382,7 +382,11 @@ export function enrichPart(part: Part): PartContent {
       body: `${vehicle} does not use engine oil, an oil filter, or a clutch. This listing is only the ${copy.searchName}.`,
     });
   }
-  const shopNote = part.body && part.body !== part.lead ? part.body : part.lead;
+  const rawNote = part.body && part.body !== part.lead ? part.body : "";
+  const shopNote = rawNote
+    .replace(/\s*The price is available on request\./gi, "")
+    .replace(/\s*Price is available on request\./gi, "")
+    .trim();
   return {
     kind,
     searchName,
@@ -393,7 +397,7 @@ export function enrichPart(part: Part): PartContent {
     localTerms: copy.terms,
     faqs: copy.faqs.map((faq) => ({
       q: faq.q,
-      a: faq.a.replace("the named vehicle", vehicle),
+      a: faq.a,
     })),
     guideSlug: ev && kind !== "chain" && kind !== "clutch" ? "ev-routine-parts" : copy.guideSlug,
     shopNote,
