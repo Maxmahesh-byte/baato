@@ -131,17 +131,26 @@ export function partHaystack(part: Part): string {
     .toLowerCase();
 }
 
+const PREPARED_ALIASES = SEARCH_ALIASES.map((alias) => ({
+  alias,
+  terms: alias.terms.map((term) => ({
+    normalized: normalizeSearchText(term),
+    compact: compactPartNumber(term),
+  })),
+}));
+
 function aliasHits(query: string): SearchAlias[] {
   const normalized = normalizeSearchText(query);
   const compact = compactPartNumber(query);
   if (!normalized) return [];
-  return SEARCH_ALIASES.filter((alias) =>
-    alias.terms.some((term) => {
-      const n = normalizeSearchText(term);
-      const c = compactPartNumber(term);
-      return normalized === n || normalized.includes(n) || (c.length >= 3 && compact.includes(c));
-    }),
-  );
+  return PREPARED_ALIASES.filter((entry) =>
+    entry.terms.some(
+      (term) =>
+        normalized === term.normalized ||
+        normalized.includes(term.normalized) ||
+        (term.compact.length >= 3 && compact.includes(term.compact)),
+    ),
+  ).map((entry) => entry.alias);
 }
 
 export type ExpandedQuery = {
@@ -176,22 +185,57 @@ const SEARCH_STOP_WORDS = new Set(["a", "an", "the", "for", "and", "of", "with"]
 
 type SearchRequirement = { terms: string[] };
 
+type PreparedPart = {
+  haystack: string;
+  compactSku: string;
+  compactName: string;
+  compactSpecs: string[];
+};
+
+const preparedParts = new WeakMap<Part, PreparedPart>();
+
+function preparedPart(part: Part): PreparedPart {
+  const cached = preparedParts.get(part);
+  if (cached) return cached;
+  const prepared = {
+    haystack: partHaystack(part),
+    compactSku: compactPartNumber(part.sku),
+    compactName: compactPartNumber(part.name),
+    compactSpecs: part.specs.map((spec) => compactPartNumber(spec.value)),
+  };
+  preparedParts.set(part, prepared);
+  return prepared;
+}
+
 function compactMatch(part: Part, compact: string): boolean {
   if (compact.length < 3) return false;
-  if (compactPartNumber(part.sku).includes(compact) || compactPartNumber(part.name).includes(compact)) {
+  const prepared = preparedPart(part);
+  if (prepared.compactSku.includes(compact) || prepared.compactName.includes(compact)) {
     return true;
   }
-  return part.specs.some((spec) => compactPartNumber(spec.value).includes(compact));
+  return prepared.compactSpecs.some((spec) => spec.includes(compact));
 }
 
 function termMatch(haystack: string, terms: string[]): boolean {
   return terms.some((term) => term.length > 0 && haystack.includes(term));
 }
 
-function tokenMatches(part: Part, haystack: string, token: string): boolean {
-  if (haystack.includes(token)) return true;
-  if (compactMatch(part, compactPartNumber(token))) return true;
-  return termMatch(haystack, expandSearchQuery(token).terms);
+const preparedTokens = new Map<string, string>();
+
+function preparedToken(token: string): string {
+  const cached = preparedTokens.get(token);
+  if (cached) return cached;
+  const compact = compactPartNumber(token);
+  preparedTokens.set(token, compact);
+  return compact;
+}
+
+function requirementMatches(part: Part, haystack: string, terms: string[]): boolean {
+  if (termMatch(haystack, terms)) return true;
+  for (const term of terms) {
+    if (compactMatch(part, preparedToken(term))) return true;
+  }
+  return false;
 }
 
 function aliasPhrases(): { phrase: string; terms: string[] }[] {
@@ -221,14 +265,29 @@ export function searchRequirements(query: string): SearchRequirement[] {
   return requirements;
 }
 
+type PreparedQuery = {
+  expanded: ExpandedQuery;
+  requirements: SearchRequirement[];
+};
+
+const preparedQueries = new Map<string, PreparedQuery>();
+
+function preparedQuery(query: string): PreparedQuery {
+  const cached = preparedQueries.get(query);
+  if (cached) return cached;
+  const prepared = { expanded: expandSearchQuery(query), requirements: searchRequirements(query) };
+  if (preparedQueries.size > 200) preparedQueries.clear();
+  preparedQueries.set(query, prepared);
+  return prepared;
+}
+
 export function partMatchesQuery(part: Part, query: string): boolean {
-  const expanded = expandSearchQuery(query);
+  const { expanded, requirements } = preparedQuery(query);
   if (!expanded.normalized) return true;
-  const haystack = partHaystack(part);
+  const haystack = preparedPart(part).haystack;
   if (compactMatch(part, expanded.compact)) return true;
-  const requirements = searchRequirements(query);
   if (!requirements.length) return true;
-  return requirements.every((requirement) => termMatch(haystack, requirement.terms) || requirement.terms.some((term) => tokenMatches(part, haystack, term)));
+  return requirements.every((requirement) => requirementMatches(part, haystack, requirement.terms));
 }
 
 export function matchingVehicles(query: string) {

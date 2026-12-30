@@ -140,6 +140,14 @@ describe("part-type price pages", () => {
     assert.ok(list);
     assert.equal(list.itemListElement.length, items.length);
     for (const entry of list.itemListElement) assert.equal(entry.item.offers.priceCurrency, "NPR");
+    const liveItems = partsOfType(type, quoteCatalog);
+    const liveData = partTypeJsonLd(type, liveItems);
+    const liveList = liveData["@graph"].find((node) => node["@type"] === "ItemList") as
+      | { itemListElement: { item: { offers?: { priceCurrency: string } } }[] }
+      | undefined;
+    assert.ok(liveList);
+    assert.equal(liveList.itemListElement.length, liveItems.length);
+    for (const entry of liveList.itemListElement) assert.equal(entry.item.offers, undefined);
     assert.ok(data["@graph"].some((node) => node["@type"] === "FAQPage"));
     assert.ok(data["@graph"].some((node) => node["@type"] === "BreadcrumbList"));
   });
@@ -147,7 +155,7 @@ describe("part-type price pages", () => {
   it("keeps price-less guide pages out of the sitemap and structured offers", () => {
     const xml = sitemapXml(undefined, SITE_ORIGIN_FALLBACK);
     for (const type of partTypes) {
-      const has = partsOfType(type).length > 0;
+      const has = partsOfType(type, [...parts, ...quoteCatalog]).length > 0;
       assert.equal(xml.includes(`/parts/${type.slug}<`), has, type.slug);
       if (!has) {
         const data = partTypeJsonLd(type, []);
@@ -158,6 +166,7 @@ describe("part-type price pages", () => {
       }
     }
     assert.ok(indexablePartTypes().length >= 5);
+    assert.equal(xml.includes("/parts/clutch-plates-price-in-nepal<"), true);
   });
 
   it("lists every vehicle, including EVs, with a known kind", () => {

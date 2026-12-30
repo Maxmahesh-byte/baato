@@ -1,31 +1,36 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { paginate } from "@/components/catalog-pager";
+import { ListingPager } from "@/components/listing-pager";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { categoryBySlug } from "@/lib/catalog";
-import { getStorefrontCatalog } from "@/lib/storefront.functions";
+import { getStorefrontCategoryPage } from "@/lib/storefront.functions";
 import { breadcrumbNode } from "@/lib/seo";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/category/$slug")({
-  loader: async ({ params }) => {
+  validateSearch: (search: Record<string, unknown>): { page?: number } => {
+    const raw = typeof search.page === "number" ? search.page : Number(String(search.page ?? "").replace(/^"+|"+$/g, ""));
+    return { page: Number.isInteger(raw) && raw > 1 ? raw : undefined };
+  },
+  loaderDeps: ({ search }) => ({ page: search.page }),
+  loader: async ({ params, deps }) => {
     const category = categoryBySlug(params.slug);
     if (!category) throw notFound();
-    const catalog = await getStorefrontCatalog();
-    const items = catalog.filter((part) => part.category === params.slug);
-    return { category, items };
+    const listing = await getStorefrontCategoryPage({ data: { category: params.slug, page: deps.page ? String(deps.page) : undefined } });
+    return { category, listing };
   },
   head: ({ loaderData }) => {
     const c = loaderData?.category;
     if (!c) return { meta: [{ title: "Category — Nepal Auto World" }] };
+    const page = loaderData?.listing?.page ?? 1;
     return {
       meta: [
         { title: `${c.name} in Nepal — Nepal Auto World` },
         { name: "description", content: c.blurb + " " + c.copy.slice(0, 140) },
         { name: "robots", content: seoRobots("index,follow") },
       ],
-      links: [{ rel: "canonical", href: abs(`/category/${c.slug}`) }],
+      links: [{ rel: "canonical", href: abs(page > 1 ? `/category/${c.slug}?page=${page}` : `/category/${c.slug}`) }],
     };
   },
   notFoundComponent: () => (
@@ -37,9 +42,8 @@ export const Route = createFileRoute("/category/$slug")({
 });
 
 function CategoryPage() {
-  const { category, items } = Route.useLoaderData();
-  const page = (Route.useSearch() as { page?: string }).page;
-  const paged = paginate(items, Number(page) || 1);
+  const { category, listing } = Route.useLoaderData();
+  const items = listing.parts;
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <JsonLd
@@ -74,9 +78,9 @@ function CategoryPage() {
       <p className="mt-6 text-xs uppercase tracking-[0.18em] text-copper">Parts</p>
       <h1 className="mt-2 font-display text-5xl tracking-wide">{category.name}</h1>
       <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted">{category.copy}</p>
-      {items.length ? (
+      {listing.total ? (
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          {paged.slice.map((p) => (
+          {items.map((p) => (
             <PartCard key={p.slug} part={p} />
           ))}
         </div>
@@ -89,20 +93,7 @@ function CategoryPage() {
           with the vehicle and a picture of the old part.
         </p>
       )}
-      {paged.pages > 1 ? (
-        <p className="mt-6 text-sm text-muted">
-          Page {paged.page} of {paged.pages}.{" "}
-          {paged.page < paged.pages ? (
-            <Link to="/category/$slug" params={{ slug: category.slug }} search={{ page: String(paged.page + 1) } as never} className="text-copper">
-              Next page
-            </Link>
-          ) : (
-            <Link to="/category/$slug" params={{ slug: category.slug }} search={{ page: String(paged.page - 1) } as never} className="text-copper">
-              Previous page
-            </Link>
-          )}
-        </p>
-      ) : null}
+      <ListingPager page={listing.page} pages={listing.pages} to="/category/$slug" params={{ slug: category.slug }} />
       <p className="mt-8 text-sm">
         <Link to="/parts" search={{ cat: category.slug }} className="text-copper">
           Open this system in the full catalog

@@ -1,34 +1,73 @@
 import { Link } from "@tanstack/react-router";
 import { JsonLd } from "@/components/json-ld";
+import { ListingPager } from "@/components/listing-pager";
 import { PartCard } from "@/components/part-card";
 import type { Part } from "@/lib/catalog";
 import { vehicleName, vehicles } from "@/lib/catalog";
 import { whatsappHref } from "@/lib/checkout";
-import { partTypeBySlug, partTypes, priceRange } from "@/lib/part-types";
+import { partTypeBySlug, partTypes } from "@/lib/part-types";
 import { partTypeJsonLd } from "@/lib/seo";
 import { npr } from "@/lib/utils";
 import { trackDemand } from "@/lib/demand";
 
+type TypeListing = {
+  parts: Part[];
+  page: number;
+  pages: number;
+  total: number;
+  priced: number[];
+  links: {
+    slug: string;
+    name: string;
+    sku: string;
+    price: number;
+    quoteOnly?: boolean;
+    category: string;
+    image: string;
+    lead: string;
+    vehicles: string[];
+  }[];
+};
+
 export function PartTypePage({
   typeSlug,
-  items,
+  listing,
   whatsappE164,
 }: {
   typeSlug: string;
-  items: Part[];
+  listing: TypeListing;
   whatsappE164?: string | null;
 }) {
   const type = partTypeBySlug(typeSlug);
   if (!type) return null;
-  const range = priceRange(items);
-  const fitted = new Set(items.flatMap((p) => p.vehicles));
+  const items = listing.parts;
+  const jsonLdItems: Part[] = listing.links.map((part) => ({
+    slug: part.slug,
+    sku: part.sku,
+    name: part.name,
+    category: part.category,
+    vehicles: part.vehicles,
+    price: part.price,
+    stock: 0,
+    quality: "Road Spec",
+    image: part.image,
+    lead: part.lead,
+    body: part.lead,
+    specs: [],
+    eta: "",
+    quoteOnly: part.quoteOnly,
+  }));
+  const range = listing.priced.length
+    ? { low: Math.min(...listing.priced), high: Math.max(...listing.priced) }
+    : null;
+  const fitted = new Set(listing.links.flatMap((p) => p.vehicles));
   const fitVehicles = vehicles.filter((v) => fitted.has(v.slug));
   const others = partTypes.filter((t) => t.slug !== type.slug);
   const askText = `Namaste, I'm looking for ${type.noun}.\nMy vehicle (make, model, year): `;
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <JsonLd data={partTypeJsonLd(type, items)} />
+      <JsonLd data={partTypeJsonLd(type, jsonLdItems)} />
       <nav className="text-sm text-muted">
         <Link to="/" className="hover:text-fg">
           Home
@@ -46,7 +85,7 @@ export function PartTypePage({
       <p className="mt-4 max-w-3xl leading-relaxed text-muted">{type.intro}</p>
       {range ? (
         <p className="mt-4 text-lg">
-          {items.length} {items.length === 1 ? "listing" : "listings"} in our catalog:{" "}
+          {listing.total} {listing.total === 1 ? "listing" : "listings"} in our catalog:{" "}
           <strong className="tabular-nums">
             {range.low === range.high ? npr(range.low) : `${npr(range.low)} – ${npr(range.high)}`}
           </strong>
@@ -54,20 +93,21 @@ export function PartTypePage({
         </p>
       ) : (
         <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm text-muted">
-          {items.length
+          {listing.total
             ? `These ${type.noun} are listed. Where a price is not shown yet, ask for the price with the vehicle name.`
             : `We don't have ${type.noun} in the online catalog yet, so we don't show a price here. Tell us your vehicle and we'll check what we can supply.`}
         </p>
       )}
 
-      {items.length > 0 ? (
+      {listing.total > 0 ? (
         <section className="mt-10">
           <h2 className="font-display text-3xl tracking-wide">{type.name} we stock</h2>
           <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {items.slice(0, 24).map((p) => (
+            {items.map((p) => (
               <PartCard key={p.slug} part={p} />
             ))}
           </div>
+          <ListingPager page={listing.page} pages={listing.pages} to="/parts/$slug" params={{ slug: type.slug }} />
         </section>
       ) : null}
 

@@ -63,7 +63,15 @@ type WorkerDbStore = {
   pool?: import("pg").Pool;
   sql?: Sql;
   neonSql?: Sql;
+  catalog?: Promise<unknown>;
 };
+
+/** Request-scoped slot for the merged storefront catalog. Cleared when the request ends. */
+export async function requestCatalogSlot(): Promise<{ catalog?: Promise<unknown> } | null> {
+  if (!isCloudflareWorkers()) return null;
+  const als = await workerAls();
+  return als.getStore() ?? null;
+}
 
 /**
  * Result-type parity: Postgres sends every value as text plus a type OID — the
