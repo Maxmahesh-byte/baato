@@ -19,21 +19,17 @@ import { useEffect, useState } from "react";
 import { trackDemand, trackOnce } from "@/lib/demand";
 
 export const Route = createFileRoute("/parts/$slug")({
-  validateSearch: (search: Record<string, unknown>): { page?: string } => ({
-    page:
-      typeof search.page === "number"
-        ? String(search.page)
-        : typeof search.page === "string" && search.page
-          ? search.page.replace(/^"+|"+$/g, "")
-          : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { page?: number } => {
+    const raw = typeof search.page === "number" ? search.page : Number(String(search.page ?? "").replace(/^"+|"+$/g, ""));
+    return { page: Number.isInteger(raw) && raw > 1 ? raw : undefined };
+  },
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ params, deps }) => {
     const type = partTypeBySlug(params.slug);
     if (type) {
       const [config, listing] = await Promise.all([
         getShopConfig(),
-        getStorefrontTypePage({ data: { slug: type.slug, page: deps.page } }),
+        getStorefrontTypePage({ data: { slug: type.slug, page: deps.page ? String(deps.page) : undefined } }),
       ]);
       if (!listing) throw notFound();
       return { view: "type" as const, typeSlug: type.slug, listing, config, part: undefined };

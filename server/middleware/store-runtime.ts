@@ -116,9 +116,7 @@ export default async function storeRuntimeMiddleware(
   // An isolate copy survives that purge on other isolates, then a cache miss
   // can store the stale page again.
   return withRequestHost(host, () => withRequestDb(async () => {
-    const { renderPublicStorePage } = await import("../../src/lib/public-pages.server.ts");
-    const cheap = await renderPublicStorePage(event.url, host, method);
-    const result = cheap ?? (await next());
+    const result = await next();
     if (!(result instanceof Response)) return result;
     const headed = applyStoreHeaders(result, event);
     if (!cacheable) return headed;

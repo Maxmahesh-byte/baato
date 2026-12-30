@@ -5,6 +5,7 @@ import { PartCard } from "@/components/part-card";
 import { SavedVehicleForm, useSavedVehicle } from "@/components/saved-vehicle";
 import { categories, vehicleName, vehicles } from "@/lib/catalog";
 import { catalogCategoryName, parseCatalogSearch } from "@/lib/catalog-query";
+import { catalogCanonicalPath } from "@/lib/catalog-url";
 import { getStorefrontCatalogPage, getStorefrontIndexableTypes } from "@/lib/storefront.functions";
 import { catalogHeading } from "@/lib/checkout";
 import { breadcrumbNode } from "@/lib/seo";
@@ -13,24 +14,24 @@ import { abs } from "@/lib/site";
 import { useEffect } from "react";
 import { trackDemand, trackOnce } from "@/lib/demand";
 
-type PartSearch = { q?: string; vehicle?: string; cat?: string; page?: string };
+type PartSearch = { q?: string; vehicle?: string; cat?: string; page?: number };
 
 export const Route = createFileRoute("/parts/")({
-  validateSearch: (search: Record<string, unknown>): PartSearch => parseCatalogSearch(search),
+  validateSearch: (search: Record<string, unknown>): PartSearch => {
+    const parsed = parseCatalogSearch(search);
+    const page = Number(parsed.page);
+    return { ...parsed, page: Number.isInteger(page) && page > 1 ? page : undefined } as PartSearch;
+  },
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
     const [catalog, types] = await Promise.all([
-      getStorefrontCatalogPage({ data: deps }),
+      getStorefrontCatalogPage({ data: { ...deps, page: deps.page ? String(deps.page) : undefined } }),
       getStorefrontIndexableTypes(),
     ]);
     return { catalog, types };
   },
   head: ({ match }) => {
-    const page = Number(match.search.page);
-    const canonical =
-      Number.isInteger(page) && page > 1
-        ? abs(`/parts?page=${page}`)
-        : abs("/parts");
+    const canonical = abs(catalogCanonicalPath(match.search));
     return {
       meta: [
         { title: "Vehicle parts catalog — Nepal Auto World" },

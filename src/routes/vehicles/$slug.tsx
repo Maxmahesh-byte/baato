@@ -9,19 +9,15 @@ import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/vehicles/$slug")({
-  validateSearch: (search: Record<string, unknown>): { page?: string } => ({
-    page:
-      typeof search.page === "number"
-        ? String(search.page)
-        : typeof search.page === "string" && search.page
-          ? search.page.replace(/^"+|"+$/g, "")
-          : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { page?: number } => {
+    const raw = typeof search.page === "number" ? search.page : Number(String(search.page ?? "").replace(/^"+|"+$/g, ""));
+    return { page: Number.isInteger(raw) && raw > 1 ? raw : undefined };
+  },
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ params, deps }) => {
     const vehicle = vehicleBySlug(params.slug);
     if (!vehicle) throw notFound();
-    const listing = await getStorefrontVehiclePage({ data: { vehicle: params.slug, page: deps.page } });
+    const listing = await getStorefrontVehiclePage({ data: { vehicle: params.slug, page: deps.page ? String(deps.page) : undefined } });
     const related = vehicles
       .filter((item) => item.kind === vehicle.kind && item.slug !== vehicle.slug)
       .slice(0, 6);

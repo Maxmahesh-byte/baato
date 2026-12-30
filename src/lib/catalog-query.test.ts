@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { quoteCatalog } from "./quote-catalog.ts";
 import { catalogPage, filterCatalog, listingPart } from "./catalog-query.ts";
-import { canonicalCatalogSearch, catalogUrlNeedsRedirect, listingSearch } from "./catalog-url.ts";
+import { canonicalCatalogSearch, catalogCanonicalPath, catalogUrlNeedsRedirect, listingSearch } from "./catalog-url.ts";
 
 describe("catalog query", () => {
   it("searches workshop terms and paginates without shipping every listing", () => {
@@ -45,5 +45,8 @@ describe("catalog URL canonicalization", () => {
     assert.equal(catalogUrlNeedsRedirect(new URL("https://nepalautoworld.com/parts?q=brake")), null);
     assert.equal(listingSearch(new URL("https://nepalautoworld.com/vehicles/toyota-hilux?utm_source=google")), null);
     assert.equal(listingSearch(new URL("https://nepalautoworld.com/category/brakes?page=2")), null);
+    assert.equal(catalogCanonicalPath({ page: "2" }), "/parts?page=2");
+    assert.equal(catalogCanonicalPath({ q: "brake", page: "2" }), "/parts");
+    assert.equal(catalogCanonicalPath({ vehicle: "toyota-hilux" }), "/parts");
   });
 });

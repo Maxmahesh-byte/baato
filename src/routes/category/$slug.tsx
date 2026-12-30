@@ -9,19 +9,15 @@ import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/category/$slug")({
-  validateSearch: (search: Record<string, unknown>): { page?: string } => ({
-    page:
-      typeof search.page === "number"
-        ? String(search.page)
-        : typeof search.page === "string" && search.page
-          ? search.page.replace(/^"+|"+$/g, "")
-          : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { page?: number } => {
+    const raw = typeof search.page === "number" ? search.page : Number(String(search.page ?? "").replace(/^"+|"+$/g, ""));
+    return { page: Number.isInteger(raw) && raw > 1 ? raw : undefined };
+  },
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ params, deps }) => {
     const category = categoryBySlug(params.slug);
     if (!category) throw notFound();
-    const listing = await getStorefrontCategoryPage({ data: { category: params.slug, page: deps.page } });
+    const listing = await getStorefrontCategoryPage({ data: { category: params.slug, page: deps.page ? String(deps.page) : undefined } });
     return { category, listing };
   },
   head: ({ loaderData }) => {

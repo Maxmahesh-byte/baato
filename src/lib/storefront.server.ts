@@ -7,7 +7,7 @@ import {
   type CatalogPageResult,
   type CatalogSearch,
 } from "./catalog-query.ts";
-import { getSql } from "./db.ts";
+import { getSql, requestCatalogSlot } from "./db.ts";
 import { readStockMap, withSellableStock } from "./inventory.ts";
 import { indexablePartTypes } from "./part-types.ts";
 import { dbProductBySlug, listDbProducts } from "./products.server.ts";
@@ -33,11 +33,21 @@ function mergeCatalog(custom: Part[], includeSamples: boolean, stock: Awaited<Re
   return [...listed, ...quotes, ...samples];
 }
 
-export async function listStorefrontParts(): Promise<Part[]> {
+async function loadStorefrontParts(): Promise<Part[]> {
   const sql = await getSql();
   const stock = await readStockMap(sql);
   const custom = await listDbProducts(sql);
   return mergeCatalog(custom, !isLiveStore(), stock);
+}
+
+export async function listStorefrontParts(): Promise<Part[]> {
+  // Reuse the merged catalog only for this request. A longer isolate cache can
+  // survive a purge on another isolate and put old prices back into Workers Cache.
+  const slot = await requestCatalogSlot();
+  if (slot?.catalog) return slot.catalog as Promise<Part[]>;
+  const pending = loadStorefrontParts();
+  if (slot) slot.catalog = pending;
+  return pending;
 }
 
 export async function storefrontPart(slug: string): Promise<Part | null> {

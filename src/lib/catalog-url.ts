@@ -17,6 +17,19 @@ export function canonicalCatalogSearch(search: URLSearchParams): string {
   return next.toString();
 }
 
+/** Unfiltered catalog pages after page 1 are their own documents. Search and filters stay canonical to /parts. */
+export function catalogCanonicalPath(search: {
+  q?: string;
+  vehicle?: string;
+  cat?: string;
+  page?: string | number;
+}): string {
+  const page = Number(search.page);
+  const filtered = Boolean(search.q || search.vehicle || search.cat);
+  if (!filtered && Number.isInteger(page) && page > 1) return `/parts?page=${page}`;
+  return "/parts";
+}
+
 /** Campaign and click ids stay on the landing URL. Public HTML ignores them when rendering. */
 export function catalogUrlNeedsRedirect(_url: URL): string | null {
   return null;
