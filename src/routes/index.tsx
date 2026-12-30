@@ -26,7 +26,7 @@ import {
   type FinderTab,
 } from "@/lib/catalog";
 import { listGarageIndex } from "@/lib/garage.functions";
-import { getStorefrontCatalog } from "@/lib/storefront.functions";
+import { getStorefrontFeatured } from "@/lib/storefront.functions";
 import { garagePhoto, HERO_BAY } from "@/lib/garage-photos";
 import { seoRobots } from "@/lib/request-host";
 import { homeJsonLd } from "@/lib/seo";
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: abs("/") }],
   }),
-  loader: async () => ({ garages: await listGarageIndex(), parts: await getStorefrontCatalog() }),
+  loader: async () => ({ garages: await listGarageIndex(), parts: await getStorefrontFeatured() }),
   component: Home,
 });
 

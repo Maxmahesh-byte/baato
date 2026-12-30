@@ -23,8 +23,8 @@ describe("Cloudflare test-host SEO and cache headers", () => {
       assert.equal(cacheControlFor(path, "GET"), "private, no-store", path);
     }
     assert.equal(cacheControlFor("/parts", "POST"), "private, no-store");
-    assert.equal(cacheControlFor("/parts", "GET"), "public, max-age=0, s-maxage=3600");
-    assert.equal(cacheControlFor("/", "GET"), "public, max-age=0, s-maxage=3600");
+    assert.equal(cacheControlFor("/parts", "GET"), "public, max-age=0, s-maxage=86400");
+    assert.equal(cacheControlFor("/", "GET"), "public, max-age=0, s-maxage=86400");
   });
 
   it("recognizes Neon URLs", () => {

@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CheckoutForm } from "@/components/checkout-form";
-import { isQuoteOnly } from "@/lib/catalog";
+import { isQuoteOnly, type Part } from "@/lib/catalog";
 import { capQty } from "@/lib/checkout";
-import { getStorefrontCatalog } from "@/lib/storefront.functions";
+import { getStorefrontPartsBySlugs } from "@/lib/storefront.functions";
 import { useCart } from "@/lib/cart";
 import { sellableStock, withSellableStock } from "@/lib/inventory";
 import { formatNprFromPaisa } from "@/lib/money";
@@ -14,7 +14,6 @@ export const Route = createFileRoute("/cart")({
   loader: async () => ({
     config: await getShopConfig(),
     stock: await getPublicStock(),
-    parts: await getStorefrontCatalog(),
   }),
   head: () => ({
     meta: [
@@ -31,12 +30,30 @@ export const Route = createFileRoute("/cart")({
 });
 
 function CartPage() {
-  const { config, stock, parts } = Route.useLoaderData();
-  const partBySlug = (slug: string) => parts.find((part) => part.slug === slug);
+  const { config, stock } = Route.useLoaderData();
   const lines = useCart((s) => s.lines);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
+  const [parts, setParts] = useState<Part[]>([]);
+  const slugKey = lines.map((line) => line.slug).join(",");
+
+  useEffect(() => {
+    const slugs = slugKey ? slugKey.split(",") : [];
+    if (!slugs.length) {
+      setParts([]);
+      return;
+    }
+    let cancelled = false;
+    void getStorefrontPartsBySlugs({ data: slugs }).then((rows) => {
+      if (!cancelled) setParts(rows);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [slugKey]);
+
+  const partBySlug = (slug: string) => parts.find((part) => part.slug === slug);
 
   useEffect(() => {
     for (const line of lines) {
@@ -46,7 +63,7 @@ function CartPage() {
         : (partBySlug(line.slug)?.stock ?? 0);
       if (line.qty > available) setQty(line.slug, capQty(line.qty, available), available);
     }
-  }, [lines, setQty, stock]);
+  }, [lines, setQty, stock, parts]);
 
   const rows = lines
     .map((line) => {
@@ -63,7 +80,9 @@ function CartPage() {
         Cash on delivery is available. eSewa, Khalti, and Fonepay appear here when they are switched
         on. The price is set when you place the order.
       </p>
-      {rows.length === 0 ? (
+      {lines.length > 0 && parts.length === 0 ? (
+        <p className="mt-8 text-muted">Loading your dispatch list…</p>
+      ) : rows.length === 0 ? (
         <p className="mt-8 text-muted">
           Nothing here yet.{" "}
           <Link to="/parts" search={{}} className="text-copper">

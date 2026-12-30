@@ -1,6 +1,15 @@
 import { isQuoteOnly, parts, type Part } from "./catalog.ts";
+import {
+  catalogPage,
+  listingPart,
+  pageSlice,
+  relatedListings,
+  type CatalogPageResult,
+  type CatalogSearch,
+} from "./catalog-query.ts";
 import { getSql } from "./db.ts";
 import { readStockMap, withSellableStock } from "./inventory.ts";
+import { indexablePartTypes } from "./part-types.ts";
 import { dbProductBySlug, listDbProducts } from "./products.server.ts";
 import { quoteCatalog, quotePartBySlug } from "./quote-catalog.ts";
 import { isLiveStore } from "./store-mode.ts";
@@ -43,4 +52,60 @@ export async function storefrontPart(slug: string): Promise<Part | null> {
   if (isLiveStore()) return null;
   const sample = parts.find((part) => part.slug === slug);
   return sample ? withSellableStock(sample, stock[sample.slug]) : null;
+}
+
+export async function storefrontCatalogPage(search: CatalogSearch): Promise<CatalogPageResult> {
+  return catalogPage(await listStorefrontParts(), search);
+}
+
+export async function storefrontFeatured(limit = 4): Promise<Part[]> {
+  return (await listStorefrontParts()).slice(0, limit).map(listingPart);
+}
+
+export async function storefrontCategoryPage(category: string, page?: string) {
+  const items = (await listStorefrontParts()).filter((part) => part.category === category);
+  return pageSlice(items, page);
+}
+
+export async function storefrontVehiclePage(vehicle: string, page?: string) {
+  const items = (await listStorefrontParts()).filter((part) => part.vehicles.includes(vehicle));
+  const types = indexablePartTypes(items).map((type) => ({ slug: type.slug, name: type.name }));
+  return {
+    ...pageSlice(items, page),
+    links: items.map((part) => ({ slug: part.slug, name: part.name })),
+    types,
+  };
+}
+
+export async function storefrontTypePage(match: (part: Part) => boolean, page?: string) {
+  const items = (await listStorefrontParts()).filter(match);
+  return {
+    ...pageSlice(items, page),
+    priced: items.filter((part) => part.price > 0).map((part) => part.price),
+    links: items.map((part) => ({
+      slug: part.slug,
+      name: part.name,
+      sku: part.sku,
+      price: part.price,
+      quoteOnly: part.quoteOnly,
+      category: part.category,
+      image: part.image,
+      lead: part.lead,
+      vehicles: part.vehicles,
+    })),
+  };
+}
+
+export async function storefrontRelated(part: Part) {
+  return relatedListings(await listStorefrontParts(), part);
+}
+
+export async function storefrontPartsBySlugs(slugs: string[]): Promise<Part[]> {
+  const wanted = new Set(slugs.filter(Boolean));
+  if (!wanted.size) return [];
+  return (await listStorefrontParts()).filter((part) => wanted.has(part.slug)).map(listingPart);
+}
+
+export async function storefrontIndexableTypes(): Promise<{ slug: string; name: string }[]> {
+  return indexablePartTypes(await listStorefrontParts()).map((type) => ({ slug: type.slug, name: type.name }));
 }

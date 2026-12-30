@@ -23,7 +23,7 @@ export function cacheControlFor(pathname: string, method: string): string {
   if (!isCacheablePublicGet(pathname, method)) return "private, no-store";
   // Admin, checkout, and booking writes purge this cache. The TTL is only a
   // safety net if a purge is missed. A new Worker version starts cold.
-  return "public, max-age=0, s-maxage=3600";
+  return "public, max-age=0, s-maxage=86400";
 }
 
 export function testRobotsTxt(): string {

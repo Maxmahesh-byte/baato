@@ -18,6 +18,7 @@ import { withRequestDb } from "../../src/lib/db.ts";
 import { withRequestHost } from "../../src/lib/request-host.server.ts";
 import { sitemapXml, robotsTxt, indexablePaths } from "../../src/lib/seo.ts";
 import { siteOrigin } from "../../src/lib/site.ts";
+import { listingSearch } from "../../src/lib/catalog-url.ts";
 
 interface StoreEvent {
   url: URL;
@@ -83,7 +84,7 @@ async function seoFile(event: StoreEvent): Promise<Response | null> {
     return new Response(body, {
       headers: {
         "content-type": "text/plain; charset=utf-8",
-        "cache-control": testHost ? "private, no-store" : "public, max-age=300",
+        "cache-control": testHost ? "private, no-store" : "public, max-age=3600",
         vary: "Host",
         ...(testHost ? { "x-robots-tag": "noindex, nofollow" } : {}),
       },
@@ -93,7 +94,7 @@ async function seoFile(event: StoreEvent): Promise<Response | null> {
   return new Response(body, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
-      "cache-control": testHost ? "private, no-store" : "public, max-age=300",
+      "cache-control": testHost ? "private, no-store" : "public, max-age=3600",
       vary: "Host",
       ...(testHost ? { "x-robots-tag": "noindex, nofollow" } : {}),
     },
@@ -107,8 +108,22 @@ export default async function storeRuntimeMiddleware(
   const seo = await withRequestDb(() => seoFile(event));
   if (seo) return seo;
 
-  const host = requestHost(event);
   const method = (event.req.method ?? "GET").toUpperCase();
+  if (method === "GET" || method === "HEAD") {
+    const canonical = listingSearch(event.url);
+    if (canonical) {
+      return new Response(null, {
+        status: 308,
+        headers: {
+          location: canonical,
+          "cache-control": "public, max-age=0, s-maxage=86400",
+          vary: "Host",
+        },
+      });
+    }
+  }
+
+  const host = requestHost(event);
   const cacheable = isCacheablePublicGet(event.url.pathname, method);
 
   // Do not keep a second HTML cache inside the isolate. Workers Cache is shared

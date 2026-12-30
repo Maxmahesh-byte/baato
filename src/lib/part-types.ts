@@ -1,4 +1,5 @@
 import { parts, vehicles, type Part } from "./catalog.ts";
+import { quoteCatalog } from "./quote-catalog.ts";
 
 // "<part type> price in Nepal" landing pages (/parts/<slug>).
 // Prices shown come ONLY from catalog SKUs. Part types with no SKU yet still
@@ -231,8 +232,8 @@ export function partTypeBySlug(slug: string) {
   return partTypes.find((t) => t.slug === slug);
 }
 
-export function partsOfType(type: PartType) {
-  return parts.filter(type.match);
+export function partsOfType(type: PartType, catalog: Part[] = parts) {
+  return catalog.filter(type.match);
 }
 
 /** Vehicles that have at least one SKU of this part type. */
@@ -248,6 +249,6 @@ export function priceRange(items: Part[]) {
 }
 
 /** Part types that have catalog SKUs (indexable, in the sitemap). */
-export function indexablePartTypes() {
-  return partTypes.filter((t) => partsOfType(t).length > 0);
+export function indexablePartTypes(catalog: Part[] = [...parts, ...quoteCatalog]) {
+  return partTypes.filter((t) => partsOfType(t, catalog).length > 0);
 }

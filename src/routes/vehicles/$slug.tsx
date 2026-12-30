@@ -1,24 +1,31 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { paginate } from "@/components/catalog-pager";
+import { ListingPager } from "@/components/listing-pager";
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { kindPlural, vehicleBySlug, vehicles } from "@/lib/catalog";
-import { getStorefrontCatalog } from "@/lib/storefront.functions";
+import { getStorefrontVehiclePage } from "@/lib/storefront.functions";
 import { breadcrumbNode } from "@/lib/seo";
-import { indexablePartTypes } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 
 export const Route = createFileRoute("/vehicles/$slug")({
-  loader: async ({ params }) => {
+  validateSearch: (search: Record<string, unknown>): { page?: string } => ({
+    page:
+      typeof search.page === "number"
+        ? String(search.page)
+        : typeof search.page === "string" && search.page
+          ? search.page.replace(/^"+|"+$/g, "")
+          : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ page: search.page }),
+  loader: async ({ params, deps }) => {
     const vehicle = vehicleBySlug(params.slug);
     if (!vehicle) throw notFound();
-    const catalog = await getStorefrontCatalog();
-    const items = catalog.filter((part) => part.vehicles.includes(params.slug));
+    const listing = await getStorefrontVehiclePage({ data: { vehicle: params.slug, page: deps.page } });
     const related = vehicles
       .filter((item) => item.kind === vehicle.kind && item.slug !== vehicle.slug)
       .slice(0, 6);
-    return { vehicle, items, related };
+    return { vehicle, listing, related };
   },
   head: ({ loaderData }) => {
     const v = loaderData?.vehicle;
@@ -44,9 +51,8 @@ export const Route = createFileRoute("/vehicles/$slug")({
 });
 
 function VehiclePage() {
-  const { vehicle, items, related } = Route.useLoaderData();
-  const page = (Route.useSearch() as { page?: string }).page;
-  const paged = paginate(items, Number(page) || 1);
+  const { vehicle, listing, related } = Route.useLoaderData();
+  const items = listing.parts;
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
       <JsonLd
@@ -67,7 +73,7 @@ function VehiclePage() {
             {
               "@type": "ItemList",
               name: `${vehicle.name} parts`,
-              itemListElement: items.map((part, index) => ({
+              itemListElement: listing.links.map((part, index) => ({
                 "@type": "ListItem",
                 position: index + 1,
                 name: part.name,
@@ -100,7 +106,7 @@ function VehiclePage() {
         ))}
       </ul>
       <h2 className="mt-8 font-display text-3xl tracking-wide">Parts for this model</h2>
-      {items.length === 0 ? (
+      {listing.total === 0 ? (
         <p className="mt-3 text-muted">
           No parts for this model are listed yet. Use the notes above, or{" "}
           <Link to="/quote" className="text-copper">
@@ -110,41 +116,25 @@ function VehiclePage() {
         </p>
       ) : (
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          {paged.slice.map((p) => (
+          {items.map((p) => (
             <PartCard key={p.slug} part={p} />
           ))}
         </div>
       )}
-      {paged.pages > 1 ? (
+      <ListingPager page={listing.page} pages={listing.pages} to="/vehicles/$slug" params={{ slug: vehicle.slug }} />
+      {listing.types.length ? (
         <p className="mt-6 text-sm text-muted">
-          Page {paged.page} of {paged.pages}.{" "}
-          {paged.page < paged.pages ? (
-            <Link to="/vehicles/$slug" params={{ slug: vehicle.slug }} search={{ page: String(paged.page + 1) } as never} className="text-copper">
-              Next page
-            </Link>
-          ) : (
-            <Link to="/vehicles/$slug" params={{ slug: vehicle.slug }} search={{ page: String(paged.page - 1) } as never} className="text-copper">
-              Previous page
-            </Link>
-          )}
+          Compare prices:{" "}
+          {listing.types.map((t, i) => (
+            <span key={t.slug}>
+              <Link to="/parts/$slug" params={{ slug: t.slug }} className="text-copper">
+                {t.name.toLowerCase()} price in Nepal
+              </Link>
+              {i < listing.types.length - 1 ? " · " : ""}
+            </span>
+          ))}
         </p>
       ) : null}
-      {(() => {
-        const types = indexablePartTypes().filter((t) => items.some((p) => t.match(p)));
-        return types.length ? (
-          <p className="mt-6 text-sm text-muted">
-            Compare prices:{" "}
-            {types.map((t, i) => (
-              <span key={t.slug}>
-                <Link to="/parts/$slug" params={{ slug: t.slug }} className="text-copper">
-                  {t.name.toLowerCase()} price in Nepal
-                </Link>
-                {i < types.length - 1 ? " · " : ""}
-              </span>
-            ))}
-          </p>
-        ) : null;
-      })()}
       <p className="mt-8 flex flex-wrap gap-4 text-sm">
         <Link to="/parts" search={{ vehicle: vehicle.slug }} className="text-copper">
           Filter the whole catalog to {vehicle.name}

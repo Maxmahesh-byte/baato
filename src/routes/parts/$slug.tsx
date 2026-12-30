@@ -2,7 +2,7 @@ import { createFileRoute, getRouteApi, Link, notFound } from "@tanstack/react-ro
 import { JsonLd } from "@/components/json-ld";
 import { PartCard } from "@/components/part-card";
 import { isQuoteOnly, vehicleName } from "@/lib/catalog";
-import { getStorefrontCatalog, getStorefrontPart } from "@/lib/storefront.functions";
+import { getStorefrontPart, getStorefrontRelated, getStorefrontTypePage } from "@/lib/storefront.functions";
 import { whatsappHref } from "@/lib/checkout";
 import { productWhatsappMessage, quotePriceMailto, quotePriceWhatsappMessage } from "@/lib/whatsapp";
 import { useCart } from "@/lib/cart";
@@ -11,7 +11,7 @@ import { categoryBySlug } from "@/lib/catalog";
 import { enrichPart } from "@/lib/part-content";
 import { partShareMeta, productPageJsonLd } from "@/lib/seo";
 import { PartTypePage } from "@/components/part-type-page";
-import { partTypeBySlug, priceRange } from "@/lib/part-types";
+import { partTypeBySlug } from "@/lib/part-types";
 import { seoRobots } from "@/lib/request-host";
 import { abs } from "@/lib/site";
 import { npr } from "@/lib/utils";
@@ -19,31 +19,47 @@ import { useEffect, useState } from "react";
 import { trackDemand, trackOnce } from "@/lib/demand";
 
 export const Route = createFileRoute("/parts/$slug")({
-  loader: async ({ params }) => {
+  validateSearch: (search: Record<string, unknown>): { page?: string } => ({
+    page:
+      typeof search.page === "number"
+        ? String(search.page)
+        : typeof search.page === "string" && search.page
+          ? search.page.replace(/^"+|"+$/g, "")
+          : undefined,
+  }),
+  loaderDeps: ({ search }) => ({ page: search.page }),
+  loader: async ({ params, deps }) => {
     const type = partTypeBySlug(params.slug);
     if (type) {
-      const [config, catalog] = await Promise.all([getShopConfig(), getStorefrontCatalog()]);
-      const items = catalog.filter(type.match);
-      return { view: "type" as const, typeSlug: type.slug, items, config, part: undefined };
+      const [config, listing] = await Promise.all([
+        getShopConfig(),
+        getStorefrontTypePage({ data: { slug: type.slug, page: deps.page } }),
+      ]);
+      if (!listing) throw notFound();
+      return { view: "type" as const, typeSlug: type.slug, listing, config, part: undefined };
     }
     const found = await getStorefrontPart({ data: params.slug });
     if (!found) throw notFound();
-    const [config, catalog] = await Promise.all([getShopConfig(), getStorefrontCatalog()]);
+    const [config, related] = await Promise.all([
+      getShopConfig(),
+      getStorefrontRelated({ data: found.slug }),
+    ]);
     return {
       view: "part" as const,
       part: found,
       config,
-      items: catalog.filter((item) => item.slug !== found.slug && item.category === found.category).slice(0, 3),
-      siblings: catalog
-        .filter((item) => item.slug !== found.slug && item.vehicles.some((id) => found.vehicles.includes(id)))
-        .slice(0, 4),
+      items: related.items,
+      siblings: related.siblings,
     };
   },
   head: ({ loaderData }) => {
     if (loaderData?.view === "type") {
       const type = partTypeBySlug(loaderData.typeSlug);
       if (!type) return { meta: [{ title: "Nepal Auto World" }] };
-      const range = priceRange(loaderData.items);
+      const prices = loaderData.listing.priced;
+      const range = prices.length
+        ? { low: Math.min(...prices), high: Math.max(...prices) }
+        : null;
       const priceText = range
         ? range.low === range.high
           ? ` — ${npr(range.low)}`
@@ -54,7 +70,7 @@ export const Route = createFileRoute("/parts/$slug")({
           { title: `${type.name} price in Nepal${priceText} | Nepal Auto World` },
           { name: "description", content: type.intro },
           // Guide-only pages (no SKUs yet) stay out of the index until stock exists.
-          { name: "robots", content: seoRobots(loaderData.items.length ? "index,follow" : "noindex,follow") },
+          { name: "robots", content: seoRobots(loaderData.listing.total ? "index,follow" : "noindex,follow") },
         ],
         links: [{ rel: "canonical", href: abs(`/parts/${type.slug}`) }],
       };
@@ -83,7 +99,7 @@ function PartsSlugPage() {
     return (
       <PartTypePage
         typeSlug={data.typeSlug}
-        items={data.items}
+        listing={data.listing}
         whatsappE164={data.config.whatsappE164}
       />
     );
@@ -103,7 +119,7 @@ function Product() {
   const add = useCart((s) => s.add);
   const inCart = useCart((s) => s.lines.find((line) => line.slug === part.slug)?.qty ?? 0);
   const [added, setAdded] = useState(false);
-  const related = data.items;
+  const related = data.items ?? [];
   const siblings = data.siblings ?? [];
   const content = enrichPart(part);
   const category = categoryBySlug(part.category);

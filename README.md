@@ -79,7 +79,7 @@ npx wrangler deploy --config .output/server/wrangler.json
 - `*.workers.dev` responses send `X-Robots-Tag: noindex, nofollow`, `robots.txt` is `Disallow: /`, and the HTML robots meta stays `noindex,nofollow` after the page loads.
 - The production domain keeps the existing sitemap, robots rules, and `index,follow` meta.
 - `/admin`, `/cart`, `/orders`, and `/api` send `Cache-Control: private, no-store`.
-- Public GET pages send `Cache-Control: public, max-age=0, s-maxage=3600` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build.
+- Public GET pages send `Cache-Control: public, max-age=0, s-maxage=86400` and `Vary: Host`. Workers Cache is enabled, and the cache key includes the Worker version, so a new deploy does not reuse the previous build. Catalog, search, category, vehicle, and part-type pages render only the current page of listings, so an uncached request stays small enough for the free 10 ms CPU limit. Unused catalog query parameters redirect to the canonical URL.
 - Admin stock, CSV, and garage saves, plus checkout and garage bookings, purge that Worker cache so the next public request rebuilds the page. The Worker does not keep a separate in-memory HTML cache, because that copy can survive a purge on another isolate and put the old stock back into Workers Cache.
 - Invoice PDF code loads only when a bill is downloaded, so checkout does not pay that startup cost.
 - Neon reads use the Neon HTTP driver. Checkout reserves stock and writes the order in one `place_shop_order` call, so it does not open a Postgres session or wait on each statement. Apply `migrations/0006_place_order.sql` with `npm run db:migrate` before deploying a Worker that places orders. Other transactions, such as marking an online payment paid, still use a per-request Postgres session.
@@ -87,7 +87,7 @@ npx wrangler deploy --config .output/server/wrangler.json
 
 ### Free-plan limits to watch
 
-Workers Free allows 10 ms CPU per request, 50 subrequests, 100,000 requests/day, and a 64 MiB Worker. A cache hit does not run the Worker, so repeat visits should stay well under 10 ms CPU. A first visit still server-renders the page and can exceed 10 ms until that URL is cached. Neon free-plan compute can also suspend when idle; the first request after that is slower. Redeploy after this change so the Worker is built with `"cache": { "enabled": true }`.
+Workers Free allows 10 ms CPU per request, 50 subrequests, 100,000 requests/day, and a 64 MiB Worker. A cache hit does not run the Worker, so repeat visits should stay well under 10 ms CPU. Uncached catalog and search pages now filter and paginate on the server and send only the current page of listings in the HTML. Neon free-plan compute can also suspend when idle; the first request after that is slower, but waiting on Neon does not count toward CPU time. Redeploy after this change so the Worker is built with `"cache": { "enabled": true }`.
 
 ## Before going live
 
