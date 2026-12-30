@@ -25,18 +25,25 @@ export const Route = createFileRoute("/parts/")({
     ]);
     return { catalog, types };
   },
-  head: () => ({
-    meta: [
-      { title: "Vehicle parts catalog — Nepal Auto World" },
-      {
-        name: "description",
-        content:
-          "Search motorcycle, car, and EV parts by OEM number, official name, or a workshop term such as shocker or clutch plate.",
-      },
-      { name: "robots", content: seoRobots("index,follow") },
-    ],
-    links: [{ rel: "canonical", href: abs("/parts") }],
-  }),
+  head: ({ match }) => {
+    const page = Number(match.search.page);
+    const canonical =
+      Number.isInteger(page) && page > 1
+        ? abs(`/parts?page=${page}`)
+        : abs("/parts");
+    return {
+      meta: [
+        { title: "Vehicle parts catalog — Nepal Auto World" },
+        {
+          name: "description",
+          content:
+            "Search motorcycle, car, and EV parts by OEM number, official name, or a workshop term such as shocker or clutch plate.",
+        },
+        { name: "robots", content: seoRobots("index,follow") },
+      ],
+      links: [{ rel: "canonical", href: canonical }],
+    };
+  },
   component: Catalog,
 });
 

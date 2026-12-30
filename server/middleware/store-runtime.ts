@@ -18,7 +18,6 @@ import { withRequestDb } from "../../src/lib/db.ts";
 import { withRequestHost } from "../../src/lib/request-host.server.ts";
 import { sitemapXml, robotsTxt, indexablePaths } from "../../src/lib/seo.ts";
 import { siteOrigin } from "../../src/lib/site.ts";
-import { listingSearch } from "../../src/lib/catalog-url.ts";
 
 interface StoreEvent {
   url: URL;
@@ -109,20 +108,6 @@ export default async function storeRuntimeMiddleware(
   if (seo) return seo;
 
   const method = (event.req.method ?? "GET").toUpperCase();
-  if (method === "GET" || method === "HEAD") {
-    const canonical = listingSearch(event.url);
-    if (canonical) {
-      return new Response(null, {
-        status: 308,
-        headers: {
-          location: canonical,
-          "cache-control": "public, max-age=0, s-maxage=86400",
-          vary: "Host",
-        },
-      });
-    }
-  }
-
   const host = requestHost(event);
   const cacheable = isCacheablePublicGet(event.url.pathname, method);
 
@@ -131,7 +116,9 @@ export default async function storeRuntimeMiddleware(
   // An isolate copy survives that purge on other isolates, then a cache miss
   // can store the stale page again.
   return withRequestHost(host, () => withRequestDb(async () => {
-    const result = await next();
+    const { renderPublicStorePage } = await import("../../src/lib/public-pages.server.ts");
+    const cheap = await renderPublicStorePage(event.url, host, method);
+    const result = cheap ?? (await next());
     if (!(result instanceof Response)) return result;
     const headed = applyStoreHeaders(result, event);
     if (!cacheable) return headed;

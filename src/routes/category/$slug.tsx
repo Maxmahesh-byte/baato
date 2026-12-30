@@ -27,13 +27,14 @@ export const Route = createFileRoute("/category/$slug")({
   head: ({ loaderData }) => {
     const c = loaderData?.category;
     if (!c) return { meta: [{ title: "Category — Nepal Auto World" }] };
+    const page = loaderData?.listing?.page ?? 1;
     return {
       meta: [
         { title: `${c.name} in Nepal — Nepal Auto World` },
         { name: "description", content: c.blurb + " " + c.copy.slice(0, 140) },
         { name: "robots", content: seoRobots("index,follow") },
       ],
-      links: [{ rel: "canonical", href: abs(`/category/${c.slug}`) }],
+      links: [{ rel: "canonical", href: abs(page > 1 ? `/category/${c.slug}?page=${page}` : `/category/${c.slug}`) }],
     };
   },
   notFoundComponent: () => (

@@ -36,7 +36,7 @@ export const Route = createFileRoute("/vehicles/$slug")({
         { name: "description", content: v.intro },
         { name: "robots", content: seoRobots("index,follow") },
       ],
-      links: [{ rel: "canonical", href: abs(`/vehicles/${v.slug}`) }],
+      links: [{ rel: "canonical", href: abs((loaderData?.listing?.page ?? 1) > 1 ? `/vehicles/${v.slug}?page=${loaderData?.listing?.page}` : `/vehicles/${v.slug}`) }],
     };
   },
   notFoundComponent: () => (

@@ -61,5 +61,14 @@ try {
   restoreSeoFiles();
 }
 
+const assetsDir = join(root, ".output/public/assets");
+const cssName = existsSync(assetsDir)
+  ? (await import("node:fs")).readdirSync(assetsDir).find((name) => name.startsWith("styles-") && name.endsWith(".css"))
+  : undefined;
+if (cssName) {
+  const { copyFileSync } = await import("node:fs");
+  copyFileSync(join(assetsDir, cssName), join(root, ".output/public/store.css"));
+}
+
 console.log("[cloudflare] build finished. Apply migrations with DATABASE_URL=... npm run db:migrate");
 console.log("[cloudflare] preview locally with: npm run preview:cloudflare");

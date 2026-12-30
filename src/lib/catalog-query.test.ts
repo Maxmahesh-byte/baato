@@ -41,9 +41,9 @@ describe("catalog URL canonicalization", () => {
     assert.equal(canonicalCatalogSearch(new URLSearchParams("q=brake&utm_source=x")), "q=brake");
     assert.equal(canonicalCatalogSearch(new URLSearchParams("page=1")), "");
     assert.equal(canonicalCatalogSearch(new URLSearchParams("q=oil&page=2")), "q=oil&page=2");
-    assert.equal(catalogUrlNeedsRedirect(new URL("https://nepalautoworld.com/parts?q=brake&fbclid=1")), "/parts?q=brake");
+    assert.equal(catalogUrlNeedsRedirect(new URL("https://nepalautoworld.com/parts?q=brake&fbclid=1")), null);
     assert.equal(catalogUrlNeedsRedirect(new URL("https://nepalautoworld.com/parts?q=brake")), null);
-    assert.equal(listingSearch(new URL("https://nepalautoworld.com/vehicles/toyota-hilux?page=1")), "/vehicles/toyota-hilux");
+    assert.equal(listingSearch(new URL("https://nepalautoworld.com/vehicles/toyota-hilux?utm_source=google")), null);
     assert.equal(listingSearch(new URL("https://nepalautoworld.com/category/brakes?page=2")), null);
   });
 });

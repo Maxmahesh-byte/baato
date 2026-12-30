@@ -17,28 +17,11 @@ export function canonicalCatalogSearch(search: URLSearchParams): string {
   return next.toString();
 }
 
-function currentQuery(url: URL): string {
-  return url.searchParams.toString();
+/** Campaign and click ids stay on the landing URL. Public HTML ignores them when rendering. */
+export function catalogUrlNeedsRedirect(_url: URL): string | null {
+  return null;
 }
 
-export function catalogUrlNeedsRedirect(url: URL): string | null {
-  if (url.pathname !== "/parts") return null;
-  const canonical = canonicalCatalogSearch(url.searchParams);
-  if (canonical === currentQuery(url)) return null;
-  return canonical ? `/parts?${canonical}` : "/parts";
-}
-
-export function listingSearch(url: URL): string | null {
-  if (url.pathname === "/parts") return catalogUrlNeedsRedirect(url);
-  const listingPath =
-    /^\/(category|vehicles)\/[^/]+$/.test(url.pathname) || /^\/parts\/[^/]+$/.test(url.pathname);
-  if (!listingPath) return null;
-  const keys = [...url.searchParams.keys()];
-  if (keys.length === 0) return null;
-  const page = Number(String(url.searchParams.get("page") ?? "").replace(/^"+|"+$/g, ""));
-  const canonical =
-    keys.length === 1 && keys[0] === "page" && Number.isInteger(page) && page > 1
-      ? `${url.pathname}?page=${page}`
-      : url.pathname;
-  return canonical === `${url.pathname}${url.search}` ? null : canonical;
+export function listingSearch(_url: URL): string | null {
+  return null;
 }

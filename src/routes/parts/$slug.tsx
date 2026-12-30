@@ -72,7 +72,7 @@ export const Route = createFileRoute("/parts/$slug")({
           // Guide-only pages (no SKUs yet) stay out of the index until stock exists.
           { name: "robots", content: seoRobots(loaderData.listing.total ? "index,follow" : "noindex,follow") },
         ],
-        links: [{ rel: "canonical", href: abs(`/parts/${type.slug}`) }],
+        links: [{ rel: "canonical", href: abs((loaderData.listing.page ?? 1) > 1 ? `/parts/${type.slug}?page=${loaderData.listing.page}` : `/parts/${type.slug}`) }],
       };
     }
     const part = loaderData?.part;
